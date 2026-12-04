@@ -153,6 +153,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in, and it cannot copy functions or class instances.',
   },
+  identity: {
+    term: 'Identity',
+    plain: 'Which particular object something is; two names share an identity when they point at the same object.',
+    technical:
+      "An object's identity is its place in memory: === and Object.is compare identity, so two objects with equal contents have different identities.",
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
