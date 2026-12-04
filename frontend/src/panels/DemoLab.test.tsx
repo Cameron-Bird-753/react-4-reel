@@ -237,15 +237,16 @@ it('uses an aria tablist and moves between tabs with the arrow keys', async () =
   );
 });
 
-it('shows a coming-soon panel for DOM and State & leaks', async () => {
+it('shows the DOM panel and the State & leaks panel in their tabs', async () => {
   render(<DemoLab Demo={Counter} />);
   await screen.findByText('Count: 0');
 
   fireEvent.click(screen.getByRole('tab', { name: 'DOM' }));
-  expect(screen.getByRole('tabpanel').textContent).toMatch(/DOM panel coming soon/i);
+  expect(await screen.findByRole('heading', { name: 'Current DOM' })).toBeTruthy();
 
   fireEvent.click(screen.getByRole('tab', { name: 'State & leaks' }));
-  expect(screen.getByRole('tabpanel').textContent).toMatch(/State & leaks panel coming soon/i);
+  expect(await screen.findByRole('heading', { name: 'Hook values' })).toBeTruthy();
+  expect(screen.getByText('Alive resources')).toBeTruthy();
 });
 
 

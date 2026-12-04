@@ -7,7 +7,7 @@
 
 import type { TraceEvent } from '../lab/bus';
 
-function instanceLabel(comp: string, instance: number): string {
+export function instanceLabel(comp: string, instance: number): string {
   return instance === 1 ? comp : `${comp} (${instance})`;
 }
 
