@@ -27,6 +27,9 @@ type Listener = () => void;
 
 const records = new Map<string, InstanceValues>();
 const instanceCounters = new Map<string, number>();
+// 1-based call numbers of the traced hooks in the current render. They restart
+// in `beginRender`, so a hook's number is its call order in that render.
+const hookCounters = new Map<string, number>();
 const listeners = new Set<Listener>();
 
 let demoMounted = false;
@@ -83,10 +86,20 @@ function beginRender(who: Who): void {
   if (!record) {
     return;
   }
+  hookCounters.delete(keyOf(who));
   record.mounted = true;
   record.hooks = [];
   rebuild();
   notify();
+}
+
+// The traced hooks ask for their number in the current render. Only traced
+// hooks call this, so React's own untraced hooks never shift the numbers.
+function nextHook(who: Who): number {
+  const key = keyOf(who);
+  const hook = (hookCounters.get(key) ?? 0) + 1;
+  hookCounters.set(key, hook);
+  return hook;
 }
 
 function setHook(who: Who, hook: number, kind: HookKind, value: unknown): void {
@@ -147,6 +160,7 @@ function isDemoMounted(): boolean {
 function clear(): void {
   records.clear();
   instanceCounters.clear();
+  hookCounters.clear();
   demoMounted = false;
   rebuild();
   notify();
@@ -155,6 +169,7 @@ function clear(): void {
 export const labValues = {
   registerInstance,
   beginRender,
+  nextHook,
   setHook,
   setMounted,
   isMounted,
