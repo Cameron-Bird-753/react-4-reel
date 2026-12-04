@@ -1,14 +1,135 @@
-import { render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import type { ComponentType } from 'react';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import type { Lesson } from '../engine/types';
 import { App } from './App';
+import { markVisited } from './progress';
 
-const tracks = ['Beginner', 'Intermediate', 'Advanced', 'Reading & Reviewing'];
+const Demo: ComponentType = () => null;
 
-it('shows the app heading and the four track names', () => {
+function makeLesson(overrides: Partial<Lesson> = {}): Lesson {
+  return {
+    id: 'b99',
+    track: 'beginner',
+    lab: 'clock',
+    title: 'Fixture lesson',
+    plainGoal: 'A fixture goal for the shell tests.',
+    variants: [
+      { id: 'good', label: 'Good', kind: 'good', Demo, source: 'export const good = true;' },
+      { id: 'bad', label: 'Bad', kind: 'bad', Demo, source: 'export const good = false;' },
+    ],
+    Plain: Demo,
+    Technical: Demo,
+    whatBreaks: Demo,
+    spotIt: [{ tool: 'Console', steps: ['Read the error'] }],
+    versions: { same: 'The same in React 18 and 19.', source: 'https://react.dev/learn' },
+    review: [{ snippet: 'x', question: 'Why?', choices: ['Because'], answer: 0, why: 'It is.' }],
+    learnMore: 'Explain this to me.',
+    concepts: [],
+    pitfalls: [],
+    ...overrides,
+  };
+}
+
+// Goes through the hash router without jsdom's own asynchronous hashchange.
+function goTo(hash: string) {
+  act(() => {
+    window.history.pushState(null, '', hash);
+    window.dispatchEvent(new Event('hashchange'));
+  });
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '#/');
+});
+
+afterEach(cleanup);
+
+it('shows the app heading and the four tracks as links with counts', () => {
   render(<App />);
 
   expect(screen.getByRole('heading', { level: 1, name: 'react-4-reel' })).toBeDefined();
-  for (const track of tracks) {
-    expect(screen.getByText(track)).toBeDefined();
+  const tracks = [
+    ['beginner', 'Beginner'],
+    ['intermediate', 'Intermediate'],
+    ['advanced', 'Advanced'],
+    ['reading', 'Reading & Reviewing'],
+  ];
+  for (const [id, name] of tracks) {
+    const link = screen.getByRole('link', { name });
+    expect(link.getAttribute('href')).toBe(`#/track/${id}`);
+    expect(screen.getByText(name)).toBeDefined();
   }
+  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(4);
+});
+
+it('shows the home links to the field guide, concepts and glossary', () => {
+  render(<App />);
+
+  expect(screen.getByRole('link', { name: 'Field Guide' }).getAttribute('href')).toBe(
+    '#/field-guide',
+  );
+  expect(screen.getByRole('link', { name: 'Concepts' }).getAttribute('href')).toBe('#/concepts');
+  expect(screen.getByRole('link', { name: 'Glossary' }).getAttribute('href')).toBe('#/glossary');
+});
+
+it('navigates to a track page grouped by lab', () => {
+  render(<App lessons={[makeLesson()]} />);
+
+  goTo('#/track/beginner');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Beginner' })).toBeDefined();
+  expect(screen.getByRole('heading', { level: 2, name: 'Clock & Counter' })).toBeDefined();
+});
+
+it('shows a registered lesson as not started, then visited after markVisited', () => {
+  render(<App lessons={[makeLesson()]} />);
+  goTo('#/track/beginner');
+
+  expect(screen.getByRole('link', { name: 'b99: Fixture lesson' })).toBeDefined();
+  expect(screen.getByText('A fixture goal for the shell tests.')).toBeDefined();
+  expect(screen.getByText('not started')).toBeDefined();
+
+  act(() => {
+    markVisited('b99');
+  });
+
+  expect(screen.queryByText('not started')).toBeNull();
+  expect(screen.getByText('visited')).toBeDefined();
+});
+
+it('counts visited lessons on the home page', () => {
+  markVisited('b99');
+
+  render(<App lessons={[makeLesson()]} />);
+
+  expect(screen.getByText('1 lesson · 1 visited')).toBeDefined();
+  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
+});
+
+it('shows the lesson placeholder for a known lesson id', () => {
+  render(<App lessons={[makeLesson()]} />);
+
+  goTo('#/lesson/b99');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Fixture lesson' })).toBeDefined();
+  expect(screen.getByText('Lesson page coming soon.')).toBeDefined();
+});
+
+it('shows the coming soon pages', () => {
+  render(<App />);
+
+  goTo('#/glossary');
+  expect(screen.getByRole('heading', { level: 1, name: 'Glossary' })).toBeDefined();
+  expect(screen.getByText('Coming soon.')).toBeDefined();
+});
+
+it('shows Page not found for an unknown hash', () => {
+  render(<App />);
+
+  goTo('#/does-not-exist');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Go home' })).toBeDefined();
 });

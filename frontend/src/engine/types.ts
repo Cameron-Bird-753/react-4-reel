@@ -1,0 +1,83 @@
+// Lesson model: docs/architecture/lesson-spec.md section 2, with the changes
+// in docs/architecture/engine-spec.md section 2.
+import type { ComponentType } from 'react';
+
+// Display names for the four tracks, in the order the home page lists them.
+export const TRACKS = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+  reading: 'Reading & Reviewing',
+} as const;
+export type TrackId = keyof typeof TRACKS;
+
+// Display names for the four labs, in the order the track page groups by them.
+// `none` is for lessons whose demo does not belong to a growing lab app.
+export const LABS = {
+  clock: 'Clock & Counter',
+  shop: 'Shop',
+  chat: 'Team Chat',
+  dashboard: 'Ops Dashboard',
+  none: 'No lab',
+} as const;
+export type LabId = keyof typeof LABS;
+
+export type Control = 'mount' | 'strict' | 'slowNetwork' | 'step';
+
+export type Variant = {
+  id: string;
+  label: string;
+  kind: 'good' | 'bad';
+  Demo: ComponentType;
+  // Source via `?raw`; `@lab/react` is shown as `react` by the code viewer.
+  source: string;
+  highlights?: { lines: [number, number]; note: string }[];
+};
+
+export type CodeReview = {
+  snippet: string;
+  question: string;
+  choices: string[];
+  answer: number;
+  why: string;
+};
+
+// The seven troubleshooting steps of docs/architecture/curriculum.md, in
+// order, each optional so a lesson fills in only the steps that matter.
+export type TroubleshootingNotes = {
+  describe?: string;
+  locate?: string;
+  owner?: string;
+  inspect?: string;
+  order?: string;
+  hypothesis?: string;
+  prevent?: string;
+};
+
+export type Lesson = {
+  id: string; // e.g. 'b14'
+  track: TrackId;
+  lab: LabId;
+  title: string;
+  plainGoal: string;
+  // At least one good and at least one bad variant (checked by validateLesson).
+  variants: Variant[];
+  controls?: Control[];
+  Plain: ComponentType;
+  Technical: ComponentType;
+  // Per bad variant: what the learner sees, and why.
+  whatBreaks: ComponentType;
+  spotIt: { tool: string; steps: string[] }[];
+  versions: {
+    same: string;
+    changed?: { r18: string; r19: string; note: string };
+    newIn19?: boolean;
+    // One react.dev page per claim (engine-spec section 2).
+    source: string | string[];
+  };
+  review: CodeReview[]; // >= 1
+  learnMore: string; // LLM prompt, lesson-spec section 6
+  concepts: string[]; // concept card ids, lesson-spec section 10
+  pitfalls: string[]; // field-guide entry ids, lesson-spec section 11
+  troubleshooting?: TroubleshootingNotes;
+};

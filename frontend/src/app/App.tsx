@@ -1,16 +1,209 @@
-const tracks = ['Beginner', 'Intermediate', 'Advanced', 'Reading & Reviewing'];
+import { useSyncExternalStore } from 'react';
+import type { LabId, Lesson, TrackId } from '../engine/types';
+import { LABS, TRACKS } from '../engine/types';
+import { lessons as registryLessons } from '../lessons';
+import { getProgress, subscribeProgress } from './progress';
+import type { Progress } from './progress';
+import type { ComingSoonPage, Route } from './router';
+import { useRoute } from './router';
 
-export function App() {
+export type AppProps = {
+  // Test hook: the shell renders whatever list it is given, default registry.
+  lessons?: Lesson[];
+};
+
+type Crumb = { label: string; href?: string };
+
+const TRACK_ENTRIES = Object.entries(TRACKS) as [TrackId, string][];
+const LAB_ENTRIES = Object.entries(LABS) as [LabId, string][];
+
+export function App({ lessons = registryLessons }: AppProps = {}) {
+  const route = useRoute();
+  const progress = useSyncExternalStore(subscribeProgress, getProgress);
+
   return (
-    <main className="app">
+    <>
+      <TopBar crumbs={breadcrumbFor(route, lessons)} />
+      <main className="app">{renderRoute(route, lessons, progress)}</main>
+    </>
+  );
+}
+
+function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
+  switch (route.name) {
+    case 'home':
+      return <HomePage lessons={lessons} progress={progress} />;
+    case 'track':
+      return <TrackPage track={route.track} lessons={lessons} progress={progress} />;
+    case 'lesson':
+      return <LessonPage id={route.id} lessons={lessons} />;
+    case 'coming-soon':
+      return <ComingSoonPage page={route.page} />;
+    case 'not-found':
+      return <NotFoundPage />;
+  }
+}
+
+function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
+  switch (route.name) {
+    case 'home':
+      return [];
+    case 'track':
+      return [{ label: TRACKS[route.track] }];
+    case 'lesson': {
+      const lesson = lessons.find((candidate) => candidate.id === route.id);
+      if (!lesson) {
+        return [{ label: 'Page not found' }];
+      }
+      return [
+        { label: TRACKS[lesson.track], href: `#/track/${lesson.track}` },
+        { label: LABS[lesson.lab] },
+        { label: `${lesson.id}: ${lesson.title}` },
+      ];
+    }
+    case 'coming-soon':
+      return [{ label: route.page }];
+    case 'not-found':
+      return [{ label: 'Page not found' }];
+  }
+}
+
+function TopBar({ crumbs }: { crumbs: Crumb[] }) {
+  return (
+    <header className="topbar">
+      <a className="home-link" href="#/">
+        Home
+      </a>
+      {crumbs.length > 0 && (
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            {crumbs.map((crumb, index) => (
+              <li key={`${crumb.label}-${index}`}>
+                {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span>{crumb.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function HomePage({ lessons, progress }: { lessons: Lesson[]; progress: Progress }) {
+  return (
+    <section>
       <h1>react-4-reel</h1>
       <p>Learn to read React: good and bad versions, side by side.</p>
       <h2>Tracks</h2>
-      <ul>
-        {tracks.map((track) => (
-          <li key={track}>{track}</li>
-        ))}
+      <ul className="track-list">
+        {TRACK_ENTRIES.map(([trackId, name]) => {
+          const trackLessons = lessons.filter((lesson) => lesson.track === trackId);
+          const visitedCount = trackLessons.filter((lesson) => progress[lesson.id]?.visited).length;
+          return (
+            <li key={trackId}>
+              <a href={`#/track/${trackId}`}>
+                <span className="track-name">{name}</span>
+              </a>
+              <span className="track-counts">
+                {trackLessons.length} {trackLessons.length === 1 ? 'lesson' : 'lessons'} ·{' '}
+                {visitedCount} visited
+              </span>
+            </li>
+          );
+        })}
       </ul>
-    </main>
+      <h2>Reference</h2>
+      <ul className="reference-links">
+        <li>
+          <a href="#/field-guide">Field Guide</a>
+        </li>
+        <li>
+          <a href="#/concepts">Concepts</a>
+        </li>
+        <li>
+          <a href="#/glossary">Glossary</a>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+function TrackPage({
+  track,
+  lessons,
+  progress,
+}: {
+  track: TrackId;
+  lessons: Lesson[];
+  progress: Progress;
+}) {
+  const trackLessons = lessons.filter((lesson) => lesson.track === track);
+
+  return (
+    <section>
+      <h1>{TRACKS[track]}</h1>
+      {trackLessons.length === 0 ? (
+        <p>No lessons in this track yet.</p>
+      ) : (
+        LAB_ENTRIES.map(([labId, labName]) => {
+          const group = trackLessons.filter((lesson) => lesson.lab === labId);
+          if (group.length === 0) {
+            return null;
+          }
+          return (
+            <section key={labId} aria-labelledby={`lab-${labId}`}>
+              <h2 id={`lab-${labId}`}>{labName}</h2>
+              <ul className="lesson-list">
+                {group.map((lesson) => (
+                  <li key={lesson.id}>
+                    <a href={`#/lesson/${lesson.id}`}>
+                      {lesson.id}: {lesson.title}
+                    </a>
+                    <p>{lesson.plainGoal}</p>
+                    <p className="lesson-status">
+                      {progress[lesson.id]?.visited ? 'visited' : 'not started'}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+    </section>
+  );
+}
+
+function LessonPage({ id, lessons }: { id: string; lessons: Lesson[] }) {
+  const lesson = lessons.find((candidate) => candidate.id === id);
+  if (!lesson) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <section>
+      <h1>{lesson.title}</h1>
+      <p>Lesson page coming soon.</p>
+    </section>
+  );
+}
+
+function ComingSoonPage({ page }: { page: ComingSoonPage }) {
+  return (
+    <section>
+      <h1>{page}</h1>
+      <p>Coming soon.</p>
+    </section>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <section>
+      <h1>Page not found</h1>
+      <p>
+        <a href="#/">Go home</a>
+      </p>
+    </section>
   );
 }
