@@ -44,10 +44,19 @@ body {
   background: var(--bg);
 }
 
+/* About 80% of the window, centred; the lesson's code and demo need the room.
+   Below 60rem the app uses the whole window instead. */
 .app {
-  max-width: 48rem;
+  box-sizing: border-box;
+  width: min(80vw, 100%);
   margin: 0 auto;
   padding: 2rem 1rem;
+}
+
+@media (max-width: 60rem) {
+  .app {
+    width: 100%;
+  }
 }
 
 h1 {

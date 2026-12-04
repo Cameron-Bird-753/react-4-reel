@@ -88,11 +88,20 @@
   margin-top: 0.25rem;
 }
 
+/* Code 70%, demo 30%; both columns may shrink, so the code viewer scrolls
+   inside its own column instead of widening the page. Below 60rem the two
+   stack, code first. */
 .variant-view {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   gap: 1rem;
   align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .variant-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .variant-code {
@@ -155,6 +164,17 @@
 .lesson-sections h2 {
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.25rem;
+}
+
+/* Prose keeps a readable measure at a wide window; code blocks, the variant
+   view and the React 18 vs 19 blocks keep the full width. */
+.lesson-header p,
+.lesson-header ul,
+.lesson-header ol,
+.lesson-sections p,
+.lesson-sections ul,
+.lesson-sections ol {
+  max-width: 80ch;
 }
 
 .spot-it + .spot-it {

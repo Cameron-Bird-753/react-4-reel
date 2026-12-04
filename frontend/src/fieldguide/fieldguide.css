@@ -217,6 +217,23 @@
   gap: 1.25rem;
 }
 
+/* Field-guide prose keeps a readable measure at a wide window; lists of
+   steps are prose too, so they are capped as well. */
+.entry-page p,
+.entry-page ul,
+.entry-page ol,
+.entry-page dd,
+.fieldguide-symptom,
+.glossary-entry p,
+.glossary-entry dd,
+.concept-page p,
+.concept-page ul,
+.concept-page ol,
+.troubleshooting-card p,
+.troubleshooting-card ol {
+  max-width: 80ch;
+}
+
 .entry-plain-symptom {
   font-size: 1.1rem;
 }
