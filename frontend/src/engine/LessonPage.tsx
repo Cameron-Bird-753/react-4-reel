@@ -1,0 +1,86 @@
+// Lesson page: docs/architecture/engine-spec.md section 10. The variant
+// selection is controlled by the URL (`?v=<variantId>`); the reusable
+// switch/code/demo block is `VariantView`. Opening the page marks the lesson
+// visited.
+
+import { useEffect } from 'react';
+import { markVisited } from '../app/progress';
+import type { Lesson } from './types';
+import { LABS, TRACKS } from './types';
+import { jumpToSection } from './jumpToSection';
+import { LessonSections } from './LessonSections';
+import { VariantView } from './VariantView';
+import './engine.css';
+
+export type LessonPageProps = {
+  // Undefined when the id is not registered: the page then says so.
+  lesson: Lesson | undefined;
+  variantId?: string;
+  onVariantChange: (variantId: string) => void;
+};
+
+function defaultVariantId(lesson: Lesson | undefined): string {
+  if (!lesson) {
+    return '';
+  }
+  const preferred = lesson.variants.find((variant) => variant.kind === 'good') ?? lesson.variants[0];
+  return preferred?.id ?? '';
+}
+
+function resolveVariantId(lesson: Lesson | undefined, requested: string | undefined): string {
+  if (!lesson) {
+    return '';
+  }
+  if (requested && lesson.variants.some((variant) => variant.id === requested)) {
+    return requested;
+  }
+  return defaultVariantId(lesson);
+}
+
+export function LessonPage({ lesson, variantId, onVariantChange }: LessonPageProps) {
+  useEffect(() => {
+    if (lesson) {
+      markVisited(lesson.id);
+    }
+  }, [lesson]);
+
+  if (!lesson) {
+    return (
+      <section>
+        <h1>Lesson not found</h1>
+        <p>
+          <a href="#/">Go home</a>
+        </p>
+      </section>
+    );
+  }
+
+  // Derived from the URL on every render: no copied state, so a `?v=` link and
+  // the switch can never disagree for one render.
+  const selectedId = resolveVariantId(lesson, variantId);
+  const selectedVariant = lesson.variants.find((variant) => variant.id === selectedId) ?? lesson.variants[0];
+
+  return (
+    <section className="lesson-page">
+      <header className="lesson-header">
+        <p className="lesson-track">
+          {TRACKS[lesson.track]} · {LABS[lesson.lab]}
+        </p>
+        <h1>{lesson.title}</h1>
+        <p className="lesson-goal">{lesson.plainGoal}</p>
+        <a href="#section-versions" onClick={jumpToSection('section-versions')}>
+          React 18 vs 19
+        </a>
+      </header>
+
+      <VariantView
+        variants={lesson.variants}
+        controls={lesson.controls}
+        selectedId={selectedVariant.id}
+        onSelect={onVariantChange}
+      />
+
+      <LessonSections lesson={lesson} />
+    </section>
+  );
+}

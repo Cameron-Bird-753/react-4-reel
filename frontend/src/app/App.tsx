@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { LessonPage } from '../engine/LessonPage';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { LABS, TRACKS } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
@@ -36,12 +37,30 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
     case 'track':
       return <TrackPage track={route.track} lessons={lessons} progress={progress} />;
     case 'lesson':
-      return <LessonPage id={route.id} lessons={lessons} />;
+      return (
+        <LessonPage
+          // The route stays `lesson` when the id changes (back/forward or a
+          // typed hash). Keying the page by id drops per-lesson state
+          // (variant switch, review answers) instead of reusing it.
+          key={route.id}
+          lesson={lessons.find((candidate) => candidate.id === route.id)}
+          variantId={route.variant}
+          onVariantChange={(variantId) => showLessonVariant(route.id, variantId)}
+        />
+      );
     case 'coming-soon':
       return <ComingSoonPage page={route.page} />;
     case 'not-found':
       return <NotFoundPage />;
   }
+}
+
+function showLessonVariant(lessonId: string, variantId: string): void {
+  const hash = `#/lesson/${encodeURIComponent(lessonId)}?v=${encodeURIComponent(variantId)}`;
+  window.history.replaceState(null, '', hash);
+  // replaceState does not fire hashchange, but the router snapshot must change
+  // so the URL and the rendered route stay in step.
+  window.dispatchEvent(new Event('hashchange'));
 }
 
 function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
@@ -53,7 +72,7 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
     case 'lesson': {
       const lesson = lessons.find((candidate) => candidate.id === route.id);
       if (!lesson) {
-        return [{ label: 'Page not found' }];
+        return [{ label: 'Lesson not found' }];
       }
       return [
         { label: TRACKS[lesson.track], href: `#/track/${lesson.track}` },
@@ -170,20 +189,6 @@ function TrackPage({
           );
         })
       )}
-    </section>
-  );
-}
-
-function LessonPage({ id, lessons }: { id: string; lessons: Lesson[] }) {
-  const lesson = lessons.find((candidate) => candidate.id === id);
-  if (!lesson) {
-    return <NotFoundPage />;
-  }
-
-  return (
-    <section>
-      <h1>{lesson.title}</h1>
-      <p>Lesson page coming soon.</p>
     </section>
   );
 }

@@ -1,0 +1,266 @@
+/* Lesson engine styles: code viewer, variant switch, lesson page and sections.
+   State shown by colour is always also shown as text (engine-spec section 1). */
+
+.code-viewer {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  overflow: auto;
+  background: #ffffff;
+}
+
+.code-pre {
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  min-width: max-content;
+}
+
+.code-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+}
+
+.code-line-number {
+  flex: none;
+  width: 2.5rem;
+  text-align: right;
+  color: #57606a;
+  user-select: none;
+}
+
+.code-line-content {
+  flex: 1;
+  white-space: pre;
+}
+
+.code-line.highlighted {
+  background: #fff8c5;
+}
+
+.code-highlight-note {
+  flex: none;
+  margin-left: auto;
+  padding-left: 1rem;
+  color: #7a5d00;
+  font-style: italic;
+}
+
+.code-diff-mark {
+  flex: none;
+  width: 1.25rem;
+  text-align: center;
+  font-weight: 700;
+  color: #1a7f37;
+}
+
+.code-line[data-diff='changed'] .code-diff-mark {
+  color: #9a6700;
+}
+
+.code-line[data-diff='changed'] {
+  background: #fff8c5;
+}
+
+.code-line[data-diff='added'] {
+  background: #dafbe1;
+}
+
+.lesson-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lesson-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.lesson-track {
+  margin: 0;
+  color: #57606a;
+  font-size: 0.9rem;
+}
+
+.lesson-goal {
+  margin-top: 0.25rem;
+}
+
+.variant-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.variant-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.variant-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+.variant-switch legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.variant-option {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+
+.variant-diff-toggle {
+  align-self: flex-start;
+}
+
+.variant-demo {
+  min-width: 0;
+}
+
+.lesson-jump {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+
+.lesson-jump ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.lesson-sections h2 {
+  border-bottom: 1px solid #d0d7de;
+  padding-bottom: 0.25rem;
+}
+
+.spot-it + .spot-it {
+  margin-top: 1rem;
+}
+
+.versions-changed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.version-side pre {
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  white-space: pre-wrap;
+}
+
+.version-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.version-badge {
+  display: inline-block;
+  margin: 0.5rem 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #ddf4ff;
+  color: #0550ae;
+  font-weight: 600;
+}
+
+.code-review {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.review-question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+.review-question legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.review-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.review-choice {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+
+.review-question button {
+  align-self: flex-start;
+}
+
+.review-result {
+  margin: 0;
+  font-weight: 600;
+}
+
+.review-result.correct {
+  color: #1a7f37;
+}
+
+.review-result.incorrect {
+  color: #cf222e;
+}
+
+.learn-more {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.learn-more-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  font: inherit;
+  resize: vertical;
+}
+
+.copy-fallback {
+  margin: 0;
+  font-weight: 600;
+}

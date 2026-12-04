@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { Lesson } from '../engine/types';
@@ -39,12 +39,20 @@ function goTo(hash: string) {
   });
 }
 
+// Captured before any lesson page demo patches the timer globals.
+const originalSetTimeout = globalThis.setTimeout;
+
 beforeEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, '', '#/');
 });
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  // A lesson page mounts DemoLab; wait for its teardown microtask to restore
+  // the patched globals before the next test.
+  await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
+});
 
 it('shows the app heading and the four tracks as links with counts', () => {
   render(<App />);
@@ -108,13 +116,14 @@ it('counts visited lessons on the home page', () => {
   expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
 });
 
-it('shows the lesson placeholder for a known lesson id', () => {
+it('shows the lesson page for a known lesson id', () => {
   render(<App lessons={[makeLesson()]} />);
 
   goTo('#/lesson/b99');
 
   expect(screen.getByRole('heading', { level: 1, name: 'Fixture lesson' })).toBeDefined();
-  expect(screen.getByText('Lesson page coming soon.')).toBeDefined();
+  expect(screen.getByRole('group', { name: 'Variant' })).toBeDefined();
+  expect(screen.getByRole('radio', { name: 'Good: Good' })).toHaveProperty('checked', true);
 });
 
 it('shows the coming soon pages', () => {
