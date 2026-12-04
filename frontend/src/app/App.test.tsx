@@ -69,9 +69,9 @@ it('shows the app heading and the four tracks as links with counts', () => {
     expect(link.getAttribute('href')).toBe(`#/track/${id}`);
     expect(screen.getByText(name)).toBeDefined();
   }
-  // b01 and b18 are registered in the beginner track; the other tracks are empty.
+  // b01, b02 and b18 are registered in the beginner track; the other tracks are empty.
   expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
-  expect(screen.getByText('2 lessons · 0 visited')).toBeDefined();
+  expect(screen.getByText('3 lessons · 0 visited')).toBeDefined();
 });
 
 it('shows the home links to the field guide, concepts and glossary', () => {
