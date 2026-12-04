@@ -27,6 +27,16 @@ type Listener = () => void;
 
 const records = new Map<string, InstanceValues>();
 const instanceCounters = new Map<string, number>();
+// 1-based call numbers of the traced hooks in the current render. They restart
+// in `beginRender`, so a hook's number is its call order in that render.
+const hookCounters = new Map<string, number>();
+// 1-based number of the traced effect call in the current render, shared by
+// useEffect and useLayoutEffect.
+const effectCounters = new Map<string, number>();
+// How many times this instance's render function has been called. StrictMode's
+// simulated effect re-run happens without a new render; a real update always
+// renders first (engine-spec section 7).
+const renderCounts = new Map<string, number>();
 const listeners = new Set<Listener>();
 
 let demoMounted = false;
@@ -83,10 +93,34 @@ function beginRender(who: Who): void {
   if (!record) {
     return;
   }
+  const key = keyOf(who);
+  hookCounters.delete(key);
+  effectCounters.delete(key);
+  renderCounts.set(key, (renderCounts.get(key) ?? 0) + 1);
   record.mounted = true;
   record.hooks = [];
   rebuild();
   notify();
+}
+
+// The traced hooks ask for their number in the current render. Only traced
+// hooks call this, so React's own untraced hooks never shift the numbers.
+function nextHook(who: Who): number {
+  const key = keyOf(who);
+  const hook = (hookCounters.get(key) ?? 0) + 1;
+  hookCounters.set(key, hook);
+  return hook;
+}
+
+function nextEffect(who: Who): number {
+  const key = keyOf(who);
+  const effect = (effectCounters.get(key) ?? 0) + 1;
+  effectCounters.set(key, effect);
+  return effect;
+}
+
+function getRenderCount(who: Who): number {
+  return renderCounts.get(keyOf(who)) ?? 0;
 }
 
 function setHook(who: Who, hook: number, kind: HookKind, value: unknown): void {
@@ -147,6 +181,9 @@ function isDemoMounted(): boolean {
 function clear(): void {
   records.clear();
   instanceCounters.clear();
+  hookCounters.clear();
+  effectCounters.clear();
+  renderCounts.clear();
   demoMounted = false;
   rebuild();
   notify();
@@ -155,6 +192,9 @@ function clear(): void {
 export const labValues = {
   registerInstance,
   beginRender,
+  nextHook,
+  nextEffect,
+  getRenderCount,
   setHook,
   setMounted,
   isMounted,

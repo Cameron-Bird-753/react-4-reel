@@ -100,8 +100,22 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
     }
     const who = recordRef.current;
 
+    // React 19's StrictMode calls this function twice per render pass before
+    // it commits. The first call leaves the flag set; the second one is the
+    // dev-only re-run and its event is marked (engine-spec section 7). The
+    // internal layout effect below clears the flag at commit, so the first
+    // call of a real update is not marked.
+    const pendingRenderRef = React.useRef(false);
+    const devRender = pendingRenderRef.current;
+    if (!devRender) {
+      pendingRenderRef.current = true;
+    }
+
     labValues.beginRender(who);
-    labBus.emit({ kind: 'render', comp: who.comp, instance: who.instance });
+    const renderSeq = labBus.emit({ kind: 'render', comp: who.comp, instance: who.instance });
+    if (devRender) {
+      labBus.amend(renderSeq, { devRerun: true });
+    }
 
     const previous = currentInstance;
     currentInstance = who;
@@ -116,7 +130,17 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
     // and run after the component's hooks (engine-spec section 5). The marker
     // schedules `unmount` in a microtask; a new run of the same effect (the
     // StrictMode simulation) bumps the generation and cancels it.
+    //
+    // React 19.3.1 note (engine-spec section 7): StrictMode runs the mount
+    // effects twice (setup -> cleanup -> setup) only when StrictMode is an
+    // ancestor of the effects. In DemoLab's shape, where the `<Profiler>` is
+    // outside `<StrictMode>`, React calls the component twice but does not
+    // simulate the effect cycle; the generation check still keeps a cancelled
+    // `unmount` out of the bus in either shape.
     const generationRef = React.useRef(0);
+    React.useLayoutEffect(() => {
+      pendingRenderRef.current = false;
+    });
     React.useEffect(() => {
       const generation = generationRef.current + 1;
       generationRef.current = generation;
