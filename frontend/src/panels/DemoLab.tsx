@@ -1,6 +1,6 @@
 // DemoLab: the live demo in its own React root (docs/architecture/engine-spec.md
-// section 9). Step 1 of r4r-1005 builds the root lifecycle; the controls, tabs
-// and panels follow in the next steps of the same task.
+// section 9). Step 1 built the root lifecycle; step 2 adds the controls bar and
+// the aria tablist; the Timeline content follows in step 3.
 //
 // The demo never renders inside the app's root: every session appends a fresh
 // child `div` to the container and creates a new React root on it, with a
@@ -8,20 +8,29 @@
 // The root unmount is deferred to a microtask, so it never runs during a
 // render, and a session's teardown only touches the root and child it owns.
 
-import { Profiler, StrictMode, useEffect, useRef, useState } from 'react';
-import type { ComponentType, ProfilerOnRenderCallback } from 'react';
+import {
+  Profiler,
+  StrictMode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import type { ComponentType, KeyboardEvent, ProfilerOnRenderCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import type { Control } from '../engine/types';
 import { labBus } from '../lab/bus';
 import { traceComponent } from '../lab/jsx-runtime';
 import { labResources, startTracking } from '../lab/resources';
+import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
+import './panels.css';
 
 export type DemoLabProps = {
   Demo: ComponentType;
   // Only the controls a lesson lists are shown; Reset is always shown
-  // (engine-spec section 9). Used from step 2 on.
+  // (engine-spec section 9).
   controls?: Control[];
 };
 
@@ -114,14 +123,28 @@ function startSession(
   sessionRef.current = { child, root, stopTracking };
 }
 
-export function DemoLab({ Demo }: DemoLabProps) {
+const TABS = [
+  { id: 'dom', label: 'DOM' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'state', label: 'State & leaks' },
+] as const;
+
+type TabId = (typeof TABS)[number]['id'];
+
+export function DemoLab({ Demo, controls }: DemoLabProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef<DemoSession | null>(null);
   // Bumped whenever an effect run is superseded, so a start that has not run
   // yet (the app's StrictMode double-effect, a fast toggle) does nothing.
   const generationRef = useRef(0);
-  const [demoMounted] = useState(true);
-  const [strict] = useState(true);
+  const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const [demoMounted, setDemoMounted] = useState(true);
+  const [strict, setStrict] = useState(true);
+  const [resetToken, setResetToken] = useState(0);
+  const [stepMode, setStepMode] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabId>('timeline');
+  const settings = useSyncExternalStore(labSettings.subscribe, labSettings.get, labSettings.get);
 
   useEffect(() => {
     if (!demoMounted) {
@@ -157,11 +180,130 @@ export function DemoLab({ Demo }: DemoLabProps) {
         await retireSession(sessionRef);
       });
     };
-  }, [demoMounted, strict, Demo]);
+  }, [demoMounted, strict, resetToken, Demo]);
+
+  const shows = (control: Control) => controls?.includes(control) ?? false;
+
+  // Reset always starts a new session: unmount, clear the stores, mount anew.
+  function resetDemo() {
+    setDemoMounted(true);
+    setResetToken((value) => value + 1);
+  }
+
+  // Mount/Unmount toggles only the demo (and `demoMounted`); the logs stay, so
+  // a leak remains visible in the panels.
+  function toggleMounted() {
+    setDemoMounted((mounted) => !mounted);
+  }
+
+  // Changing the mode restarts the session, exactly like Reset.
+  function toggleStrict() {
+    setStrict((on) => !on);
+    setDemoMounted(true);
+  }
+
+  function changeNetworkDelay(value: number) {
+    labSettings.set({ networkDelayMs: value });
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = TABS.length - 1;
+    let next: number | null = null;
+    if (event.key === 'ArrowRight') {
+      next = index === last ? 0 : index + 1;
+    } else if (event.key === 'ArrowLeft') {
+      next = index === 0 ? last : index - 1;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = last;
+    }
+    if (next === null) {
+      return;
+    }
+    event.preventDefault();
+    setActiveTab(TABS[next].id);
+    tabButtonRefs.current[next]?.focus();
+  }
+
+  const active = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
 
   return (
     <div className="demo-lab">
-      <div className="demo-canvas" ref={containerRef} />
+      <div className="demo-controls" role="group" aria-label="Demo controls">
+        <button type="button" onClick={resetDemo}>
+          Reset
+        </button>
+        {shows('mount') && (
+          <button type="button" onClick={toggleMounted}>
+            {demoMounted ? 'Unmount' : 'Mount'}
+          </button>
+        )}
+        {shows('strict') && (
+          <button type="button" aria-pressed={strict} onClick={toggleStrict}>
+            StrictMode {strict ? 'on' : 'off'}
+          </button>
+        )}
+        {shows('slowNetwork') && (
+          <label className="demo-delay">
+            Slow network
+            <input
+              type="range"
+              min={0}
+              max={3000}
+              step={100}
+              value={settings.networkDelayMs}
+              onChange={(event) => changeNetworkDelay(Number(event.currentTarget.value))}
+            />
+            <output>{settings.networkDelayMs} ms</output>
+          </label>
+        )}
+        {shows('step') && (
+          <button type="button" aria-pressed={stepMode} onClick={() => setStepMode((on) => !on)}>
+            Step
+          </button>
+        )}
+      </div>
+
+      <div className="demo-stage">
+        <div className="demo-canvas" ref={containerRef} />
+        {!demoMounted && (
+          <p className="demo-unmounted">
+            The demo is unmounted. The logs are kept; use Mount or Reset to start a new session.
+          </p>
+        )}
+      </div>
+
+      <div className="demo-tabs" role="tablist" aria-label="Demo panels">
+        {TABS.map((tab, index) => (
+          <button
+            key={tab.id}
+            ref={(element) => {
+              tabButtonRefs.current[index] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`demo-tab-${tab.id}`}
+            aria-selected={activeTab === tab.id}
+            aria-controls={`demo-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="demo-panel"
+        role="tabpanel"
+        id={`demo-panel-${active.id}`}
+        aria-labelledby={`demo-tab-${active.id}`}
+        tabIndex={0}
+      >
+        <p>{active.label} panel coming soon.</p>
+      </div>
     </div>
   );
 }
