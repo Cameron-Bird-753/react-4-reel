@@ -43,10 +43,13 @@ Stop and choose the smallest reversible action inside your worktree.
 
 See `docs/agent-playbooks/when-blocked.md`.
 
-## 5. Project (fill in per repository)
+## 5. Project
 
-- Build: `<build command>`
-- Test: `<test command>`
-- Lint / format: `<command>`
-- Code style: `<conventions>`
+- App: a local React teaching app in `frontend/` (Vite, React 19, TypeScript). No backend, no network calls.
+- Build: `cd frontend && npm run build`
+- Test: `cd frontend && npm test` (CI job `test` is the gate; the lint and type-check steps join `npm test` once the scaffold task adds them)
+- Lint / format: `cd frontend && npx eslint .` (after the scaffold task)
+- Dependencies: never install or change packages or `package-lock.json`; `frontend/node_modules` is a read-only shared folder. Vite/vitest must not write into it (`cacheDir: '.vite'`, `--configLoader runner`, vitest `fsModuleCache: false`).
+- Code style: TypeScript strict; function components and hooks only; demo files import hooks from `@lab/react` (see `docs/architecture/lesson-spec.md` §3); one lesson per folder; prose as TSX; no real company, product or person names.
+- Content: lesson rules in `docs/architecture/lesson-spec.md` §5; curriculum in `docs/architecture/curriculum.md`; React 18/19 claims must name their react.dev page.
 - Architecture: `docs/architecture/`; decisions: `docs/decisions/`; task scope notes: `docs/work-items/`

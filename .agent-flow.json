@@ -1,1 +1,1 @@
-{"base": "main", "test": ["dotnet", "test"], "test_timeout": 1800, "review_default": true}
+{"base": "main", "test": ["npm", "--prefix", "frontend", "test"], "test_timeout": 1800, "review_default": true}
