@@ -195,6 +195,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A closure that captured a binding or value from an earlier scope or render, so it keeps reading the captured snapshot instead of the current value.',
   },
+  promise: {
+    term: 'Promise',
+    plain: 'An object that stands for an answer that will arrive later.',
+    technical:
+      'An object with a settled state (fulfilled or rejected) and then/catch/finally handlers; the handlers run as microtasks, not immediately.',
+  },
+  'async-function': {
+    term: 'Async function',
+    plain: 'A function that always hands back a promise and can pause at await.',
+    technical:
+      'A function declared with async; it always returns a promise, and an exception thrown inside it becomes a rejected promise.',
+  },
+  await: {
+    term: 'Await',
+    plain: 'The keyword that pauses an async function until the promise has an answer.',
+    technical:
+      'await yields the async function until the promise settles, then resumes with its value or throws its rejection; it is only allowed inside async code.',
+  },
+  'event-loop': {
+    term: 'Event loop',
+    plain: 'The queue that runs waiting callbacks when the current code is finished.',
+    technical:
+      'The host loop that drains the task queue and then the microtask queue; promise continuations are microtasks, so they run before the next timer.',
+  },
+  'race-condition': {
+    term: 'Race condition',
+    plain: 'A bug where the result depends on which of two events happens first.',
+    technical:
+      'A timing-dependent bug in which concurrent operations read or write shared state in an order the code did not control.',
+  },
+  'stale-response': {
+    term: 'Stale response',
+    plain: 'An answer to an older request that is no longer the one we want.',
+    technical:
+      'A response that a later request has superseded; writing it to state shows data for an earlier query or pick.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
