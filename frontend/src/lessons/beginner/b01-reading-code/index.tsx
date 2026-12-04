@@ -1,34 +1,131 @@
 // Lesson b01: how to read this app and read code (docs/architecture/curriculum.md,
 // beginner track, no lab; docs/architecture/lesson-spec.md sections 1, 2 and 5).
-// Step 1 registers the lesson and its demos; the full teaching text and the
-// line highlights for the code viewer are written in step 2.
+// The demos live beside this file; `variants.ts` collects them so the
+// "Cannot read properties of undefined" Field Guide entry shows the same Good
+// and Bad code.
 import type { Lesson } from '../../../engine/types';
+import { Term } from '../../../fieldguide/Term';
 import { b01Variants } from './variants';
 
 function Plain() {
   return (
-    <p>
-      This page shows one small file beside a live demo, then seven sections that explain
-      the file and the one mistake in its Bad version.
-    </p>
+    <div>
+      <p>
+        This page is a workshop for one small piece of code. On the left you see the
+        code, read-only: you can select and scroll it, but you cannot type in it. The
+        switch above the code has two versions, Good and Bad. They are the same file
+        except for one line, and on the Bad version the &quot;Diff vs Good&quot; button
+        marks the lines that differ.
+      </p>
+      <p>
+        On the right is the live demo: the component itself, running, with its own
+        buttons. Below the demo are three tabs. DOM shows the page elements the demo
+        produced. Timeline lists what React did, in the order it did it. State &amp;
+        leaks shows the values the component remembers and anything it left running.
+        Under all of that are seven sections: Plain, Technical, What breaks &amp; why,
+        How to spot it, React 18 vs 19, Code review and Want to know more? You are
+        reading Plain now.
+      </p>
+      <p>
+        The Good file is 32 lines. Read it from the top down, in one pass.
+      </p>
+      <p>
+        Line 7 is an import: it takes <code>useState</code>, a small tool that lets a
+        component remember a value between clicks, from a module, which is another file
+        full of code. Line 9 defines a saved profile as JSON, a short text format for
+        data.
+      </p>
+      <p>
+        Lines 11 to 15 are a helper function: a named block of code with one job. The
+        helper parses the saved text with <code>JSON.parse</code>, which turns the text
+        into an object whose parts are called properties. It reads the{' '}
+        <code>name</code> property and returns a greeting sentence. A function returns
+        when it gives a result back to whoever called it.
+      </p>
+      <p>
+        Lines 17 to 32 are the component function <code>Greeting</code>. A component is
+        a function that returns what should appear on screen. It uses state to remember
+        the current greeting. Line 20 is the click handler: clicking the button runs
+        it, it calls the helper, and it hands the result to <code>setGreeting</code>,
+        the function that changes the remembered greeting.
+      </p>
+      <p>
+        Line 24 is the return. It returns JSX, which looks like HTML inside JavaScript
+        but produces React elements. Everything visible in the demo comes from this
+        return: a paragraph and a button.
+      </p>
+      <p>
+        The Bad file is the same file with one difference inside the helper: it reads{' '}
+        <code>data.nmae</code> instead of <code>data.name</code>, then calls{' '}
+        <code>.trim()</code> on the result. Nothing checks the key name, because{' '}
+        <code>JSON.parse</code> gives back a value with no known shape, so lint and the
+        type check are happy. At runtime <code>data.nmae</code> is undefined: that
+        property does not exist. Calling a string method on undefined stops the function
+        with a TypeError before <code>setGreeting</code> runs, so the greeting on screen
+        stays the same. The red Console message and its file:line link are what the next
+        sections teach you to read.
+      </p>
+    </div>
   );
 }
 
 function Technical() {
   return (
-    <p>
-      The Good file is one module: an import, a helper function, the component function and
-      the JSX it returns.
-    </p>
+    <div>
+      <p>
+        The Good file is one <Term id="module">module</Term>. Its first line is an{' '}
+        <Term id="import">import</Term> of <code>useState</code> from{' '}
+        <code>@lab/react</code> (the code viewer shows the same import as{' '}
+        <code>react</code>); an import binds a name that another module exports. The
+        file itself has one <Term id="export">export</Term>: the component. Both the
+        component and the helper are <Term id="function">function</Term> declarations;
+        the helper returns a template string, and the component&apos;s{' '}
+        <Term id="return">return</Term> is <Term id="jsx">JSX</Term>, which React turns
+        into elements.
+      </p>
+      <p>
+        Inside <code>greetingFromSavedProfile</code>, <code>JSON.parse</code> returns{' '}
+        <code>any</code>: TypeScript knows nothing about the shape, so{' '}
+        <code>data.name</code> is accepted. The component remembers the greeting with{' '}
+        <code>useState</code>; the click handler calls the helper and passes the result
+        to <code>setGreeting</code>.
+      </p>
+      <p>
+        In the Bad file, <code>data.nmae</code> is <Term id="undefined">undefined</Term>:
+        the property is missing. The string method after it is a property read on
+        undefined, so the call throws a <Term id="typeerror">TypeError</Term>. The
+        browser reports it in the Console with a{' '}
+        <Term id="stack-trace">stack trace</Term>, whose first frame names the Bad file
+        and the line that threw. Because the throw happens before{' '}
+        <code>setGreeting</code>, the rendered greeting does not change.
+      </p>
+    </div>
   );
 }
 
 function WhatBreaks() {
   return (
-    <p>
-      Clicking the Bad button throws a TypeError in the Console, so the greeting stays
-      unchanged.
-    </p>
+    <div>
+      <h3>Bad: typo in the key</h3>
+      <p>
+        Click &quot;Load saved name&quot; on the Bad variant. The greeting stays
+        &quot;No saved name yet. Click the button.&quot; and the Console prints a red
+        line: <code>Uncaught TypeError: Cannot read properties of undefined (reading
+        &apos;trim&apos;)</code>. The page itself keeps working; the click just does
+        nothing visible.
+      </p>
+      <p>
+        Why: the helper reads <code>data.nmae</code>, but the saved profile has a{' '}
+        <code>name</code> property. So <code>data.nmae</code> is undefined, and{' '}
+        <code>.trim()</code> is called on it. The function throws at that line, so{' '}
+        <code>setGreeting</code> never runs and the greeting never changes.
+      </p>
+      <p>
+        Notice what the message names: <code>trim</code>, the method that was called on
+        undefined, not <code>nmae</code>, the key that is misspelled. The file:line link
+        at the end of the message opens the exact line in Sources.
+      </p>
+    </div>
   );
 }
 

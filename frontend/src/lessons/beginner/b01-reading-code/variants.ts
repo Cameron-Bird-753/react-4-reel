@@ -13,6 +13,24 @@ export const goodGreetingVariant: Variant = {
   kind: 'good',
   Demo: GoodGreeting,
   source: goodSource,
+  highlights: [
+    {
+      lines: [7, 7],
+      note: 'the import: one name brought in from another module',
+    },
+    {
+      lines: [11, 11],
+      note: 'the helper: one named block with one job, called from the click handler',
+    },
+    {
+      lines: [14, 14],
+      note: 'the parsed key: data.name is read from the saved profile',
+    },
+    {
+      lines: [24, 24],
+      note: 'the return: the JSX that describes what the component shows',
+    },
+  ],
 };
 
 export const typoInKeyVariant: Variant = {
