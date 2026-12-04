@@ -5,23 +5,15 @@
 import type { Lesson } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
 import type { ConceptCard } from './concepts';
-import { conceptCards, CONCEPT_IDS, isConceptId } from './concepts';
+import { conceptCards, sortConcepts } from './concepts';
 import './fieldguide.css';
-
-function inConceptOrder(cards: ConceptCard[]): ConceptCard[] {
-  return [...cards].sort((a, b) => {
-    const aIndex = isConceptId(a.id) ? CONCEPT_IDS.indexOf(a.id) : CONCEPT_IDS.length;
-    const bIndex = isConceptId(b.id) ? CONCEPT_IDS.indexOf(b.id) : CONCEPT_IDS.length;
-    return aIndex - bIndex || a.title.localeCompare(b.title);
-  });
-}
 
 export type ConceptsListPageProps = {
   cards?: ConceptCard[];
 };
 
 export function ConceptsListPage({ cards = conceptCards }: ConceptsListPageProps) {
-  const sorted = inConceptOrder(cards);
+  const sorted = sortConcepts(cards);
 
   return (
     <section>

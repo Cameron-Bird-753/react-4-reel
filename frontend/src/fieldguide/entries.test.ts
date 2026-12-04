@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { lessons } from '../lessons';
 import {
+  buildEntryRegistry,
   entryRegistryProblems,
   fieldGuideEntries,
   validateEntry,
@@ -25,6 +26,18 @@ it('validates every registered entry against the registered lesson ids', () => {
   for (const entry of fieldGuideEntries) {
     expect(validateEntry(entry, registeredLessonIds)).toEqual([]);
   }
+});
+
+it('reports a module without a default export as a registry problem', () => {
+  const { entries, problems } = buildEntryRegistry({
+    './entries/effects/clock-runs-faster.tsx': { default: clockEntry },
+    './entries/errors/nothing.tsx': {},
+  });
+
+  expect(entries).toEqual([clockEntry]);
+  expect(problems).toEqual([
+    './entries/errors/nothing.tsx: must default-export a FieldGuideEntry',
+  ]);
 });
 
 it('accepts the fixture entries', () => {

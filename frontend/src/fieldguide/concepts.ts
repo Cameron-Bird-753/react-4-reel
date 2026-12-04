@@ -75,15 +75,34 @@ export function validateConceptCard(file: string, card: ConceptCard): string[] {
   return problems;
 }
 
-type ConceptModule = { default: ConceptCard };
+type ConceptModule = { default?: ConceptCard };
+
+// One order for the registry and the list page: the eight mental models in
+// curriculum order, then any unknown id alphabetically by title.
+export function sortConcepts(cards: ConceptCard[]): ConceptCard[] {
+  return [...cards].sort((a, b) => {
+    const aIndex = isConceptId(a.id) ? CONCEPT_IDS.indexOf(a.id) : CONCEPT_IDS.length;
+    const bIndex = isConceptId(b.id) ? CONCEPT_IDS.indexOf(b.id) : CONCEPT_IDS.length;
+    return aIndex - bIndex || a.title.localeCompare(b.title);
+  });
+}
 
 // Eager: a card page must not wait for a network chunk.
 const modules = import.meta.glob<ConceptModule>('./concepts/*.tsx', { eager: true });
 
-function buildConceptRegistry(): { cards: ConceptCard[]; problems: string[] } {
+// A module without a default export must be a registry problem, not a crash at
+// import time (a broken card file would otherwise take the whole app down).
+export function buildConceptRegistry(modules: Record<string, ConceptModule>): {
+  cards: ConceptCard[];
+  problems: string[];
+} {
   const cards: ConceptCard[] = [];
   const problems: string[] = [];
   for (const [file, module] of Object.entries(modules)) {
+    if (!module.default) {
+      problems.push(`${file}: must default-export a ConceptCard`);
+      continue;
+    }
     const cardProblems = validateConceptCard(file, module.default);
     if (cardProblems.length > 0) {
       problems.push(...cardProblems);
@@ -91,15 +110,10 @@ function buildConceptRegistry(): { cards: ConceptCard[]; problems: string[] } {
       cards.push(module.default);
     }
   }
-  cards.sort((a, b) => {
-    const aIndex = isConceptId(a.id) ? CONCEPT_IDS.indexOf(a.id) : CONCEPT_IDS.length;
-    const bIndex = isConceptId(b.id) ? CONCEPT_IDS.indexOf(b.id) : CONCEPT_IDS.length;
-    return aIndex - bIndex || a.title.localeCompare(b.title);
-  });
-  return { cards, problems };
+  return { cards: sortConcepts(cards), problems };
 }
 
-const registry = buildConceptRegistry();
+const registry = buildConceptRegistry(modules);
 
 export const conceptCards: ConceptCard[] = registry.cards;
 export const conceptRegistryProblems: string[] = registry.problems;

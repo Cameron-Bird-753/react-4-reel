@@ -137,15 +137,24 @@ export function validateEntry(
   return problems;
 }
 
-type EntryModule = { default: FieldGuideEntry };
+type EntryModule = { default?: FieldGuideEntry };
 
 // Eager: entries are small modules and the page must not wait for a chunk.
 const modules = import.meta.glob<EntryModule>('./entries/*/*.tsx', { eager: true });
 
-function buildEntryRegistry(): { entries: FieldGuideEntry[]; problems: string[] } {
+// A module without a default export must be a registry problem, not a crash at
+// import time (a broken entry file would otherwise take the whole app down).
+export function buildEntryRegistry(modules: Record<string, EntryModule>): {
+  entries: FieldGuideEntry[];
+  problems: string[];
+} {
   const entries: FieldGuideEntry[] = [];
   const problems: string[] = [];
   for (const [file, module] of Object.entries(modules)) {
+    if (!module.default) {
+      problems.push(`${file}: must default-export a FieldGuideEntry`);
+      continue;
+    }
     const fileProblems = validateEntryFile(file, module.default);
     if (fileProblems.length > 0) {
       problems.push(...fileProblems);
@@ -157,7 +166,7 @@ function buildEntryRegistry(): { entries: FieldGuideEntry[]; problems: string[] 
   return { entries, problems };
 }
 
-const registry = buildEntryRegistry();
+const registry = buildEntryRegistry(modules);
 
 export const fieldGuideEntries: FieldGuideEntry[] = registry.entries;
 export const entryRegistryProblems: string[] = registry.problems;

@@ -3,7 +3,13 @@ import type { ComponentType } from 'react';
 import { afterEach, expect, it } from 'vitest';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
 import type { ConceptCard } from './concepts';
-import { conceptDisplayName, conceptRegistryProblems, validateConceptCard } from './concepts';
+import {
+  buildConceptRegistry,
+  conceptDisplayName,
+  conceptRegistryProblems,
+  sortConcepts,
+  validateConceptCard,
+} from './concepts';
 import { ConceptLink } from './ConceptLink';
 import { ConceptPage, ConceptsListPage } from './ConceptsPage';
 
@@ -19,6 +25,8 @@ const fixtureCard: ConceptCard = {
   Visual,
   lessons: ['b99'],
 };
+
+const snapshotCard: ConceptCard = { ...fixtureCard, id: 'snapshot', title: 'Snapshot fixture' };
 
 afterEach(cleanup);
 
@@ -70,6 +78,27 @@ it('shows the concept name as plain text for a card that does not exist yet', ()
 
 it('has no registry problems while the card folder is empty', () => {
   expect(conceptRegistryProblems).toEqual([]);
+});
+
+it('reports a module without a default export as a registry problem', () => {
+  const { cards, problems } = buildConceptRegistry({
+    './concepts/ownership.tsx': { default: fixtureCard },
+    './concepts/nothing.tsx': {},
+  });
+
+  expect(cards).toEqual([fixtureCard]);
+  expect(problems).toEqual(['./concepts/nothing.tsx: must default-export a ConceptCard']);
+});
+
+it('orders cards with the shared sortConcepts helper', () => {
+  expect(sortConcepts([snapshotCard, fixtureCard]).map((card) => card.id)).toEqual([
+    'ownership',
+    'snapshot',
+  ]);
+
+  render(<ConceptsListPage cards={[snapshotCard, fixtureCard]} />);
+  const names = screen.getAllByRole('link').map((link) => link.textContent);
+  expect(names).toEqual(['Ownership fixture', 'Snapshot fixture']);
 });
 
 it('rejects a card id outside the eight allowed ids', () => {
