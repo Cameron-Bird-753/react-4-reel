@@ -299,7 +299,8 @@ function tracedEffectRunner(
     // StrictMode runs mount effects a second time (cleanup, then setup) without
     // a render in between; a real deps change always renders first
     // (engine-spec section 7). Mark the extra events, and the cleanup that
-    // already happened, as dev-only re-runs.
+    // already happened, as dev-only re-runs. React 19.3.1 only does this when
+    // StrictMode is an ancestor of the Profiler (see jsx-runtime.ts).
     const devRerun = meta.ran && meta.renderCount === renderCount;
     if (devRerun && meta.cleanupSeq !== null) {
       labBus.amend(meta.cleanupSeq, { devRerun: true });

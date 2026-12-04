@@ -3,6 +3,7 @@ import * as Lab from '@lab/react';
 import * as React from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { Counter } from '../lessons/__fixtures__/counter';
+import { StateAndEffect } from '../lessons/__fixtures__/trace-order';
 import {
   CleanupOnChange,
   DepsEffect,
@@ -27,6 +28,44 @@ const effectRuns = (): EffectRun[] =>
   labBus.getEvents().filter((event): event is EffectRun => event.kind === 'effect-run');
 const cleanups = (): Cleanup[] =>
   labBus.getEvents().filter((event): event is Cleanup => event.kind === 'cleanup');
+// Human-readable event list for the order tests (engine-spec section 7).
+function eventSummary(): string[] {
+  return labBus.getEvents().map((event) => {
+    const dev = event.devRerun ? ' (dev-only)' : '';
+    switch (event.kind) {
+      case 'render':
+        return `render ${event.comp}#${event.instance}${dev}`;
+      case 'commit':
+        return `commit ${event.phase}${dev}`;
+      case 'effect-run':
+        return `effect ${event.effect} (${event.layout ? 'layout' : 'passive'}) deps ${JSON.stringify(event.deps)}${dev}`;
+      case 'cleanup':
+        return `cleanup ${event.effect} (${event.layout ? 'layout' : 'passive'})${dev}`;
+      case 'unmount':
+        return `unmount ${event.comp}#${event.instance}${dev}`;
+      case 'set-state':
+        return `set-state ${event.hook} ${JSON.stringify(event.from)}->${JSON.stringify(event.to)}${dev}`;
+      case 'dispatch':
+        return `dispatch ${event.hook} ${JSON.stringify(event.action)}${dev}`;
+      default:
+        return event.kind;
+    }
+  });
+}
+
+function renderWithCommit(element: React.ReactElement) {
+  return render(
+    <React.Profiler
+      id="test"
+      onRender={(_id, phase) => {
+        labBus.emit({ kind: 'commit', phase });
+      }}
+    >
+      {element}
+    </React.Profiler>,
+  );
+}
+
 const runsAndCleanups = (): string[] =>
   labBus
     .getEvents()
@@ -356,4 +395,108 @@ it('getCurrentOwner is the instance inside an effect and its cleanup, null outsi
 
   expect(ownerSeen.cleanup).toEqual({ comp: 'OwnerProbe', instance: 1 });
   expect(getCurrentOwner()).toBeNull();
+});
+
+// Order tests (engine-spec section 7). The Profiler is outside StrictMode,
+// exactly as DemoLab mounts a demo. React 19.3.1 calls onRender after the
+// layout effects and before the passive effects.
+it('emits the order React uses for mount, update and unmount (StrictMode off)', async () => {
+  const Traced = traceComponent(StateAndEffect);
+  const view = renderWithCommit(<Traced />);
+
+  expect(eventSummary()).toEqual([
+    'render StateAndEffect#1',
+    'commit mount',
+    'effect 1 (passive) deps "mount"',
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Count: 0' }));
+
+  expect(eventSummary().slice(3)).toEqual([
+    'set-state 1 0->"updater fn"',
+    'render StateAndEffect#1',
+    'commit update',
+  ]);
+
+  view.unmount();
+  await waitFor(() => expect(eventSummary()).toContain('unmount StateAndEffect#1'));
+
+  expect(eventSummary().slice(-2)).toEqual(['cleanup 1 (passive)', 'unmount StateAndEffect#1']);
+  expect(labValues.getSnapshot().instances).toHaveLength(1);
+});
+
+// React 19.3.1 deviates from engine-spec section 7 here: when the StrictMode
+// subtree sits below a <Profiler onRender> (DemoLab's shape), React still calls
+// the component twice per render but does NOT run the mount effects a second
+// time (setup -> cleanup -> setup). Following React: only the extra render is
+// a dev-only re-run, and the simulation never emits `unmount`.
+it('marks only StrictMode’s extra render when the Profiler is outside StrictMode', async () => {
+  const Traced = traceComponent(StateAndEffect);
+  const view = renderWithCommit(
+    <React.StrictMode>
+      <Traced />
+    </React.StrictMode>,
+  );
+  await Promise.resolve();
+
+  expect(eventSummary()).toEqual([
+    'render StateAndEffect#1',
+    'render StateAndEffect#1 (dev-only)',
+    'commit mount',
+    'effect 1 (passive) deps "mount"',
+  ]);
+  expect(labValues.getSnapshot().instances).toHaveLength(1);
+  expect(eventSummary().some((line) => line.startsWith('unmount'))).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Count: 0' }));
+  expect(eventSummary().slice(4)).toEqual([
+    'set-state 1 0->"updater fn"',
+    'render StateAndEffect#1',
+    'render StateAndEffect#1 (dev-only)',
+    'commit update',
+  ]);
+
+  view.unmount();
+  await waitFor(() => expect(eventSummary()).toContain('unmount StateAndEffect#1'));
+
+  expect(eventSummary().slice(-2)).toEqual(['cleanup 1 (passive)', 'unmount StateAndEffect#1']);
+});
+
+// Proof that the dev-only marking itself is right: React 19.3.1 does run the
+// StrictMode effect simulation when StrictMode is an ancestor of the
+// Profiler. The cleanup and the re-run are dev-only; the simulation still
+// never emits `unmount`.
+it('marks StrictMode’s simulated cleanup and re-run as dev-only', async () => {
+  const Traced = traceComponent(StateAndEffect);
+  const view = render(
+    <React.StrictMode>
+      <React.Profiler
+        id="test"
+        onRender={(_id, phase) => {
+          labBus.emit({ kind: 'commit', phase });
+        }}
+      >
+        <Traced />
+      </React.Profiler>
+    </React.StrictMode>,
+  );
+  await Promise.resolve();
+
+  expect(eventSummary()).toEqual([
+    'render StateAndEffect#1',
+    'render StateAndEffect#1 (dev-only)',
+    'commit mount',
+    'effect 1 (passive) deps "mount"',
+    'cleanup 1 (passive) (dev-only)',
+    'effect 1 (passive) deps [] (dev-only)',
+  ]);
+  expect(
+    labBus.getEvents().filter((event) => event.kind === 'unmount'),
+  ).toHaveLength(0);
+  expect(labValues.getSnapshot().instances).toHaveLength(1);
+
+  view.unmount();
+  await waitFor(() => expect(eventSummary()).toContain('unmount StateAndEffect#1'));
+
+  expect(eventSummary().slice(-2)).toEqual(['cleanup 1 (passive)', 'unmount StateAndEffect#1']);
 });
