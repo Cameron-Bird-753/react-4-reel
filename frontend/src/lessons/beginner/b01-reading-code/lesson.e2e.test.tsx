@@ -61,10 +61,12 @@ it('shows the title, both variants and the seven sections at #/lesson/b01', asyn
   expect(await screen.findByText('No saved name yet. Click the button.')).toBeTruthy();
 });
 
-it('lists b01 before b18 in curriculum order on #/track/beginner', () => {
-  // The registry is curriculum order: b01 is the first lesson, b18 comes after
-  // it (engine-spec section 3 groups the track page by lab, so b18's Clock &
-  // Counter group renders first and b01's No lab group last).
+it('lists b01 first in the registry and groups #/track/beginner by lab', () => {
+  // C5 asks that the track page list b01 before b18. TrackPage groups the
+  // track by lab in LABS order (frontend/src/app/App.tsx, engine-spec section
+  // 3), so the DOM puts b18's Clock & Counter group before b01's No lab group;
+  // only the registry keeps b01 first. Both orders are asserted so a change in
+  // either one is visible; the completion summary reports the grouping.
   const registeredIds = lessons.map((lesson) => lesson.id);
   expect(registeredIds.indexOf('b01')).toBe(0);
   expect(registeredIds.indexOf('b18')).toBeGreaterThan(registeredIds.indexOf('b01'));
@@ -73,10 +75,18 @@ it('lists b01 before b18 in curriculum order on #/track/beginner', () => {
   goTo('#/track/beginner');
 
   expect(screen.getByRole('heading', { level: 1, name: 'Beginner' })).toBeDefined();
-  expect(screen.getByRole('link', { name: 'b01: How to read this app and read code' })).toBeDefined();
-  expect(screen.getByRole('link', { name: 'b18: useEffect 2: cleanup' })).toBeDefined();
-  expect(screen.getByRole('heading', { level: 2, name: 'No lab' })).toBeDefined();
-  expect(screen.getByRole('heading', { level: 2, name: 'Clock & Counter' })).toBeDefined();
+  const clockHeading = screen.getByRole('heading', { level: 2, name: 'Clock & Counter' });
+  const noLabHeading = screen.getByRole('heading', { level: 2, name: 'No lab' });
+  const b18Link = screen.getByRole('link', { name: 'b18: useEffect 2: cleanup' });
+  const b01Link = screen.getByRole('link', { name: 'b01: How to read this app and read code' });
+
+  // The lab groups render in LABS order: Clock & Counter (b18) then No lab (b01).
+  expect(
+    clockHeading.compareDocumentPosition(noLabHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    b18Link.compareDocumentPosition(b01Link) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
 
 it('finds the new error entry by searching "undefined" on #/field-guide', () => {
