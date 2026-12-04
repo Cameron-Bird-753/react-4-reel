@@ -6,6 +6,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { lessons } from '../lessons';
+import { conceptCards } from './concepts';
 import { Term } from './Term';
 
 afterEach(cleanup);
@@ -20,6 +21,15 @@ function missingTermIds(container: HTMLElement): string[] {
 it('passes for every registered lesson Technical section', () => {
   for (const lesson of lessons) {
     const { container } = render(<lesson.Technical />);
+    expect(missingTermIds(container)).toEqual([]);
+    cleanup();
+  }
+});
+
+it('passes for every registered concept card Technical section', () => {
+  for (const card of conceptCards) {
+    const Technical = card.Technical;
+    const { container } = render(<Technical />);
     expect(missingTermIds(container)).toEqual([]);
     cleanup();
   }

@@ -13,8 +13,8 @@ it.each<[string, Route]>([
   ['#/lesson/b14?v=', { name: 'lesson', id: 'b14' }],
   ['#/field-guide', { name: 'coming-soon', page: 'Field Guide' }],
   ['#/field-guide/slow-network', { name: 'coming-soon', page: 'Field Guide' }],
-  ['#/concepts', { name: 'coming-soon', page: 'Concepts' }],
-  ['#/concepts/pure-render', { name: 'coming-soon', page: 'Concepts' }],
+  ['#/concepts', { name: 'concepts' }],
+  ['#/concepts/pure-render', { name: 'concept', id: 'pure-render' }],
   ['#/glossary', { name: 'glossary' }],
 ])('parses %s', (hash, expected) => {
   expect(parseRoute(hash)).toEqual(expected);

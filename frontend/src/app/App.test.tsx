@@ -134,6 +134,17 @@ it('shows the glossary page', () => {
   expect(screen.getByText('No terms yet.')).toBeDefined();
 });
 
+it('shows the concepts list and says when a concept card is missing', () => {
+  render(<App />);
+
+  goTo('#/concepts');
+  expect(screen.getByRole('heading', { level: 1, name: 'Concepts' })).toBeDefined();
+  expect(screen.getByText('No concept cards yet.')).toBeDefined();
+
+  goTo('#/concepts/pure-render');
+  expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
+});
+
 it('shows Page not found for an unknown hash', () => {
   render(<App />);
 

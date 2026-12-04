@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { LessonPage } from '../engine/LessonPage';
+import { findConcept } from '../fieldguide/concepts';
+import { ConceptPage, ConceptsListPage } from '../fieldguide/ConceptsPage';
 import { GlossaryPage } from '../fieldguide/GlossaryPage';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { LABS, TRACKS } from '../engine/types';
@@ -53,6 +55,10 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       return <ComingSoonPage page={route.page} />;
     case 'glossary':
       return <GlossaryPage />;
+    case 'concepts':
+      return <ConceptsListPage />;
+    case 'concept':
+      return <ConceptPage key={route.id} id={route.id} />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -87,6 +93,13 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
       return [{ label: route.page }];
     case 'glossary':
       return [{ label: 'Glossary' }];
+    case 'concepts':
+      return [{ label: 'Concepts' }];
+    case 'concept':
+      return [
+        { label: 'Concepts', href: '#/concepts' },
+        { label: findConcept(route.id)?.title ?? 'Concept not found' },
+      ];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }
