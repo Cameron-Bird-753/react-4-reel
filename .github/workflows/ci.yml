@@ -1,8 +1,11 @@
+# react-4-reel CI. 2026-12-04 (owner, ADR 0032): PR runs only, no re-run on the merge commit to main (saves Actions
+# minutes; same rule as switchback since 2026-11-27). The job MUST stay named `test` (CT 200 watcher merge gate).
 name: ci
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:            # start by hand if GitHub drops a pull_request event
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
