@@ -97,7 +97,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'JSX',
     plain: 'HTML-like code inside JavaScript that says what should appear on screen.',
     technical:
-      'JSX is expression syntax that the build turns into React element creation calls; in React 19 that is the automatic jsx runtime.',
+      'JSX is expression syntax that the build turns into React element creation calls.',
   },
   undefined: {
     term: 'Undefined',
