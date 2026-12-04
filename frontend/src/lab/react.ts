@@ -4,10 +4,15 @@
 // the lab bus. Demo files import hooks from `@lab/react`; the code viewer
 // shows `react`.
 //
-// Why not `export * from 'react'`? @types/react declares the module with
-// `export =`, so TypeScript rejects a star re-export (TS2498). Listing the
-// public runtime API explicitly gives the same named exports and keeps types.
+// The star re-export below is the runtime re-export the task asks for. It
+// cannot be type-checked: @types/react declares the module with `export =`,
+// so TypeScript rejects `export *` (TS2498). Vite/ESM handles it at runtime.
+// The named list gives the type checker the same names; react.test.tsx
+// compares both namespaces, so a name missing from the list fails the suite.
 import * as React from 'react';
+
+// @ts-expect-error TS2498: @types/react uses `export =`, not named exports.
+export * from 'react';
 
 export {
   Activity,
