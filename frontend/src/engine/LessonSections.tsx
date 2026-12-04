@@ -4,7 +4,9 @@
 // Code review, Want to know more?
 
 import type { Lesson } from './types';
+import { CodeReviewQuiz } from './CodeReviewQuiz';
 import { jumpToSection } from './jumpToSection';
+import { LearnMore } from './LearnMore';
 import './engine.css';
 
 export const LESSON_SECTIONS = [
@@ -111,12 +113,12 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
 
         <section id={sectionId('review')} aria-labelledby={headingId('review')}>
           <h2 id={headingId('review')}>Code review</h2>
-          <p>Review questions appear here.</p>
+          <CodeReviewQuiz lessonId={lesson.id} review={lesson.review} />
         </section>
 
         <section id={sectionId('learn-more')} aria-labelledby={headingId('learn-more')}>
           <h2 id={headingId('learn-more')}>Want to know more?</h2>
-          <p>Copy prompt appears here.</p>
+          <LearnMore prompt={lesson.learnMore} />
         </section>
       </div>
     </>
