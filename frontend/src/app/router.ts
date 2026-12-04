@@ -9,7 +9,9 @@ export type ComingSoonPage = 'Field Guide' | 'Concepts' | 'Glossary';
 export type Route =
   | { name: 'home' }
   | { name: 'track'; track: TrackId }
-  | { name: 'lesson'; id: string }
+  // `variant` is the `?v=` value of a lesson link; the page keeps it in the
+  // URL so a copied link opens the same variant (engine-spec section 10).
+  | { name: 'lesson'; id: string; variant?: string }
   | { name: 'coming-soon'; page: ComingSoonPage }
   | { name: 'not-found' };
 
@@ -24,7 +26,13 @@ function isTrackId(value: string): value is TrackId {
 }
 
 export function parseRoute(path: string): Route {
-  const trimmed = path.replace(/^#/, '').replace(/^\/+|\/+$/g, '');
+  // The query belongs to the route (`#/lesson/b14?v=bad`); it is not part of
+  // the decoded path segments.
+  const withoutHash = path.replace(/^#/, '');
+  const queryIndex = withoutHash.indexOf('?');
+  const pathPart = queryIndex === -1 ? withoutHash : withoutHash.slice(0, queryIndex);
+  const query = queryIndex === -1 ? '' : withoutHash.slice(queryIndex + 1);
+  const trimmed = pathPart.replace(/^\/+|\/+$/g, '');
   if (trimmed === '') {
     return { name: 'home' };
   }
@@ -42,7 +50,8 @@ export function parseRoute(path: string): Route {
       return { name: 'track', track: value };
     }
     if (section === 'lesson' && value !== '') {
-      return { name: 'lesson', id: value };
+      const variant = new URLSearchParams(query).get('v');
+      return variant ? { name: 'lesson', id: value, variant } : { name: 'lesson', id: value };
     }
     if ((section === 'field-guide' || section === 'concepts') && value !== '') {
       return { name: 'coming-soon', page: COMING_SOON_PAGES[section] };

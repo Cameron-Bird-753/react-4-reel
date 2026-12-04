@@ -1,0 +1,117 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { App } from '../app/App';
+import { getProgress } from '../app/progress';
+import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
+
+// Captured before any demo session patches the globals.
+const originalSetTimeout = globalThis.setTimeout;
+
+// Goes through the hash router without jsdom's own asynchronous hashchange.
+function goTo(hash: string) {
+  act(() => {
+    window.history.replaceState(null, '', hash);
+    window.dispatchEvent(new Event('hashchange'));
+  });
+}
+
+function codeText(): string {
+  return document.querySelector('.code-viewer')?.textContent ?? '';
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '#/');
+});
+
+afterEach(async () => {
+  cleanup();
+  // The demo teardown is a microtask; wait until the patched globals are back.
+  await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
+});
+
+it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
+  render(<App lessons={[fixtureLesson]} />);
+
+  goTo('#/lesson/b99');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Fixture lesson' })).toBeDefined();
+  expect(screen.getByText('A fixture goal for the lesson page tests.')).toBeDefined();
+  const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(within(breadcrumb).getByRole('link', { name: 'Beginner' }).getAttribute('href')).toBe(
+    '#/track/beginner',
+  );
+  expect(within(breadcrumb).getByText('Clock & Counter')).toBeDefined();
+  expect(within(breadcrumb).getByText('b99: Fixture lesson')).toBeDefined();
+  expect(screen.getByRole('link', { name: 'React 18 vs 19' })).toBeDefined();
+});
+
+it('switches the variant, the code and the live demo, and keeps the variant in the URL', async () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+  expect(await screen.findByText('Good demo count: 0')).toBeTruthy();
+  expect(codeText()).toContain('Good demo count');
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: no cleanup' }));
+
+  expect(await screen.findByText('Bad demo count: 0')).toBeTruthy();
+  expect(screen.queryByText('Good demo count: 0')).toBeNull();
+  expect(codeText()).toContain('bad: this effect registers side effects');
+  expect(window.location.hash).toBe('#/lesson/b99?v=bad-no-cleanup');
+  expect(screen.getByRole('radio', { name: 'Bad: no cleanup' })).toHaveProperty('checked', true);
+});
+
+it('opens the variant named in ?v=', async () => {
+  render(<App lessons={[fixtureLesson]} />);
+
+  goTo('#/lesson/b99?v=bad-index-key');
+
+  expect(screen.getByRole('radio', { name: 'Bad: index keys' })).toHaveProperty('checked', true);
+  expect(codeText()).toContain('items.map');
+  expect(await screen.findByText('Alpha')).toBeTruthy();
+});
+
+it('falls back to the first good variant for an unknown ?v=', () => {
+  render(<App lessons={[fixtureLesson]} />);
+
+  goTo('#/lesson/b99?v=nope');
+
+  expect(screen.getByRole('radio', { name: 'Good: with cleanup' })).toHaveProperty('checked', true);
+});
+
+it('marks the lesson visited when the page opens', async () => {
+  render(<App lessons={[fixtureLesson]} />);
+
+  goTo('#/lesson/b99');
+
+  await waitFor(() => expect(getProgress().b99?.visited).toBe(true));
+});
+
+it('shows Lesson not found for an unknown lesson id', () => {
+  render(<App lessons={[fixtureLesson]} />);
+
+  goTo('#/lesson/nope');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Lesson not found' })).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Go home' })).toBeDefined();
+});
+
+it('Diff vs Good marks the lines that differ from the first good variant', async () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99?v=bad-no-cleanup');
+  await screen.findByText('Bad demo count: 0');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Diff vs Good' }));
+
+  const marks = document.querySelectorAll('[data-diff]');
+  expect(marks.length).toBeGreaterThan(0);
+  expect(
+    document.querySelector('[data-diff="changed"], [data-diff="added"]')?.textContent,
+  ).toMatch(/[+~]/);
+  expect(screen.getByRole('button', { name: 'Diff vs Good' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Diff vs Good' }));
+  expect(document.querySelectorAll('[data-diff]')).toHaveLength(0);
+});
