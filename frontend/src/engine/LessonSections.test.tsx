@@ -102,3 +102,29 @@ it('shows a single string source as a link and hides the badge when not new in 1
   ).toBe('https://react.dev/reference/react/useEffect');
   expect(screen.queryByText('New in 19')).toBeNull();
 });
+
+it('links only https sources and marks external links noopener noreferrer', () => {
+  const mixedSourceLesson = {
+    ...fixtureLesson,
+    versions: {
+      ...fixtureLesson.versions,
+      source: ['javascript:alert(1)', 'http://insecure.example/lesson', 'https://react.dev/learn'],
+    },
+  };
+
+  render(<LessonSections lesson={mixedSourceLesson} />);
+
+  const httpsLink = screen.getByRole('link', { name: 'https://react.dev/learn' });
+  expect(httpsLink.getAttribute('href')).toBe('https://react.dev/learn');
+  expect(httpsLink.getAttribute('rel')).toBe('noopener noreferrer');
+
+  // Non-https sources stay visible as text but are not links.
+  expect(screen.queryByRole('link', { name: 'javascript:alert(1)' })).toBeNull();
+  expect(screen.getByText('javascript:alert(1)')).toBeDefined();
+  expect(screen.queryByRole('link', { name: 'http://insecure.example/lesson' })).toBeNull();
+  expect(screen.getByText('http://insecure.example/lesson')).toBeDefined();
+  const versionsSection = screen
+    .getByRole('heading', { level: 2, name: 'React 18 vs 19' })
+    .closest('section') as HTMLElement;
+  expect(within(versionsSection).getAllByRole('link')).toHaveLength(1);
+});

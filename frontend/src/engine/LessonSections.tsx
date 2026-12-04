@@ -31,6 +31,17 @@ function sourcesOf(lesson: Lesson): string[] {
   return Array.isArray(lesson.versions.source) ? lesson.versions.source : [lesson.versions.source];
 }
 
+// Lesson data is authored in-repo, but it is still data: only an `https:` URL
+// becomes a link, so a `javascript:` value cannot become one. Anything else
+// stays visible as plain text.
+function isHttpsUrl(source: string): boolean {
+  try {
+    return new URL(source).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function LessonSections({ lesson }: { lesson: Lesson }) {
   const versions = lesson.versions;
   const sources = sourcesOf(lesson);
@@ -104,7 +115,13 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
             <ul>
               {sources.map((source) => (
                 <li key={source}>
-                  <a href={source}>{source}</a>
+                  {isHttpsUrl(source) ? (
+                    <a href={source} rel="noopener noreferrer">
+                      {source}
+                    </a>
+                  ) : (
+                    <span>{source}</span>
+                  )}
                 </li>
               ))}
             </ul>
