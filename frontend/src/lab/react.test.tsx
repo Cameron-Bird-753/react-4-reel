@@ -1,13 +1,37 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import * as Lab from '@lab/react';
 import * as React from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { Counter } from '../lessons/__fixtures__/counter';
+import {
+  CleanupOnChange,
+  DepsEffect,
+  LayoutProbe,
+  MultiDepsEffect,
+  NoDepsEffect,
+  OwnerProbe,
+  ownerSeen,
+  resetOwnerSeen,
+} from '../lessons/__fixtures__/trace-effects';
 import { HooksProbe, ProbeContext, StableHandles } from '../lessons/__fixtures__/trace-hooks';
 import type { TraceEvent } from './bus';
 import { labBus } from './bus';
 import { traceComponent } from './jsx-runtime';
+import { getCurrentOwner } from './owner';
 import { labValues } from './values';
+
+type EffectRun = Extract<TraceEvent, { kind: 'effect-run' }>;
+type Cleanup = Extract<TraceEvent, { kind: 'cleanup' }>;
+
+const effectRuns = (): EffectRun[] =>
+  labBus.getEvents().filter((event): event is EffectRun => event.kind === 'effect-run');
+const cleanups = (): Cleanup[] =>
+  labBus.getEvents().filter((event): event is Cleanup => event.kind === 'cleanup');
+const runsAndCleanups = (): string[] =>
+  labBus
+    .getEvents()
+    .filter((event) => event.kind === 'effect-run' || event.kind === 'cleanup')
+    .map((event) => event.kind);
 
 // The same six hooks, but React's own. Wrapping both components and comparing
 // React's internal hook list (test-only; React has no public hook counter)
@@ -64,6 +88,7 @@ const runtimeKeys = (module: object) =>
 beforeEach(() => {
   labBus.clear();
   labValues.clear();
+  resetOwnerSeen();
 });
 
 afterEach(async () => {
@@ -79,10 +104,18 @@ it('re-exports every React runtime export', () => {
   expect(runtimeKeys(Lab)).toEqual(runtimeKeys(React));
 });
 
-// Step 1 traces the state hooks; the effect hooks join the set in step 2.
-const tracedHooks = ['useCallback', 'useContext', 'useMemo', 'useReducer', 'useRef', 'useState'];
+const tracedHooks = [
+  'useCallback',
+  'useContext',
+  'useEffect',
+  'useLayoutEffect',
+  'useMemo',
+  'useReducer',
+  'useRef',
+  'useState',
+];
 
-it('traces the state hooks and leaves every other export React’s own', () => {
+it('traces the eight hooks and leaves every other export React’s own', () => {
   const lab = Lab as unknown as Record<string, unknown>;
   const react = React as unknown as Record<string, unknown>;
 
@@ -238,4 +271,89 @@ it('emits nothing outside a wrapped component', () => {
 
   expect(labBus.getEvents()).toEqual([]);
   expect(labValues.getSnapshot().instances).toEqual([]);
+});
+
+it('reports effect deps: mount, none and the changed indexes', () => {
+  const Deps = traceComponent(DepsEffect);
+  const { rerender } = render(<Deps dep={1} />);
+  expect(effectRuns().map((event) => event.deps)).toEqual(['mount']);
+
+  rerender(<Deps dep={1} />);
+  expect(effectRuns()).toHaveLength(1);
+
+  rerender(<Deps dep={2} />);
+  expect(effectRuns().map((event) => event.deps)).toEqual(['mount', [0]]);
+});
+
+it('reports "none" when an effect has no deps array', () => {
+  const NoDeps = traceComponent(NoDepsEffect);
+  const { rerender } = render(<NoDeps tick={0} />);
+  rerender(<NoDeps tick={1} />);
+
+  expect(effectRuns().map((event) => event.deps)).toEqual(['mount', 'none']);
+});
+
+it('reports every changed dependency index', () => {
+  const Multi = traceComponent(MultiDepsEffect);
+  const { rerender } = render(<Multi a={1} b={2} c={3} />);
+  rerender(<Multi a={1} b={9} c={8} />);
+
+  expect(effectRuns().map((event) => event.deps)).toEqual(['mount', [1, 2]]);
+});
+
+it('marks layout effects and numbers effect calls', () => {
+  const Layout = traceComponent(LayoutProbe);
+  const { rerender } = render(<Layout dep={1} />);
+  rerender(<Layout dep={2} />);
+
+  expect(
+    effectRuns().map((event) => ({ effect: event.effect, layout: event.layout, deps: event.deps })),
+  ).toEqual([
+    { effect: 1, layout: true, deps: 'mount' },
+    { effect: 1, layout: true, deps: [0] },
+  ]);
+});
+
+it('emits cleanup before the next run', () => {
+  const CleanupProbe = traceComponent(CleanupOnChange);
+  const { rerender } = render(<CleanupProbe dep={1} />);
+  rerender(<CleanupProbe dep={2} />);
+
+  expect(runsAndCleanups()).toEqual(['effect-run', 'cleanup', 'effect-run']);
+  expect(cleanups()[0]).toMatchObject({
+    effect: 1,
+    layout: false,
+    comp: 'CleanupOnChange',
+    instance: 1,
+  });
+});
+
+it('runs unmount cleanups before the unmount event', async () => {
+  const CleanupProbe = traceComponent(CleanupOnChange);
+  const { unmount } = render(<CleanupProbe dep={1} />);
+
+  unmount();
+  await waitFor(() => expect(labBus.getEvents().some((event) => event.kind === 'unmount')).toBe(true));
+
+  expect(
+    labBus
+      .getEvents()
+      .filter((event) => event.kind === 'cleanup' || event.kind === 'unmount')
+      .map((event) => event.kind),
+  ).toEqual(['cleanup', 'unmount']);
+});
+
+it('getCurrentOwner is the instance inside an effect and its cleanup, null outside', () => {
+  expect(getCurrentOwner()).toBeNull();
+
+  const Owner = traceComponent(OwnerProbe);
+  const { unmount } = render(<Owner />);
+
+  expect(ownerSeen.inside).toEqual({ comp: 'OwnerProbe', instance: 1 });
+  expect(getCurrentOwner()).toBeNull();
+
+  unmount();
+
+  expect(ownerSeen.cleanup).toEqual({ comp: 'OwnerProbe', instance: 1 });
+  expect(getCurrentOwner()).toBeNull();
 });

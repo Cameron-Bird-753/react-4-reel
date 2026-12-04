@@ -30,6 +30,7 @@ import * as React from 'react';
 import type { Who } from './bus';
 import { labBus } from './bus';
 import { getCurrentInstance } from './jsx-runtime';
+import { runWithOwner } from './owner';
 import { labValues } from './values';
 
 // @ts-expect-error TS2498: @types/react uses `export =`, not named exports.
@@ -243,8 +244,117 @@ export function useContext<T>(context: Context<T>): T {
   return value;
 }
 
-// The effect hooks live in the next step, but they are part of the public
-// surface from the start. Until they are traced they are React's own.
-export const useEffect: (effect: EffectCallback, deps?: DependencyList) => void = React.useEffect;
-export const useLayoutEffect: (effect: EffectCallback, deps?: DependencyList) => void =
-  React.useLayoutEffect;
+type EffectMeta = {
+  ran: boolean;
+  deps: DependencyList | undefined;
+  renderCount: number;
+  cleanupSeq: number | null;
+};
+
+const effectMetas = new WeakMap<Who, Map<number, EffectMeta>>();
+
+function effectMeta(who: Who, effect: number): EffectMeta {
+  let metas = effectMetas.get(who);
+  if (!metas) {
+    metas = new Map();
+    effectMetas.set(who, metas);
+  }
+  let meta = metas.get(effect);
+  if (!meta) {
+    meta = { ran: false, deps: undefined, renderCount: 0, cleanupSeq: null };
+    metas.set(effect, meta);
+  }
+  return meta;
+}
+
+// The 0-based indexes whose dependency changed (`Object.is`), engine-spec
+// section 4. A shorter or longer deps array counts the extra indexes too.
+function changedDeps(previous: DependencyList | undefined, next: DependencyList): number[] {
+  const changed: number[] = [];
+  const length = Math.max(previous?.length ?? 0, next.length);
+  for (let index = 0; index < length; index += 1) {
+    if (!Object.is(previous?.[index], next[index])) {
+      changed.push(index);
+    }
+  }
+  return changed;
+}
+
+// Builds the callback React runs for a traced effect. Numbering and metadata
+// are read during the render (the caller's hook call order); the events happen
+// when React runs the effect, before the user's function or its cleanup.
+function tracedEffectRunner(
+  who: Who,
+  effect: EffectCallback,
+  deps: DependencyList | undefined,
+  layout: boolean,
+): EffectCallback {
+  labValues.nextHook(who);
+  const effectNumber = labValues.nextEffect(who);
+  const meta = effectMeta(who, effectNumber);
+  const renderDeps = deps === undefined ? undefined : deps.slice();
+
+  return () => {
+    const renderCount = labValues.getRenderCount(who);
+    // StrictMode runs mount effects a second time (cleanup, then setup) without
+    // a render in between; a real deps change always renders first
+    // (engine-spec section 7). Mark the extra events, and the cleanup that
+    // already happened, as dev-only re-runs.
+    const devRerun = meta.ran && meta.renderCount === renderCount;
+    if (devRerun && meta.cleanupSeq !== null) {
+      labBus.amend(meta.cleanupSeq, { devRerun: true });
+    }
+
+    const depsInfo: 'mount' | 'none' | number[] = !meta.ran
+      ? 'mount'
+      : renderDeps === undefined
+        ? 'none'
+        : changedDeps(meta.deps, renderDeps);
+    const seq = labBus.emit({
+      kind: 'effect-run',
+      effect: effectNumber,
+      layout,
+      deps: depsInfo,
+      comp: who.comp,
+      instance: who.instance,
+    });
+    if (devRerun) {
+      labBus.amend(seq, { devRerun: true });
+    }
+
+    meta.ran = true;
+    meta.renderCount = renderCount;
+    meta.deps = renderDeps;
+    meta.cleanupSeq = null;
+
+    const cleanup = runWithOwner(who, effect);
+    if (typeof cleanup !== 'function') {
+      return undefined;
+    }
+    return () => {
+      const cleanupSeq = labBus.emit({
+        kind: 'cleanup',
+        effect: effectNumber,
+        layout,
+        comp: who.comp,
+        instance: who.instance,
+      });
+      meta.cleanupSeq = cleanupSeq;
+      runWithOwner(who, cleanup);
+    };
+  };
+}
+
+export function useEffect(effect: EffectCallback, deps?: DependencyList): void {
+  const who = getCurrentInstance();
+  const run = who ? tracedEffectRunner(who, effect, deps, false) : effect;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged
+  React.useEffect(run, deps);
+}
+
+export function useLayoutEffect(effect: EffectCallback, deps?: DependencyList): void {
+  const who = getCurrentInstance();
+  const run = who ? tracedEffectRunner(who, effect, deps, true) : effect;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged
+  React.useLayoutEffect(run, deps);
+}
