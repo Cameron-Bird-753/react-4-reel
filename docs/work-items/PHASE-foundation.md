@@ -18,3 +18,4 @@ Goal: The app runs locally with track/lab/lesson navigation; a lesson page shows
 | r4r-1004-lesson-page | dsh | todo | | |
 | r4r-1005-pilot-b18 | dsh | todo | | |
 | r4r-1006-fieldguide | dsh | todo | | |
+Battle r4r-m1-foundation done: PRs #3
