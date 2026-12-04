@@ -20,7 +20,50 @@ export type GlossaryEntry = {
   technical: string;
 };
 
-export const GLOSSARY: Record<string, GlossaryEntry> = {};
+export const GLOSSARY: Record<string, GlossaryEntry> = {
+  effect: {
+    term: 'Effect',
+    plain: 'Code React runs after it has put the result on screen, for work outside React like timers or requests.',
+    technical:
+      'A function passed to useEffect that runs after the commit phase; if it returns a cleanup, React runs that later.',
+  },
+  cleanup: {
+    term: 'Cleanup',
+    plain: 'The small function an effect returns, so the effect can undo what it started.',
+    technical:
+      'The function an effect returns; React calls it before the next run of that effect and on unmount.',
+  },
+  unmount: {
+    term: 'Unmount',
+    plain: 'Removing a component from the screen.',
+    technical:
+      'React removing a component instance from the tree: it runs the effect cleanups and discards the state.',
+  },
+  interval: {
+    term: 'Interval',
+    plain: 'A timer that runs the same function again and again, every few milliseconds.',
+    technical:
+      'setInterval(callback, delay) schedules a callback repeatedly; the handle it returns is passed to clearInterval to stop it.',
+  },
+  'strict-mode': {
+    term: 'StrictMode',
+    plain: 'A development-only wrapper that runs your code twice so mistakes show up sooner.',
+    technical:
+      'In development, StrictMode double-invokes render and runs effect setup, cleanup and setup again; production builds are unaffected.',
+  },
+  'dependency-array': {
+    term: 'Dependency array',
+    plain: 'The list after an effect that tells React when the effect has to run again.',
+    technical:
+      'The second argument to useEffect: React re-runs the effect when one of the values changes by Object.is, and an empty array means it never re-runs.',
+  },
+  commit: {
+    term: 'Commit',
+    plain: 'The moment React writes the rendered result to the screen.',
+    technical:
+      'The commit phase applies a finished render to the DOM, then runs layout effects and passive effects.',
+  },
+};
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
   return GLOSSARY[id];

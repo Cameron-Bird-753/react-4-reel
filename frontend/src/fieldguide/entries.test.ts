@@ -18,8 +18,23 @@ import {
 const registeredLessonIds = lessons.map((lesson) => lesson.id);
 const fixtureLessonIds = fixtureLessons.map((lesson) => lesson.id);
 
-it('has no registry problems while the entry folder is empty', () => {
+it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
+});
+
+it('registers the three effect entries of lesson b18', () => {
+  const ids = fieldGuideEntries.map((entry) => entry.id).sort();
+
+  expect(ids).toEqual([
+    'clock-runs-faster',
+    'handler-fires-many-times',
+    'late-update-after-unmount',
+  ]);
+  for (const entry of fieldGuideEntries) {
+    expect(entry.category).toBe('effects');
+    expect(entry.lessons).toContain('b18');
+  }
+  expect(fieldGuideEntries.find((entry) => entry.id === 'clock-runs-faster')?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
