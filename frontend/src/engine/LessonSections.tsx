@@ -1,0 +1,124 @@
+// Lesson sections and the jump list: docs/architecture/engine-spec.md section
+// 10. The order of `LESSON_SECTIONS` is the order on the page and in the jump
+// list: Plain, Technical, What breaks & why, How to spot it, React 18 vs 19,
+// Code review, Want to know more?
+
+import type { Lesson } from './types';
+import { jumpToSection } from './jumpToSection';
+import './engine.css';
+
+export const LESSON_SECTIONS = [
+  { slug: 'plain', title: 'Plain' },
+  { slug: 'technical', title: 'Technical' },
+  { slug: 'what-breaks', title: 'What breaks & why' },
+  { slug: 'spot-it', title: 'How to spot it' },
+  { slug: 'versions', title: 'React 18 vs 19' },
+  { slug: 'review', title: 'Code review' },
+  { slug: 'learn-more', title: 'Want to know more?' },
+] as const;
+
+function sectionId(slug: string): string {
+  return `section-${slug}`;
+}
+
+function headingId(slug: string): string {
+  return `section-heading-${slug}`;
+}
+
+function sourcesOf(lesson: Lesson): string[] {
+  return Array.isArray(lesson.versions.source) ? lesson.versions.source : [lesson.versions.source];
+}
+
+export function LessonSections({ lesson }: { lesson: Lesson }) {
+  const versions = lesson.versions;
+  const sources = sourcesOf(lesson);
+
+  return (
+    <>
+      <nav className="lesson-jump" aria-label="Lesson sections">
+        <ol>
+          {LESSON_SECTIONS.map((section) => (
+            <li key={section.slug}>
+              <a href={`#${sectionId(section.slug)}`} onClick={jumpToSection(sectionId(section.slug))}>
+                {section.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="lesson-sections">
+        <section id={sectionId('plain')} aria-labelledby={headingId('plain')}>
+          <h2 id={headingId('plain')}>Plain</h2>
+          <lesson.Plain />
+        </section>
+
+        <section id={sectionId('technical')} aria-labelledby={headingId('technical')}>
+          <h2 id={headingId('technical')}>Technical</h2>
+          <lesson.Technical />
+        </section>
+
+        <section id={sectionId('what-breaks')} aria-labelledby={headingId('what-breaks')}>
+          <h2 id={headingId('what-breaks')}>What breaks &amp; why</h2>
+          <lesson.whatBreaks />
+        </section>
+
+        <section id={sectionId('spot-it')} aria-labelledby={headingId('spot-it')}>
+          <h2 id={headingId('spot-it')}>How to spot it</h2>
+          {lesson.spotIt.map((item, index) => (
+            <article key={`${item.tool}-${index}`} className="spot-it">
+              <h3>{item.tool}</h3>
+              <ol>
+                {item.steps.map((step, stepIndex) => (
+                  <li key={stepIndex}>{step}</li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </section>
+
+        <section id={sectionId('versions')} aria-labelledby={headingId('versions')}>
+          <h2 id={headingId('versions')}>React 18 vs 19</h2>
+          <p>{versions.same}</p>
+
+          {versions.changed && (
+            <div className="versions-changed">
+              <div className="version-side">
+                <h3>React 18</h3>
+                <pre>{versions.changed.r18}</pre>
+              </div>
+              <div className="version-side">
+                <h3>React 19</h3>
+                <pre>{versions.changed.r19}</pre>
+              </div>
+              <p className="version-note">{versions.changed.note}</p>
+            </div>
+          )}
+
+          {versions.newIn19 && <p className="version-badge">New in 19</p>}
+
+          <div className="version-sources">
+            <h3>Sources</h3>
+            <ul>
+              {sources.map((source) => (
+                <li key={source}>
+                  <a href={source}>{source}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id={sectionId('review')} aria-labelledby={headingId('review')}>
+          <h2 id={headingId('review')}>Code review</h2>
+          <p>Review questions appear here.</p>
+        </section>
+
+        <section id={sectionId('learn-more')} aria-labelledby={headingId('learn-more')}>
+          <h2 id={headingId('learn-more')}>Want to know more?</h2>
+          <p>Copy prompt appears here.</p>
+        </section>
+      </div>
+    </>
+  );
+}

@@ -130,3 +130,64 @@
 .variant-demo {
   min-width: 0;
 }
+
+.lesson-jump {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+
+.lesson-jump ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.lesson-sections h2 {
+  border-bottom: 1px solid #d0d7de;
+  padding-bottom: 0.25rem;
+}
+
+.spot-it + .spot-it {
+  margin-top: 1rem;
+}
+
+.versions-changed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.version-side pre {
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  white-space: pre-wrap;
+}
+
+.version-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.version-badge {
+  display: inline-block;
+  margin: 0.5rem 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #ddf4ff;
+  color: #0550ae;
+  font-weight: 600;
+}

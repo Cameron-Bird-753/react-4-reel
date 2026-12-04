@@ -43,7 +43,7 @@ it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
   );
   expect(within(breadcrumb).getByText('Clock & Counter')).toBeDefined();
   expect(within(breadcrumb).getByText('b99: Fixture lesson')).toBeDefined();
-  expect(screen.getByRole('link', { name: 'React 18 vs 19' })).toBeDefined();
+  expect(screen.getAllByRole('link', { name: 'React 18 vs 19' }).length).toBeGreaterThan(0);
 });
 
 it('switches the variant, the code and the live demo, and keeps the variant in the URL', async () => {

@@ -3,10 +3,11 @@
 // block is `VariantView`. Opening the page marks the lesson visited.
 
 import { useEffect, useState } from 'react';
-import type { MouseEvent } from 'react';
 import { markVisited } from '../app/progress';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
+import { jumpToSection } from './jumpToSection';
+import { LessonSections } from './LessonSections';
 import { VariantView } from './VariantView';
 import './engine.css';
 
@@ -33,15 +34,6 @@ function resolveVariantId(lesson: Lesson | undefined, requested: string | undefi
     return requested;
   }
   return defaultVariantId(lesson);
-}
-
-// In-page jump without touching the hash router: `#/lesson/...` is the route,
-// so a plain fragment link would leave it.
-function jumpToSection(id: string) {
-  return (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  };
 }
 
 export function LessonPage({ lesson, variantId, onVariantChange }: LessonPageProps) {
@@ -95,6 +87,8 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         selectedId={selectedVariant.id}
         onSelect={selectVariant}
       />
+
+      <LessonSections lesson={lesson} />
     </section>
   );
 }
