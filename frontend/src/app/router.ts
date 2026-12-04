@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { TrackId } from '../engine/types';
 import { TRACKS } from '../engine/types';
 
-export type ComingSoonPage = 'Field Guide' | 'Concepts' | 'Glossary';
+export type ComingSoonPage = 'Field Guide' | 'Concepts';
 
 export type Route =
   | { name: 'home' }
@@ -12,13 +12,13 @@ export type Route =
   // `variant` is the `?v=` value of a lesson link; the page keeps it in the
   // URL so a copied link opens the same variant (engine-spec section 10).
   | { name: 'lesson'; id: string; variant?: string }
+  | { name: 'glossary' }
   | { name: 'coming-soon'; page: ComingSoonPage }
   | { name: 'not-found' };
 
 const COMING_SOON_PAGES: Record<string, ComingSoonPage> = {
   'field-guide': 'Field Guide',
   concepts: 'Concepts',
-  glossary: 'Glossary',
 };
 
 function isTrackId(value: string): value is TrackId {
@@ -58,8 +58,13 @@ export function parseRoute(path: string): Route {
     }
   }
 
-  if (segments.length === 1 && Object.hasOwn(COMING_SOON_PAGES, segments[0])) {
-    return { name: 'coming-soon', page: COMING_SOON_PAGES[segments[0]] };
+  if (segments.length === 1) {
+    if (segments[0] === 'glossary') {
+      return { name: 'glossary' };
+    }
+    if (Object.hasOwn(COMING_SOON_PAGES, segments[0])) {
+      return { name: 'coming-soon', page: COMING_SOON_PAGES[segments[0]] };
+    }
   }
 
   return { name: 'not-found' };

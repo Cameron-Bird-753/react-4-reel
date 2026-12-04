@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { LessonPage } from '../engine/LessonPage';
+import { GlossaryPage } from '../fieldguide/GlossaryPage';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { LABS, TRACKS } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
@@ -50,6 +51,8 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       );
     case 'coming-soon':
       return <ComingSoonPage page={route.page} />;
+    case 'glossary':
+      return <GlossaryPage />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -82,6 +85,8 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
     }
     case 'coming-soon':
       return [{ label: route.page }];
+    case 'glossary':
+      return [{ label: 'Glossary' }];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }

@@ -126,12 +126,12 @@ it('shows the lesson page for a known lesson id', () => {
   expect(screen.getByRole('radio', { name: 'Good: Good' })).toHaveProperty('checked', true);
 });
 
-it('shows the coming soon pages', () => {
+it('shows the glossary page', () => {
   render(<App />);
 
   goTo('#/glossary');
   expect(screen.getByRole('heading', { level: 1, name: 'Glossary' })).toBeDefined();
-  expect(screen.getByText('Coming soon.')).toBeDefined();
+  expect(screen.getByText('No terms yet.')).toBeDefined();
 });
 
 it('shows Page not found for an unknown hash', () => {
