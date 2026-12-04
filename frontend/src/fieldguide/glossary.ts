@@ -63,6 +63,60 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The commit phase applies a finished render to the DOM, then runs layout effects and passive effects.',
   },
+  module: {
+    term: 'Module',
+    plain: 'One file of code whose names other files can use.',
+    technical:
+      'A file with its own scope; its top-level bindings can be exported and imported by other modules.',
+  },
+  import: {
+    term: 'Import',
+    plain: 'The line that brings a name from another file into this one.',
+    technical:
+      'An import declaration binds a name that another module exports; the imported binding is read-only.',
+  },
+  export: {
+    term: 'Export',
+    plain: 'The keyword that lets other files use something this file defines.',
+    technical:
+      'An export declaration exposes a module binding: a named export is imported by name, a default export as the module default.',
+  },
+  function: {
+    term: 'Function',
+    plain: 'A named block of code that does one job when it is called.',
+    technical:
+      'A function declaration or expression; calling it runs the body and returns the value of its return statement, or undefined.',
+  },
+  return: {
+    term: 'Return',
+    plain: 'The word that hands a result back from a function.',
+    technical:
+      'A return statement ends the current function call and gives its value to the caller; a component returns its JSX.',
+  },
+  jsx: {
+    term: 'JSX',
+    plain: 'HTML-like code inside JavaScript that says what should appear on screen.',
+    technical:
+      'JSX is expression syntax that the build turns into React element creation calls.',
+  },
+  undefined: {
+    term: 'Undefined',
+    plain: 'A value JavaScript uses when nothing is there.',
+    technical:
+      "The value of a declared but unassigned binding, and of a missing property read; typeof undefined is 'undefined'.",
+  },
+  typeerror: {
+    term: 'TypeError',
+    plain: 'An error that says a value is not the kind the code expected.',
+    technical:
+      'A built-in error thrown when an operation is applied to a value of the wrong type, such as reading a property of undefined.',
+  },
+  'stack-trace': {
+    term: 'Stack trace',
+    plain: 'The list of function calls that led to an error, newest first.',
+    technical:
+      'The call stack printed with an error: each frame names a function and a file:line, and the throwing frame comes first.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
