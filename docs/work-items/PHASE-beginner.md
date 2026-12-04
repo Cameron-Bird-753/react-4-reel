@@ -11,3 +11,4 @@ Goal: Lessons b01-b20 from `docs/architecture/curriculum.md`, each in the format
 
 | Task (envelope ID or slug) | Agent | State | SHA / PR | Notes for the next session |
 |---|---|---|---|---|
+Battle r4r-m3-beginner done: PRs #30, #31, #32, #33
