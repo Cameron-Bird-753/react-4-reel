@@ -117,6 +117,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The call stack printed with an error: each frame names a function and a file:line, and the throwing frame comes first.',
   },
+  primitive: {
+    term: 'Primitive',
+    plain: 'A simple value, like a number, a string or a true/false flag, that a box holds itself.',
+    technical:
+      'A JavaScript primitive (string, number, boolean, null, undefined, symbol, bigint) is copied by value; strict equality compares two primitives by their value.',
+  },
+  reference: {
+    term: 'Reference',
+    plain: 'A way to find an object, not the object itself; two boxes can hold the same reference.',
+    technical:
+      'The value a variable holds when it points at an object, array or function; assigning or passing it copies the reference, so both names reach the same object.',
+  },
+  'strict-equality': {
+    term: 'Strict equality',
+    plain: 'The === check: for objects it asks whether two names point at the same object.',
+    technical:
+      'Strict equality (===) compares primitives by value and objects by reference; it does not convert types first, and Object.is differs only for NaN and -0.',
+  },
+  spread: {
+    term: 'Spread',
+    plain: 'The three-dot syntax that writes a new outer object or array from an existing one.',
+    technical:
+      'Object spread ({ ...value }) and array spread ([...value]) create a new top-level object or array; nested values are still shared references.',
+  },
+  'shallow-copy': {
+    term: 'Shallow copy',
+    plain: 'A copy of the outer object that still shares the things inside it.',
+    technical:
+      'A shallow copy creates a new outer object or array whose nested objects and arrays are the same references as in the original.',
+  },
+  'deep-copy': {
+    term: 'Deep copy',
+    plain: 'A copy that also copies everything inside, so the two share nothing.',
+    technical:
+      'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in, and it cannot copy functions or class instances.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

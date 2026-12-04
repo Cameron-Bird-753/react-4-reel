@@ -15,6 +15,16 @@ export const goodTeamCardVariant: Variant = {
   kind: 'good',
   Demo: GoodTeamCard,
   source: goodSource,
+  highlights: [
+    {
+      lines: [19, 19],
+      note: 'the copy: a new outer object and a new tags array',
+    },
+    {
+      lines: [28, 29],
+      note: '=== asks "same object?" for objects, so both checks are false',
+    },
+  ],
 };
 
 export const sameObjectVariant: Variant = {

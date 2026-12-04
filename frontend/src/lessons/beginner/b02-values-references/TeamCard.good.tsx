@@ -7,7 +7,7 @@
 import { useState } from '@lab/react';
 
 const START_COPY = 'Click "Copy and rename" to copy the card.';
-const START_COMPARE = 'Click "Compare values" to run the == checks.';
+const START_COMPARE = 'Click "Compare values" to run the === checks.';
 
 export function TeamCard() {
   const [copyResult, setCopyResult] = useState(START_COPY);
