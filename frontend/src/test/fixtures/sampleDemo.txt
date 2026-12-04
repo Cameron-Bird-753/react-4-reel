@@ -1,0 +1,5 @@
+// Fixture for the ?raw import test. The code viewer shows lesson files this
+// way, so the fixture checks that Vite hands the test the file text.
+const greeting = 'hello from a raw fixture';
+
+export default greeting;
