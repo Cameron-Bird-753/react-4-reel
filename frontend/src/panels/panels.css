@@ -302,3 +302,76 @@
     background: transparent;
   }
 }
+
+/* State & leaks panel (engine-spec section 9). A leak is red and says
+   "LEAK: ..." in words; mounted/unmounted is text on the instance heading. */
+.state-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.state-hooks h3,
+.state-resources-wrap h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.state-instance {
+  margin: 0.35rem 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 0.375rem;
+}
+
+.state-instance h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.state-hook-list,
+.state-resources {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.state-hook,
+.state-resource {
+  margin-bottom: 0.15rem;
+}
+
+.state-hook-kind {
+  color: #57606a;
+}
+
+.state-preview {
+  color: #1f2328;
+}
+
+.state-resource {
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.2rem;
+}
+
+.state-resource-type {
+  font-weight: 600;
+}
+
+.state-resource-age,
+.state-resource-owner {
+  color: #57606a;
+}
+
+.state-leak {
+  background: #ffebe9;
+  border: 1px solid #cf222e;
+}
+
+.state-leak-text {
+  color: #a40e26;
+}
+
+.state-empty {
+  color: #57606a;
+}
