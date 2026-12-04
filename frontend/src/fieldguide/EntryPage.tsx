@@ -19,6 +19,9 @@ export type EntryPageProps = {
 
 export function EntryPage({ id, entries = fieldGuideEntries, lessons = registryLessons }: EntryPageProps) {
   const entry = entries.find((candidate) => candidate.id === id);
+  // Hooks run before the not-found return (rules of hooks). If `entries`
+  // changes while a variant is selected, the fallback below picks variants[0];
+  // the demo variant is not in the URL, so nothing stale is shown.
   const [selectedId, setSelectedId] = useState('');
 
   if (!entry) {
