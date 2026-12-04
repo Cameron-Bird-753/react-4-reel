@@ -4,6 +4,11 @@
 // Code review, Want to know more?
 
 import type { Lesson } from './types';
+// The card lives in fieldguide/ because the task and engine-spec section 11 put
+// it there. The dependency is one-way: fieldguide imports engine types, never
+// the other direction, so there is no cycle. If this grows into more shared
+// UI, move the card into engine/.
+import { TroubleshootingCard } from '../fieldguide/TroubleshootingCard';
 import { CodeReviewQuiz } from './CodeReviewQuiz';
 import { jumpToSection } from './jumpToSection';
 import { LearnMore } from './LearnMore';
@@ -88,6 +93,7 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
               </ol>
             </article>
           ))}
+          {lesson.troubleshooting && <TroubleshootingCard notes={lesson.troubleshooting} />}
         </section>
 
         <section id={sectionId('versions')} aria-labelledby={headingId('versions')}>

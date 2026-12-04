@@ -11,11 +11,11 @@ it.each<[string, Route]>([
   ['#/lesson/b14', { name: 'lesson', id: 'b14' }],
   ['#/lesson/b14?v=bad-no-cleanup', { name: 'lesson', id: 'b14', variant: 'bad-no-cleanup' }],
   ['#/lesson/b14?v=', { name: 'lesson', id: 'b14' }],
-  ['#/field-guide', { name: 'coming-soon', page: 'Field Guide' }],
-  ['#/field-guide/slow-network', { name: 'coming-soon', page: 'Field Guide' }],
-  ['#/concepts', { name: 'coming-soon', page: 'Concepts' }],
-  ['#/concepts/pure-render', { name: 'coming-soon', page: 'Concepts' }],
-  ['#/glossary', { name: 'coming-soon', page: 'Glossary' }],
+  ['#/field-guide', { name: 'field-guide' }],
+  ['#/field-guide/slow-network', { name: 'field-guide-entry', id: 'slow-network' }],
+  ['#/concepts', { name: 'concepts' }],
+  ['#/concepts/pure-render', { name: 'concept', id: 'pure-render' }],
+  ['#/glossary', { name: 'glossary' }],
 ])('parses %s', (hash, expected) => {
   expect(parseRoute(hash)).toEqual(expected);
 });

@@ -98,6 +98,15 @@ export const fixtureLesson: Lesson = {
   ],
   learnMore:
     'I am learning React (beginner level). Explain effect cleanup to me. I understand state and rendering.',
+  troubleshooting: {
+    describe: 'The fixture clock keeps ticking after it is closed, and each reopen ticks faster.',
+    locate: 'The fixture clock shows the wrong count.',
+    owner: 'The clock component owns the interval.',
+    inspect: 'DevTools > Components > Clock > hooks: more than one interval after reopening.',
+    order: 'Timeline: the effect runs twice and the cleanup never runs.',
+    hypothesis: 'A missing cleanup; add one and reopen the clock.',
+    prevent: 'A test that unmounts the clock, plus StrictMode.',
+  },
   concepts: [],
   pitfalls: [],
 };

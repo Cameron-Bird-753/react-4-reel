@@ -126,12 +126,35 @@ it('shows the lesson page for a known lesson id', () => {
   expect(screen.getByRole('radio', { name: 'Good: Good' })).toHaveProperty('checked', true);
 });
 
-it('shows the coming soon pages', () => {
+it('shows the glossary page', () => {
   render(<App />);
 
   goTo('#/glossary');
   expect(screen.getByRole('heading', { level: 1, name: 'Glossary' })).toBeDefined();
-  expect(screen.getByText('Coming soon.')).toBeDefined();
+  expect(screen.getByText('No terms yet.')).toBeDefined();
+});
+
+it('shows the concepts list and says when a concept card is missing', () => {
+  render(<App />);
+
+  goTo('#/concepts');
+  expect(screen.getByRole('heading', { level: 1, name: 'Concepts' })).toBeDefined();
+  expect(screen.getByText('No concept cards yet.')).toBeDefined();
+
+  goTo('#/concepts/pure-render');
+  expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
+});
+
+it('shows the field guide list and says when an entry is missing', () => {
+  render(<App />);
+
+  goTo('#/field-guide');
+  expect(screen.getByRole('heading', { level: 1, name: 'Field Guide' })).toBeDefined();
+  expect(screen.getByRole('heading', { level: 2, name: 'Start from what you see' })).toBeDefined();
+  expect(screen.getByText('No entries match.')).toBeDefined();
+
+  goTo('#/field-guide/nope');
+  expect(screen.getByRole('heading', { level: 1, name: 'Entry not found' })).toBeDefined();
 });
 
 it('shows Page not found for an unknown hash', () => {
