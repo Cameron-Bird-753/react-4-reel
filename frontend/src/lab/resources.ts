@@ -259,6 +259,113 @@ function installTimers(host: AnyHost): void {
   patchFunction(host, 'clearInterval', (original) => (...args) => clearTimer(original, args));
 }
 
+// ---------------------------------------------------------------------------
+// Listener functions on `window` and `document`.
+
+type ListenerHostName = 'window' | 'document';
+
+type TrackedListener = {
+  // The patched host object (`window`/`document` in this environment), so a
+  // capture on `window` is not removed by an equal call on `document`.
+  host: AnyHost;
+  type: string;
+  listener: HostFunction;
+  capture: boolean;
+  id: number;
+};
+
+// A session's tracked listeners; cleared when the session stops. The records
+// themselves stay in `records` so leaks remain visible.
+let trackedListeners: TrackedListener[] = [];
+
+function isRecordAlive(id: number): boolean {
+  return records.get(id)?.alive ?? false;
+}
+
+// `capture` is either the boolean shorthand or `options.capture`; everything
+// else means the default `false` (engine-spec section 8).
+function normalizeCapture(options: unknown): boolean {
+  if (typeof options === 'boolean') {
+    return options;
+  }
+  if (options !== null && typeof options === 'object' && 'capture' in options) {
+    return Boolean((options as { capture?: unknown }).capture);
+  }
+  return false;
+}
+
+function installListeners(host: AnyHost, hostName: ListenerHostName): void {
+  patchFunction(
+    host,
+    'addEventListener',
+    (original) =>
+      (...args) =>
+        addListener(hostName, host, original, args),
+  );
+  patchFunction(
+    host,
+    'removeEventListener',
+    (original) =>
+      (...args) =>
+        removeListener(host, original, args),
+  );
+}
+
+function findTrackedListener(
+  host: AnyHost,
+  type: string,
+  listener: HostFunction,
+  capture: boolean,
+): number {
+  return trackedListeners.findIndex(
+    (entry) =>
+      isRecordAlive(entry.id) &&
+      entry.host === host &&
+      entry.type === type &&
+      entry.listener === listener &&
+      entry.capture === capture,
+  );
+}
+
+function addListener(
+  hostName: ListenerHostName,
+  host: AnyHost,
+  original: HostFunction,
+  args: unknown[],
+): unknown {
+  const [type, listener, options] = args;
+  const context = trackingContext();
+  if (!context.tracked || typeof type !== 'string' || typeof listener !== 'function') {
+    return original(...args);
+  }
+  const capture = normalizeCapture(options);
+  const typedListener = listener as HostFunction;
+  const duplicate = findTrackedListener(host, type, typedListener, capture) !== -1;
+  const result = original(...args);
+  // The browser ignores a duplicate add; do not count it as a second resource.
+  if (duplicate) {
+    return result;
+  }
+  const id = addRecord('listener', `${hostName} ${type} listener`, context.owner);
+  trackedListeners.push({ host, type, listener: typedListener, capture, id });
+  return result;
+}
+
+function removeListener(host: AnyHost, original: HostFunction, args: unknown[]): unknown {
+  const result = original(...args);
+  const [type, listener, options] = args;
+  if (typeof type !== 'string' || typeof listener !== 'function') {
+    return result;
+  }
+  const capture = normalizeCapture(options);
+  const index = findTrackedListener(host, type, listener as HostFunction, capture);
+  if (index !== -1) {
+    const [entry] = trackedListeners.splice(index, 1);
+    stopRecord(entry.id);
+  }
+  return result;
+}
+
 function rememberTimer(handle: unknown, id: number): void {
   if (handle !== undefined) {
     timerHandles.set(handle, id);
@@ -326,6 +433,7 @@ function stopTracking(): void {
   session.restore();
   session.removeGuards();
   timerHandles = new Map();
+  trackedListeners = [];
   inContainerEvent = false;
   suppressed = 0;
 }
@@ -336,6 +444,7 @@ export function startTracking(container: HTMLElement): () => void {
 
   patches.length = 0;
   timerHandles = new Map();
+  trackedListeners = [];
   inContainerEvent = false;
   suppressed = 0;
 
@@ -347,6 +456,15 @@ export function startTracking(container: HTMLElement): () => void {
   // keep them apart; patch both so the demo's calls are seen either way.
   if (typeof window !== 'undefined' && (window as unknown as AnyHost) !== globalHost) {
     installTimers(window as unknown as AnyHost);
+  }
+
+  // Listener calls happen on `window` and `document` (engine-spec section 8).
+  if (typeof window !== 'undefined') {
+    const windowHost = window as unknown as AnyHost;
+    installListeners(windowHost === globalHost ? globalHost : windowHost, 'window');
+  }
+  if (typeof document !== 'undefined') {
+    installListeners(document as unknown as AnyHost, 'document');
   }
 
   const session: Session = {
