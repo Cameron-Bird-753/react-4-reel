@@ -159,6 +159,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       "An object's identity is its place in memory: === and Object.is compare identity, so two objects with equal contents have different identities.",
   },
+  'arrow-function': {
+    term: 'Arrow function',
+    plain: 'A short way to write a function: the part after the arrow runs when the function is called.',
+    technical:
+      'A function expression written with =>; it has no own this, and an expression body returns that expression.',
+  },
+  destructuring: {
+    term: 'Destructuring',
+    plain: 'Opening an object or array and taking the parts you need out into names.',
+    technical:
+      'A binding pattern that reads properties or elements into variables; it can appear in declarations, parameters and assignments.',
+  },
+  'template-literal': {
+    term: 'Template literal',
+    plain: 'Text written with backticks, where the holes between ${ and } are filled by values.',
+    technical:
+      'A string literal delimited by backticks; it supports ${expression} interpolation and can span lines.',
+  },
+  scope: {
+    term: 'Scope',
+    plain: 'The part of the code where a name can be seen.',
+    technical:
+      'The region where a binding is visible: a block, a function or a module; a closure keeps its outer scope alive.',
+  },
+  closure: {
+    term: 'Closure',
+    plain: 'A function that carries a backpack of the variables around it when it was made.',
+    technical:
+      'A function together with the lexical environment it captured; it can read those outer bindings when it is called later.',
+  },
+  'stale-closure': {
+    term: 'Stale closure',
+    plain: 'A function whose backpack still holds an old value.',
+    technical:
+      'A closure that captured a binding or value from an earlier scope or render, so it keeps reading the captured snapshot instead of the current value.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
