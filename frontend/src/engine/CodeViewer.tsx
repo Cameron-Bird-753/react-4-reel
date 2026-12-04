@@ -51,7 +51,7 @@ export function CodeViewer({ code, highlights, diffMarks, label = 'Code' }: Code
 
   return (
     <div className="code-viewer" role="group" aria-label={label}>
-      <Highlight code={displayCode} language="tsx" theme={themes.github}>
+      <Highlight code={displayCode} language="tsx" theme={themes.vsDark}>
         {({ className, style, tokens, getLineProps, getTokenProps }) => (
           <pre className={`${className} code-pre`} style={style}>
             <code>

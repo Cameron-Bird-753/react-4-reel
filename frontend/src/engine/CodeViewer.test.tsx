@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import { themes } from 'prism-react-renderer';
 import { afterEach, expect, it } from 'vitest';
 import { CodeViewer, rewriteForDisplay } from './CodeViewer';
 import { diffMarks } from './lineDiff';
@@ -58,4 +59,19 @@ it('shows added and changed diff lines with a text mark', () => {
   // The mark is text with an accessible name, not colour only.
   expect(screen.getByLabelText('changed line')).toBeDefined();
   expect(screen.getByLabelText('added line')).toBeDefined();
+});
+
+it('renders the code on the dark Prism theme background', () => {
+  render(<CodeViewer code={source} />);
+
+  const pre = document.querySelector('pre');
+  expect(pre).not.toBeNull();
+
+  // Same browser normalisation for the expected value and the rendered one;
+  // the background comes from the theme object, never from a literal.
+  const expected = themes.vsDark.plain.backgroundColor ?? '';
+  const probe = document.createElement('span');
+  probe.style.backgroundColor = expected;
+  expect(expected).not.toBe('');
+  expect(pre!.style.backgroundColor).toBe(probe.style.backgroundColor);
 });

@@ -5,9 +5,9 @@
 .troubleshooting-card {
   margin-top: 1.5rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--surface-2);
 }
 
 .troubleshooting-intro {
@@ -29,14 +29,14 @@
 .troubleshooting-meaning,
 .troubleshooting-empty {
   margin: 0.1rem 0;
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .troubleshooting-note {
   margin: 0.25rem 0 0;
   padding-left: 0.75rem;
-  border-left: 3px solid #0969da;
+  border-left: 3px solid var(--accent);
 }
 
 .ask-ai {
@@ -53,7 +53,7 @@
 
 .ask-ai-hint {
   margin: 0;
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -61,9 +61,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   font: inherit;
   resize: vertical;
 }
@@ -79,18 +79,18 @@
 }
 
 .term-link {
-  color: #0969da;
+  color: var(--accent);
 }
 
 .term-meaning {
   display: inline-block;
   margin-left: 0.35rem;
   padding: 0 0.35rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 4px;
-  background: #fff8c5;
-  color: #1f2328;
-  font-size: 0.85rem;
+  background: var(--highlight-bg);
+  color: var(--fg);
+  font-size: 0.9rem;
   font-weight: 400;
 }
 
@@ -104,7 +104,7 @@
 .glossary-entry {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .glossary-technical {
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -144,15 +144,15 @@
 }
 
 .concept-page section h2 {
-  border-bottom: 1px solid #d0d7de;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.25rem;
 }
 
 .concept-visual {
   padding: 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--surface-2);
 }
 
 .concept-missing {
@@ -178,9 +178,9 @@
   font: inherit;
   font-weight: 400;
   padding: 0.25rem 0.4rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .fieldguide-list {
@@ -193,7 +193,7 @@
 
 .fieldguide-list li {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -203,7 +203,7 @@
 
 .fieldguide-category {
   margin: 0.25rem 0 0;
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -217,18 +217,35 @@
   gap: 1.25rem;
 }
 
+/* Field-guide prose keeps a readable measure at a wide window; lists of
+   steps are prose too, so they are capped as well. */
+.entry-page p,
+.entry-page ul,
+.entry-page ol,
+.entry-page dd,
+.fieldguide-symptom,
+.glossary-entry p,
+.glossary-entry dd,
+.concept-page p,
+.concept-page ul,
+.concept-page ol,
+.troubleshooting-card p,
+.troubleshooting-card ol {
+  max-width: 80ch;
+}
+
 .entry-plain-symptom {
   font-size: 1.1rem;
 }
 
 .entry-category {
   margin: 0;
-  color: #57606a;
+  color: var(--muted);
 }
 
 .entry-cause {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 

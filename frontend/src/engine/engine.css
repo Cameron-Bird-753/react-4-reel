@@ -2,16 +2,16 @@
    State shown by colour is always also shown as text (engine-spec section 1). */
 
 .code-viewer {
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
   overflow: auto;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .code-pre {
   margin: 0;
   padding: 0.75rem 0;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   line-height: 1.5;
   min-width: max-content;
 }
@@ -27,7 +27,7 @@
   flex: none;
   width: 2.5rem;
   text-align: right;
-  color: #57606a;
+  color: var(--muted);
   user-select: none;
 }
 
@@ -37,14 +37,14 @@
 }
 
 .code-line.highlighted {
-  background: #fff8c5;
+  background: var(--highlight-bg);
 }
 
 .code-highlight-note {
   flex: none;
   margin-left: auto;
   padding-left: 1rem;
-  color: #7a5d00;
+  color: var(--warn);
   font-style: italic;
 }
 
@@ -53,19 +53,19 @@
   width: 1.25rem;
   text-align: center;
   font-weight: 700;
-  color: #1a7f37;
+  color: var(--ok);
 }
 
 .code-line[data-diff='changed'] .code-diff-mark {
-  color: #9a6700;
+  color: var(--warn);
 }
 
 .code-line[data-diff='changed'] {
-  background: #fff8c5;
+  background: var(--changed-bg);
 }
 
 .code-line[data-diff='added'] {
-  background: #dafbe1;
+  background: var(--added-bg);
 }
 
 .lesson-page {
@@ -80,7 +80,7 @@
 
 .lesson-track {
   margin: 0;
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -88,11 +88,20 @@
   margin-top: 0.25rem;
 }
 
+/* Code 70%, demo 30%; both columns may shrink, so the code viewer scrolls
+   inside its own column instead of widening the page. Below 60rem the two
+   stack, code first. */
 .variant-view {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   gap: 1rem;
   align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .variant-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .variant-code {
@@ -108,7 +117,7 @@
   gap: 0.75rem;
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -132,7 +141,7 @@
 }
 
 .lesson-jump {
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.5rem 0.75rem;
 }
@@ -153,8 +162,19 @@
 }
 
 .lesson-sections h2 {
-  border-bottom: 1px solid #d0d7de;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.25rem;
+}
+
+/* Prose keeps a readable measure at a wide window; code blocks, the variant
+   view and the React 18 vs 19 blocks keep the full width. */
+.lesson-header p,
+.lesson-header ul,
+.lesson-header ol,
+.lesson-sections p,
+.lesson-sections ul,
+.lesson-sections ol {
+  max-width: 80ch;
 }
 
 .spot-it + .spot-it {
@@ -171,9 +191,9 @@
   margin: 0;
   padding: 0.5rem;
   overflow: auto;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--surface-2);
   white-space: pre-wrap;
 }
 
@@ -187,8 +207,8 @@
   margin: 0.5rem 0;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: #ddf4ff;
-  color: #0550ae;
+  background: var(--version-badge-bg);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -204,7 +224,7 @@
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -235,11 +255,11 @@
 }
 
 .review-result.correct {
-  color: #1a7f37;
+  color: var(--ok);
 }
 
 .review-result.incorrect {
-  color: #cf222e;
+  color: var(--bad);
 }
 
 .learn-more {
@@ -253,9 +273,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--surface-2);
   font: inherit;
   resize: vertical;
 }
