@@ -39,6 +39,10 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
     case 'lesson':
       return (
         <LessonPage
+          // The route stays `lesson` when the id changes (back/forward or a
+          // typed hash). Keying the page by id drops per-lesson state
+          // (variant switch, review answers) instead of reusing it.
+          key={route.id}
           lesson={lessons.find((candidate) => candidate.id === route.id)}
           variantId={route.variant}
           onVariantChange={(variantId) => showLessonVariant(route.id, variantId)}

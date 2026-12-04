@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { App } from '../app/App';
 import { getProgress } from '../app/progress';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
+import type { Lesson } from './types';
 
 // Captured before any demo session patches the globals.
 const originalSetTimeout = globalThis.setTimeout;
@@ -114,4 +115,41 @@ it('Diff vs Good marks the lines that differ from the first good variant', async
 
   fireEvent.click(screen.getByRole('button', { name: 'Diff vs Good' }));
   expect(document.querySelectorAll('[data-diff]')).toHaveLength(0);
+});
+
+it('resets the page state when the hash moves to another lesson', async () => {
+  const secondLesson: Lesson = {
+    ...fixtureLesson,
+    id: 'b98',
+    title: 'Second fixture lesson',
+    review: [
+      ...fixtureLesson.review,
+      {
+        snippet: 'const total = 0;',
+        question: 'Third fixture question',
+        choices: ['One', 'Two'],
+        answer: 0,
+        why: 'Fixture third why.',
+      },
+    ],
+  };
+
+  render(<App lessons={[fixtureLesson, secondLesson]} />);
+  goTo('#/lesson/b99');
+  await screen.findByText('Good demo count: 0');
+
+  const firstQuestion = screen.getByRole('group', { name: fixtureLesson.review[0].question });
+  fireEvent.click(
+    within(firstQuestion).getByRole('radio', { name: fixtureLesson.review[0].choices[0] }),
+  );
+  fireEvent.click(within(firstQuestion).getByRole('button', { name: 'Check' }));
+  expect(within(firstQuestion).getByRole('status')).toBeDefined();
+
+  // Same route name, different id: React must not reuse the old page state.
+  goTo('#/lesson/b98');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Second fixture lesson' })).toBeDefined();
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.getByRole('group', { name: 'Third fixture question' })).toBeDefined();
+  await waitFor(() => expect(screen.getAllByText('Good demo count: 0')).toHaveLength(1));
 });
