@@ -69,7 +69,9 @@ it('shows the app heading and the four tracks as links with counts', () => {
     expect(link.getAttribute('href')).toBe(`#/track/${id}`);
     expect(screen.getByText(name)).toBeDefined();
   }
-  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(4);
+  // b18 is the only registered lesson so far; the other three tracks are empty.
+  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
+  expect(screen.getByText('1 lesson · 0 visited')).toBeDefined();
 });
 
 it('shows the home links to the field guide, concepts and glossary', () => {
@@ -131,7 +133,7 @@ it('shows the glossary page', () => {
 
   goTo('#/glossary');
   expect(screen.getByRole('heading', { level: 1, name: 'Glossary' })).toBeDefined();
-  expect(screen.getByText('No terms yet.')).toBeDefined();
+  expect(screen.getByText('Cleanup')).toBeDefined();
 });
 
 it('shows the concepts list and says when a concept card is missing', () => {
@@ -139,7 +141,7 @@ it('shows the concepts list and says when a concept card is missing', () => {
 
   goTo('#/concepts');
   expect(screen.getByRole('heading', { level: 1, name: 'Concepts' })).toBeDefined();
-  expect(screen.getByText('No concept cards yet.')).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Ownership' })).toBeDefined();
 
   goTo('#/concepts/pure-render');
   expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
@@ -151,7 +153,7 @@ it('shows the field guide list and says when an entry is missing', () => {
   goTo('#/field-guide');
   expect(screen.getByRole('heading', { level: 1, name: 'Field Guide' })).toBeDefined();
   expect(screen.getByRole('heading', { level: 2, name: 'Start from what you see' })).toBeDefined();
-  expect(screen.getByText('No entries match.')).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Clock runs faster each time' })).toBeDefined();
 
   goTo('#/field-guide/nope');
   expect(screen.getByRole('heading', { level: 1, name: 'Entry not found' })).toBeDefined();
