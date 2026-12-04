@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01 error entry, the b02 state entry and the b03 state entry', () => {
+it('registers the b18 effect entries, the b01 error entry, the b02 state entry, the b03 state entry and the b04 async entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -32,6 +32,7 @@ it('registers the b18 effect entries, the b01 error entry, the b02 state entry a
     'function-shows-old-value',
     'handler-fires-many-times',
     'late-update-after-unmount',
+    'old-results-appear',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
     expect(entry.lessons).toContain('b18');
@@ -57,6 +58,11 @@ it('registers the b18 effect entries, the b01 error entry, the b02 state entry a
   expect(oldValueEntry?.lessons).toContain('b03');
   expect(oldValueEntry?.causes).toHaveLength(1);
   expect(oldValueEntry?.demo).toBeDefined();
+  const asyncEntry = fieldGuideEntries.find((entry) => entry.id === 'old-results-appear');
+  expect(asyncEntry?.category).toBe('async');
+  expect(asyncEntry?.lessons).toContain('b04');
+  expect(asyncEntry?.causes).toHaveLength(1);
+  expect(asyncEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
