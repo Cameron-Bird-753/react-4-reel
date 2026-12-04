@@ -135,3 +135,170 @@
 .timeline-empty {
   color: #57606a;
 }
+
+/* DOM panel (engine-spec section 9). Added green, removed red, changed amber;
+   the log line always says the word too. */
+.dom-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dom-actions button {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #8c959f;
+  border-radius: 0.375rem;
+  background: #f6f8fa;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dom-actions button[aria-pressed='true'] {
+  border-color: #0969da;
+  background: #ddf4ff;
+}
+
+.dom-actions button:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.dom-status {
+  color: #57606a;
+  font-size: 0.9rem;
+}
+
+.dom-tree-wrap h3,
+.dom-log-wrap h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.dom-tree,
+.dom-tree ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: none;
+}
+
+.dom-tree {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.dom-tree ul {
+  border-left: 1px dashed #d0d7de;
+}
+
+.dom-tree li {
+  margin: 0.1rem 0;
+}
+
+.dom-tree-label {
+  color: #1f2328;
+}
+
+.dom-tree-label::before {
+  content: '· ';
+  color: #8c959f;
+}
+
+.dom-log {
+  margin: 0;
+  padding-left: 1.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.dom-log-entry {
+  margin-bottom: 0.15rem;
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
+  animation-duration: 600ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.dom-log-added {
+  animation-name: dom-flash-added-log;
+}
+
+.dom-log-removed {
+  animation-name: dom-flash-removed-log;
+}
+
+.dom-log-changed {
+  animation-name: dom-flash-changed-log;
+}
+
+.dom-empty {
+  color: #57606a;
+}
+
+/* The 600 ms flash the panel puts on live demo nodes. */
+.dom-flash-added {
+  outline: 2px solid #1a7f37;
+  outline-offset: 1px;
+  animation: dom-flash-added-node 600ms ease-out;
+}
+
+.dom-flash-changed {
+  outline: 2px solid #9a6700;
+  outline-offset: 1px;
+  animation: dom-flash-changed-node 600ms ease-out;
+}
+
+@keyframes dom-flash-added-log {
+  from {
+    background: #dafbe1;
+    text-decoration: underline;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes dom-flash-removed-log {
+  from {
+    background: #ffebe9;
+    text-decoration: line-through;
+  }
+  to {
+    background: transparent;
+    text-decoration: none;
+  }
+}
+
+@keyframes dom-flash-changed-log {
+  from {
+    background: #fff8c5;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes dom-flash-added-node {
+  from {
+    background: #dafbe1;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes dom-flash-changed-node {
+  from {
+    background: #fff8c5;
+  }
+  to {
+    background: transparent;
+  }
+}

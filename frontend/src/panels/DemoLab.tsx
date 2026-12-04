@@ -25,6 +25,7 @@ import { traceComponent } from '../lab/jsx-runtime';
 import { labResources, startTracking } from '../lab/resources';
 import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
+import { DomPanel } from './DomPanel';
 import { TimelinePanel } from './TimelinePanel';
 import './panels.css';
 
@@ -305,6 +306,8 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
       >
         {active.id === 'timeline' ? (
           <TimelinePanel stepMode={stepMode} />
+        ) : active.id === 'dom' ? (
+          <DomPanel container={containerRef.current} />
         ) : (
           <p>{active.label} panel coming soon.</p>
         )}
