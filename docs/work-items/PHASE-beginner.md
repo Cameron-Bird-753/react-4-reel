@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: planned
+Status: active
 Kind: feature
 Name: The Open Marches
 Plain: 20 beginner lessons (JS, async, DOM, ownership, a11y, React basics, effects, troubleshooting)
