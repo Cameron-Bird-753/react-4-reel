@@ -1,8 +1,9 @@
-// Lesson page: docs/architecture/engine-spec.md section 10. Owns the variant
-// selection and the URL (`?v=<variantId>`); the reusable switch/code/demo
-// block is `VariantView`. Opening the page marks the lesson visited.
+// Lesson page: docs/architecture/engine-spec.md section 10. The variant
+// selection is controlled by the URL (`?v=<variantId>`); the reusable
+// switch/code/demo block is `VariantView`. Opening the page marks the lesson
+// visited.
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { markVisited } from '../app/progress';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
@@ -15,7 +16,7 @@ export type LessonPageProps = {
   // Undefined when the id is not registered: the page then says so.
   lesson: Lesson | undefined;
   variantId?: string;
-  onVariantChange?: (variantId: string) => void;
+  onVariantChange: (variantId: string) => void;
 };
 
 function defaultVariantId(lesson: Lesson | undefined): string {
@@ -37,18 +38,11 @@ function resolveVariantId(lesson: Lesson | undefined, requested: string | undefi
 }
 
 export function LessonPage({ lesson, variantId, onVariantChange }: LessonPageProps) {
-  const [selectedId, setSelectedId] = useState(() => resolveVariantId(lesson, variantId));
-
   useEffect(() => {
     if (lesson) {
       markVisited(lesson.id);
     }
   }, [lesson]);
-
-  // A copied `?v=` link (or the back button) selects the variant in the URL.
-  useEffect(() => {
-    setSelectedId(resolveVariantId(lesson, variantId));
-  }, [lesson, variantId]);
 
   if (!lesson) {
     return (
@@ -61,12 +55,10 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
     );
   }
 
+  // Derived from the URL on every render: no copied state, so a `?v=` link and
+  // the switch can never disagree for one render.
+  const selectedId = resolveVariantId(lesson, variantId);
   const selectedVariant = lesson.variants.find((variant) => variant.id === selectedId) ?? lesson.variants[0];
-
-  function selectVariant(nextId: string) {
-    setSelectedId(nextId);
-    onVariantChange?.(nextId);
-  }
 
   return (
     <section className="lesson-page">
@@ -85,7 +77,7 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         variants={lesson.variants}
         controls={lesson.controls}
         selectedId={selectedVariant.id}
-        onSelect={selectVariant}
+        onSelect={onVariantChange}
       />
 
       <LessonSections lesson={lesson} />
