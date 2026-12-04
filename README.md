@@ -18,7 +18,11 @@ Then, while developing:
 npm run dev
 ```
 
-`npm run dev` serves the app on http://127.0.0.1:5173. Run the checks with:
+`npm run dev` serves the app on http://127.0.0.1:5173. Lessons are meant for
+`npm run dev`: a production build has no `Profiler` timings and no StrictMode
+re-runs, so the commit lines and the dev-only re-runs do not appear there.
+After editing a demo file, reload the page: demo files do not hot-update
+(Fast Refresh). Run the checks with:
 
 ```bash
 npm test
