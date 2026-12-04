@@ -1,0 +1,177 @@
+// Lab JSX runtime (docs/architecture/engine-spec.md section 5).
+//
+// Vite resolves `react/jsx-runtime` and `react/jsx-dev-runtime` to this module
+// for demo files only (the inline plugin in `vite.config.ts`). Calls pass
+// through to React unchanged, except that a plain function component type is
+// replaced by a tracing wrapper. That wrapper gives the traced hooks an
+// instance identity without parsing stacks and without changing demo source.
+//
+// Limits: components inside `memo`, `forwardRef` or a class are not traced
+// (their hooks behave normally). Demo files do not hot-update (Fast Refresh);
+// reload the page after editing one.
+
+import type { ElementType, Key, ReactElement, ReactNode } from 'react';
+import * as React from 'react';
+import { Fragment, jsx as reactJsx, jsxs as reactJsxs } from 'react/jsx-runtime';
+import type { JSXSource } from 'react/jsx-dev-runtime';
+import { jsxDEV as reactJsxDEV } from 'react/jsx-dev-runtime';
+import { labBus } from './bus';
+import type { Who } from './bus';
+import { labValues } from './values';
+
+export { Fragment };
+
+// Demo files are the only files whose JSX goes through this runtime
+// (engine-spec section 1): the named `.good`/`.bad`/`.demo` variants under
+// `src/lessons/` and `src/fieldguide/entries/`, plus every non-test `.tsx`
+// fixture. Ids arrive with a `?query` and sometimes with Windows separators;
+// both are normalised here.
+export function isDemoFile(id: string): boolean {
+  const path = id.split('?')[0].replace(/\\/g, '/');
+  const file = path.slice(path.lastIndexOf('/') + 1);
+  if (!file.endsWith('.tsx') || /\.(?:test|spec)\.tsx$/.test(file)) {
+    return false;
+  }
+  if (/(^|\/)src\/lessons\/__fixtures__\//.test(path)) {
+    return true;
+  }
+  const inLesson = /(^|\/)src\/lessons\//.test(path);
+  const inFieldGuideEntry = /(^|\/)src\/fieldguide\/entries\//.test(path);
+  return (inLesson || inFieldGuideEntry) && /\.(?:good|bad|demo)\.tsx$/.test(file);
+}
+
+// Test-only counter proving which runtime served a fixture's JSX. It is not
+// part of the app API.
+let jsxCallCount = 0;
+
+export function getLabJsxCallCount(): number {
+  return jsxCallCount;
+}
+
+type ComponentFunction = (props: Record<string, unknown>) => ReactNode;
+// A bare function type that any function component satisfies, without
+// accepting every function-like value (`Function`) as a key.
+type FunctionLike = (...args: never[]) => unknown;
+type WrapperCache = WeakMap<FunctionLike, React.FunctionComponent<Record<string, unknown>>>;
+
+const wrappers: WrapperCache = new WeakMap();
+const tracedTypes = new WeakSet<FunctionLike>();
+let currentInstance: Who | null = null;
+
+// The traced hooks (next task) ask who is rendering; null outside a traced
+// component call.
+export function getCurrentInstance(): Who | null {
+  return currentInstance;
+}
+
+function isPlainFunctionComponent(type: unknown): type is FunctionLike {
+  if (typeof type !== 'function') {
+    return false;
+  }
+  // `memo`, `lazy`, `forwardRef`, context objects and host strings never get
+  // here; this check keeps class components untouched.
+  const prototype = (type as { prototype?: { isReactComponent?: unknown } }).prototype;
+  return prototype?.isReactComponent === undefined;
+}
+
+function componentName(type: FunctionLike): string {
+  const raw =
+    (type as { displayName?: string; name?: string }).displayName ||
+    (type as { name?: string }).name ||
+    '';
+  const withoutSuffix = raw.replace(/\$\d+$/, '');
+  return withoutSuffix || 'Anonymous';
+}
+
+function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<string, unknown>> {
+  const cached = wrappers.get(Component);
+  if (cached) {
+    return cached;
+  }
+
+  const name = componentName(Component);
+  const Wrapped: React.FunctionComponent<Record<string, unknown>> = (props) => {
+    // One internal ref holds this instance's identity. React reuses the hook
+    // state of the first render call, so StrictMode's second call sees the
+    // same record (engine-spec section 5).
+    const recordRef = React.useRef<Who | null>(null);
+    if (recordRef.current === null) {
+      recordRef.current = labValues.registerInstance(name);
+    }
+    const who = recordRef.current;
+
+    labValues.beginRender(who);
+    labBus.emit({ kind: 'render', comp: who.comp, instance: who.instance });
+
+    const previous = currentInstance;
+    currentInstance = who;
+    let content: ReactNode;
+    try {
+      content = (Component as unknown as ComponentFunction)(props);
+    } finally {
+      currentInstance = previous;
+    }
+
+    // Declared after the component call, so these are the wrapper's own hooks
+    // and run after the component's hooks (engine-spec section 5). The marker
+    // schedules `unmount` in a microtask; a new run of the same effect (the
+    // StrictMode simulation) bumps the generation and cancels it.
+    const generationRef = React.useRef(0);
+    React.useEffect(() => {
+      const generation = generationRef.current + 1;
+      generationRef.current = generation;
+      labValues.setMounted(who, true);
+      return () => {
+        queueMicrotask(() => {
+          if (generationRef.current !== generation) {
+            return;
+          }
+          labValues.setMounted(who, false);
+          labBus.emit({ kind: 'unmount', comp: who.comp, instance: who.instance });
+        });
+      };
+    }, [who]);
+
+    return content;
+  };
+
+  Wrapped.displayName = name;
+  wrappers.set(Component, Wrapped);
+  tracedTypes.add(Wrapped);
+  return Wrapped;
+}
+
+function wrapType(type: ElementType): ElementType {
+  if (isPlainFunctionComponent(type) && !tracedTypes.has(type)) {
+    return getWrapper(type);
+  }
+  return type;
+}
+
+// DemoLab and tests wrap a component explicitly; the JSX runtime uses the same
+// cache, so the wrapper identity stays stable across renders.
+export function traceComponent<T extends ElementType>(Component: T): T {
+  return wrapType(Component) as T;
+}
+
+export function jsx(type: ElementType, props: unknown, key?: Key): ReactElement {
+  jsxCallCount += 1;
+  return reactJsx(wrapType(type), props, key);
+}
+
+export function jsxs(type: ElementType, props: unknown, key?: Key): ReactElement {
+  jsxCallCount += 1;
+  return reactJsxs(wrapType(type), props, key);
+}
+
+export function jsxDEV(
+  type: ElementType,
+  props: unknown,
+  key: Key | undefined,
+  isStatic: boolean,
+  source?: JSXSource,
+  self?: unknown,
+): ReactElement {
+  jsxCallCount += 1;
+  return reactJsxDEV(wrapType(type), props, key, isStatic, source, self);
+}
