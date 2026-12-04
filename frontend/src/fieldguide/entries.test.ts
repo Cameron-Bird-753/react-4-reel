@@ -22,12 +22,13 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries and the b01 error entry', () => {
+it('registers the b18 effect entries, the b01 error entry and the b02 state entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
     'cannot-read-properties-of-undefined',
     'clock-runs-faster',
+    'copy-changes-original',
     'handler-fires-many-times',
     'late-update-after-unmount',
   ]);
@@ -41,6 +42,13 @@ it('registers the b18 effect entries and the b01 error entry', () => {
   expect(errorEntry?.category).toBe('errors');
   expect(errorEntry?.lessons).toContain('b01');
   expect(errorEntry?.demo).toBeDefined();
+  const copyEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'copy-changes-original',
+  );
+  expect(copyEntry?.category).toBe('state');
+  expect(copyEntry?.lessons).toContain('b02');
+  expect(copyEntry?.causes).toHaveLength(2);
+  expect(copyEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
