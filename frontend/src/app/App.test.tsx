@@ -145,6 +145,18 @@ it('shows the concepts list and says when a concept card is missing', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
 });
 
+it('shows the field guide list and says when an entry is missing', () => {
+  render(<App />);
+
+  goTo('#/field-guide');
+  expect(screen.getByRole('heading', { level: 1, name: 'Field Guide' })).toBeDefined();
+  expect(screen.getByRole('heading', { level: 2, name: 'Start from what you see' })).toBeDefined();
+  expect(screen.getByText('No entries match.')).toBeDefined();
+
+  goTo('#/field-guide/nope');
+  expect(screen.getByRole('heading', { level: 1, name: 'Entry not found' })).toBeDefined();
+});
+
 it('shows Page not found for an unknown hash', () => {
   render(<App />);
 

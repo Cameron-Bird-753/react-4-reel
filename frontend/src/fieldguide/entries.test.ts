@@ -1,0 +1,91 @@
+import { expect, it } from 'vitest';
+import { lessons } from '../lessons';
+import {
+  entryRegistryProblems,
+  fieldGuideEntries,
+  validateEntry,
+  validateEntryFile,
+} from './entries';
+import type { FieldGuideEntry } from './entries';
+import {
+  blankPageEntry,
+  clockEntry,
+  fixtureEntries,
+  fixtureLessons,
+} from './__fixtures__/fieldGuideFixtures';
+
+const registeredLessonIds = lessons.map((lesson) => lesson.id);
+const fixtureLessonIds = fixtureLessons.map((lesson) => lesson.id);
+
+it('has no registry problems while the entry folder is empty', () => {
+  expect(entryRegistryProblems).toEqual([]);
+});
+
+it('validates every registered entry against the registered lesson ids', () => {
+  for (const entry of fieldGuideEntries) {
+    expect(validateEntry(entry, registeredLessonIds)).toEqual([]);
+  }
+});
+
+it('accepts the fixture entries', () => {
+  for (const entry of fixtureEntries) {
+    expect(validateEntry(entry, fixtureLessonIds)).toEqual([]);
+  }
+});
+
+it('fails an entry without a cause', () => {
+  const problems = validateEntry({ ...clockEntry, causes: [] }, fixtureLessonIds);
+
+  expect(problems.join('\n')).toContain('at least one cause');
+});
+
+it('fails a cause without a how-to-confirm step', () => {
+  const broken: FieldGuideEntry = {
+    ...clockEntry,
+    causes: [{ cause: 'The interval is never cleared', howToConfirm: [], fix: 'Clear it.' }],
+  };
+
+  expect(validateEntry(broken, fixtureLessonIds).join('\n')).toContain('howToConfirm');
+});
+
+it('fails a cause without a fix', () => {
+  const broken: FieldGuideEntry = {
+    ...clockEntry,
+    causes: [
+      {
+        cause: 'The interval is never cleared',
+        howToConfirm: [{ tool: 'Timeline', steps: ['Count the runs'] }],
+        fix: '   ',
+      },
+    ],
+  };
+
+  expect(validateEntry(broken, fixtureLessonIds).join('\n')).toContain('needs a fix');
+});
+
+it('fails a linked lesson id that does not exist', () => {
+  const problems = validateEntry({ ...blankPageEntry, lessons: ['i10', 'nope'] }, fixtureLessonIds);
+
+  expect(problems.join('\n')).toContain('linked lesson "nope" does not exist');
+});
+
+it('fails an entry whose id does not equal its file name', () => {
+  const problems = validateEntryFile('./entries/effects/clock-runs-faster.tsx', {
+    ...clockEntry,
+    id: 'some-other-id',
+  });
+
+  expect(problems.join('\n')).toContain('must equal the file name "clock-runs-faster"');
+});
+
+it('fails an entry whose category does not match its folder', () => {
+  const problems = validateEntryFile('./entries/errors/clock-runs-faster.tsx', clockEntry);
+
+  expect(problems.join('\n')).toContain('must equal its folder "errors"');
+});
+
+it('fails an entry in an unknown category folder', () => {
+  const problems = validateEntryFile('./entries/unknown-category/clock-runs-faster.tsx', clockEntry);
+
+  expect(problems.join('\n')).toContain('is not one of the categories');
+});

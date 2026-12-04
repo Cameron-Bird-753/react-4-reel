@@ -2,13 +2,16 @@ import { useSyncExternalStore } from 'react';
 import { LessonPage } from '../engine/LessonPage';
 import { findConcept } from '../fieldguide/concepts';
 import { ConceptPage, ConceptsListPage } from '../fieldguide/ConceptsPage';
+import { findEntry } from '../fieldguide/entries';
+import { EntryPage } from '../fieldguide/EntryPage';
+import { FieldGuidePage } from '../fieldguide/FieldGuidePage';
 import { GlossaryPage } from '../fieldguide/GlossaryPage';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { LABS, TRACKS } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
 import { getProgress, subscribeProgress } from './progress';
 import type { Progress } from './progress';
-import type { ComingSoonPage, Route } from './router';
+import type { Route } from './router';
 import { useRoute } from './router';
 
 export type AppProps = {
@@ -51,8 +54,10 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
           onVariantChange={(variantId) => showLessonVariant(route.id, variantId)}
         />
       );
-    case 'coming-soon':
-      return <ComingSoonPage page={route.page} />;
+    case 'field-guide':
+      return <FieldGuidePage lessons={lessons} />;
+    case 'field-guide-entry':
+      return <EntryPage key={route.id} id={route.id} lessons={lessons} />;
     case 'glossary':
       return <GlossaryPage />;
     case 'concepts':
@@ -89,8 +94,13 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
         { label: `${lesson.id}: ${lesson.title}` },
       ];
     }
-    case 'coming-soon':
-      return [{ label: route.page }];
+    case 'field-guide':
+      return [{ label: 'Field Guide' }];
+    case 'field-guide-entry':
+      return [
+        { label: 'Field Guide', href: '#/field-guide' },
+        { label: findEntry(route.id)?.plainSymptom ?? 'Entry not found' },
+      ];
     case 'glossary':
       return [{ label: 'Glossary' }];
     case 'concepts':
@@ -207,15 +217,6 @@ function TrackPage({
           );
         })
       )}
-    </section>
-  );
-}
-
-function ComingSoonPage({ page }: { page: ComingSoonPage }) {
-  return (
-    <section>
-      <h1>{page}</h1>
-      <p>Coming soon.</p>
     </section>
   );
 }
