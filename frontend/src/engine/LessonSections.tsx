@@ -4,6 +4,7 @@
 // Code review, Want to know more?
 
 import type { Lesson } from './types';
+import { TroubleshootingCard } from '../fieldguide/TroubleshootingCard';
 import { CodeReviewQuiz } from './CodeReviewQuiz';
 import { jumpToSection } from './jumpToSection';
 import { LearnMore } from './LearnMore';
@@ -88,6 +89,7 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
               </ol>
             </article>
           ))}
+          {lesson.troubleshooting && <TroubleshootingCard notes={lesson.troubleshooting} />}
         </section>
 
         <section id={sectionId('versions')} aria-labelledby={headingId('versions')}>

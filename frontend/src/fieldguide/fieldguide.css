@@ -1,0 +1,74 @@
+/* Field guide styles: troubleshooting card, glossary, concept cards and the
+   Field Guide. State shown by colour is always also shown as text
+   (engine-spec section 1). */
+
+.troubleshooting-card {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+}
+
+.troubleshooting-intro {
+  margin-top: 0;
+}
+
+.troubleshooting-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.troubleshooting-step h4 {
+  margin: 0;
+}
+
+.troubleshooting-meaning,
+.troubleshooting-empty {
+  margin: 0.1rem 0;
+  color: #57606a;
+  font-size: 0.9rem;
+}
+
+.troubleshooting-note {
+  margin: 0.25rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid #0969da;
+}
+
+.ask-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 1rem;
+}
+
+.ask-ai h4 {
+  margin: 0;
+}
+
+.ask-ai-hint {
+  margin: 0;
+  color: #57606a;
+  font-size: 0.9rem;
+}
+
+.ask-ai-question {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  resize: vertical;
+}
+
+.copy-fallback {
+  margin: 0;
+  font-weight: 600;
+}
