@@ -6,6 +6,7 @@ import { labResources } from '../lab/resources';
 import { DEFAULT_NETWORK_DELAY_MS, labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
 import { Counter } from '../lessons/__fixtures__/counter';
+import { StateAndEffect } from '../lessons/__fixtures__/trace-order';
 import { DemoLab } from './DemoLab';
 
 // Captured before any session patches the globals, so the restore test can
@@ -245,4 +246,85 @@ it('shows a coming-soon panel for DOM and State & leaks', async () => {
 
   fireEvent.click(screen.getByRole('tab', { name: 'State & leaks' }));
   expect(screen.getByRole('tabpanel').textContent).toMatch(/State & leaks panel coming soon/i);
+});
+
+
+function timelineLines(): string[] {
+  return Array.from(
+    document.querySelectorAll('.timeline-lines li'),
+    (item) => item.textContent ?? '',
+  );
+}
+
+it('shows the mount events in React order in the Timeline', async () => {
+  render(<DemoLab Demo={StateAndEffect} controls={['strict']} />);
+  await screen.findByText('Count: 0');
+
+  // Start from a fresh, non-StrictMode session so the lines are the plain
+  // order of engine-spec section 7.
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
+  await screen.findByRole('button', { name: 'StrictMode off' });
+
+  await waitFor(() =>
+    expect(timelineLines()).toEqual([
+      'render StateAndEffect',
+      'commit (mount)',
+      'effect run StateAndEffect#1 (first run)',
+    ]),
+  );
+});
+
+it('shows StrictMode extra events with the dev-only suffix', async () => {
+  render(<DemoLab Demo={StateAndEffect} />);
+  await screen.findByText('Count: 0');
+
+  await waitFor(() =>
+    expect(timelineLines()).toContain('render StateAndEffect (dev-only re-run)'),
+  );
+});
+
+it('step mode queues new events and Next event reveals one at a time', async () => {
+  render(<DemoLab Demo={StateAndEffect} controls={['step']} />);
+  await screen.findByText('Count: 0');
+  fireEvent.click(screen.getByRole('button', { name: 'Step' }));
+  await screen.findByText('0 waiting');
+
+  const list = screen.getByRole('list', { name: 'Timeline events' });
+  const shownAtStart = within(list).getAllByRole('listitem').length;
+  expect(shownAtStart).toBe(labBus.getEvents().length);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Count: 0' }));
+
+  await waitFor(() => {
+    const total = labBus.getEvents().length;
+    const shown = within(list).getAllByRole('listitem').length;
+    expect(total).toBeGreaterThan(shownAtStart);
+    expect(shown).toBe(shownAtStart);
+    expect(screen.getByText(/^\d+ waiting$/).textContent).toBe(`${total - shown} waiting`);
+  });
+
+  const waitingBefore = Number(
+    (screen.getByText(/^\d+ waiting$/).textContent ?? '').replace(' waiting', ''),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next event' }));
+
+  await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(shownAtStart + 1));
+  expect(screen.getByText(/^\d+ waiting$/).textContent).toBe(`${waitingBefore - 1} waiting`);
+
+  // Turning step mode off shows every queued event.
+  fireEvent.click(screen.getByRole('button', { name: 'Step' }));
+  await waitFor(() =>
+    expect(within(list).getAllByRole('listitem')).toHaveLength(labBus.getEvents().length),
+  );
+});
+
+it('Clear empties the Timeline', async () => {
+  render(<DemoLab Demo={StateAndEffect} />);
+  await screen.findByText('Count: 0');
+  await waitFor(() => expect(timelineLines().length).toBeGreaterThan(0));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+  await waitFor(() => expect(timelineLines()).toHaveLength(0));
+  expect(await screen.findByText('No events yet.')).toBeTruthy();
 });

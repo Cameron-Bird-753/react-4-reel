@@ -25,6 +25,7 @@ import { traceComponent } from '../lab/jsx-runtime';
 import { labResources, startTracking } from '../lab/resources';
 import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
+import { TimelinePanel } from './TimelinePanel';
 import './panels.css';
 
 export type DemoLabProps = {
@@ -302,7 +303,11 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
         aria-labelledby={`demo-tab-${active.id}`}
         tabIndex={0}
       >
-        <p>{active.label} panel coming soon.</p>
+        {active.id === 'timeline' ? (
+          <TimelinePanel stepMode={stepMode} />
+        ) : (
+          <p>{active.label} panel coming soon.</p>
+        )}
       </div>
     </div>
   );
