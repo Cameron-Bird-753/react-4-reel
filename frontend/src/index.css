@@ -5,7 +5,6 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
 
   /* Contrast ratios (WCAG 2.1, normal text; measured on the final values):
      --fg on --bg 16.02:1, --fg on --surface 14.64:1,
@@ -40,6 +39,8 @@
 
 body {
   margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--fg);
   background: var(--bg);
 }
