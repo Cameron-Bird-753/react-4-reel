@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: feature
 Name: The Painted Standards
 Plain: lesson engine, live panels, field guide and a pilot lesson
@@ -22,3 +22,4 @@ Goal: The app runs locally with track/lab/lesson navigation; a lesson page shows
 | r4r-1008-fieldguide | dsh | todo | |  |
 | r4r-1009-pilot-b18 | dsh | todo | |  |
 Battle r4r-m1-foundation done: PRs #3
+Battle r4r-m2-foundation done: PRs #15, #16, #17, #18, #19, #20, #21, #22, #23
