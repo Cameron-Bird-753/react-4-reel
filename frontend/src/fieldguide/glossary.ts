@@ -279,6 +279,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A text format for objects, arrays, strings, numbers, booleans and null; JSON.parse returns any because the text is not checked against a TypeScript type.',
   },
+  'union-type': {
+    term: 'Union type',
+    plain: 'A type that allows one of a few exact values.',
+    technical:
+      "A type written as 'idle' | 'loading' | 'error' | 'done', or a union of object types; the checker accepts only a member of the union and narrows it after a test.",
+  },
+  generic: {
+    term: 'Generic',
+    plain: 'A function or component written once for many item types, with the item type filled in at the call.',
+    technical:
+      'A declaration with a type parameter, such as List<T>, that the call site instantiates with a concrete type; TypeScript checks the body for every valid T.',
+  },
+  'type-assertion': {
+    term: 'Type assertion',
+    plain: 'Telling the checker to treat a value as a type it has not proved.',
+    technical:
+      'The as T syntax, which removes a type error by declaring a conversion the runtime does not perform; it is erased with the other annotations.',
+  },
+  'non-null-assertion': {
+    term: 'Non-null assertion',
+    plain: 'A promise that a value is not null or undefined, written with a ! after it.',
+    technical:
+      "The postfix ! operator, which removes null and undefined from a value's type without a runtime check; it is erased and does not catch a missing value.",
+  },
+  'event-type': {
+    term: 'Event type',
+    plain: 'The type of the event object a handler receives, such as a change on a text input.',
+    technical:
+      "A React event type such as ChangeEvent<HTMLInputElement> or MouseEvent<HTMLButtonElement> that types the event's properties, including its target and currentTarget.",
+  },
+  'type-guard': {
+    term: 'Type guard',
+    plain: "A check that proves at runtime what a value's type is, so the checker can narrow it.",
+    technical:
+      "A function whose return type is a type predicate, such as value is Order, or a built-in check like typeof value === 'string', after which TypeScript narrows the value in that branch.",
+  },
   hook: {
     term: 'Hook',
     plain: 'A function such as useState that gives a component memory or another React feature.',
