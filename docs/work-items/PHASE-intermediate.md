@@ -14,3 +14,4 @@ Goal: Lessons i01-i12 from `docs/architecture/curriculum.md`, track `intermediat
 
 Decisions made in this phase: lesson designs live in the battle's `docs/architecture/lessons-<battle>-spec.md`.
 Open questions: none.
+Battle r4r-m13-intermediate done: PRs #100, #101, #102, #103, #104, #105
