@@ -33,9 +33,9 @@ export function ZeroOnScreen() {
   return (
     <div>
       <h3>Your cup list</h3>
-      <p>
+      <div>
         {cups.length && <CupList cups={cups} />}
-      </p>
+      </div>
       <p>{isEmpty ? 'The list is empty.' : `${cups.length} cups in the list.`}</p>
       <button type="button" onClick={() => setCups(isEmpty ? CUP_FIXTURE : EMPTY_CUPS)}>
         {isEmpty ? 'Add two cups' : 'Empty the list'}

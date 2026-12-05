@@ -23,7 +23,7 @@ const entry: FieldGuideEntry = {
           tool: "Elements panel (this entry's demo)",
           steps: [
             'Select "Bad: zero on screen": the cup list is empty and a bare 0 stands where the list should be.',
-            'Right-click the 0 and choose Inspect: the Elements panel shows it as a text node, a child of the paragraph, beside no element.',
+            'Right-click the 0 and choose Inspect: the Elements panel shows it as a text node, a child of the div, beside no element.',
             'Click "Add two cups": the text node is replaced by the <ul> with both cups. Click "Empty the list" again and the text node returns.',
           ],
         },
