@@ -159,6 +159,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Data held by a component instance through useState or useReducer; a setter schedules a render, and the value belongs to that component.',
   },
+  'use-state': {
+    term: 'useState',
+    plain: 'The React hook that gives a component a value it remembers between renders, plus a setter to change it.',
+    technical:
+      'useState(initial) returns the current value and a setter; the setter queues an update and schedules a re-render, and the next render receives the new value.',
+  },
+  'state-snapshot': {
+    term: 'State snapshot',
+    plain: 'The values a render sees, frozen for that render: a later change does not alter the photo the current code is reading.',
+    technical:
+      'The state values of one render; a setter called during that render does not change them, so the render, its handlers and its effects keep reading the same snapshot.',
+  },
+  'updater-function': {
+    term: 'Updater function',
+    plain: 'A function you give a setter instead of a value, so React works out the next value from the latest one.',
+    technical:
+      'The function form of a setter, such as setCount((value) => value + 1); React calls queued updaters in order with the previous result, instead of storing a value computed from the current render.',
+  },
+  're-render': {
+    term: 'Re-render',
+    plain: 'React running a component again, with the new props and state, to work out what the page should look like.',
+    technical:
+      'A render scheduled by a state update, a parent render or a context change; React builds a new element tree and commits only the differences to the DOM.',
+  },
+  'immutable-update': {
+    term: 'Immutable update',
+    plain: 'Making a new copy of an array or object with the change in it, instead of changing the original.',
+    technical:
+      'An update that creates a new array or object from the previous one, such as [...items, item] or { ...profile, name }, so the reference changes and React renders while the old value stays untouched.',
+  },
+  batching: {
+    term: 'Batching',
+    plain: 'React collecting several updates from one action and rendering once with all of them.',
+    technical:
+      'React grouping state updates made in the same tick into a single render; event-handler updates are batched in 18 and 19 alike, and automatic batching outside event handlers has applied since React 18.',
+  },
   'single-source-of-truth': {
     term: 'Single source of truth',
     plain: 'One place keeps a value, and every display reads that one place.',
