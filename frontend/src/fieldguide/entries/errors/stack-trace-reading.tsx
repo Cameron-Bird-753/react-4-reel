@@ -1,0 +1,53 @@
+// Field Guide entry: the error points into code you never wrote (lesson b06,
+// docs/architecture/lesson-spec.md section 11). The demo reuses the lesson's
+// Good order and its typo-in-the-add Bad variant, which catches the TypeError
+// and shows the message and the first stack lines in a box.
+import {
+  goodOrderTotalVariant,
+  typoCrashesAddVariant,
+} from '../../../lessons/beginner/b06-debug-kit-1/variants';
+import type { FieldGuideEntry } from '../../entries';
+
+const entry: FieldGuideEntry = {
+  id: 'stack-trace-reading',
+  symptom:
+    'The Console error names a framework or library file, and the code you wrote never appears on the first line',
+  plainSymptom: 'The error points into code you never wrote',
+  category: 'errors',
+  causes: [
+    {
+      cause:
+        'The error was thrown further down the call stack, in your own file: the frames above it only show how the code was reached, so the line to fix is the first frame that names your code.',
+      howToConfirm: [
+        {
+          tool: "Console and stack trace (this entry's demo)",
+          steps: [
+            'Select "Bad: typo crashes the add" and click "Add Jam".',
+            'Read the box "What the Console shows": the first line is the message, and the lines under it are the first four stack frames.',
+            'Find the first frame that names a file you wrote: it is addItem in the Bad file, on the line that reads .price. The frames below it only show the browser dispatching the click.',
+          ],
+        },
+        {
+          tool: 'Sources: Pause on exceptions',
+          steps: [
+            'In Sources, turn on "Pause on exceptions" (the stop-sign icon) and click "Add Jam" again.',
+            'The debugger pauses on the line that threw, before the catch runs; the Scope pane shows product as undefined and productId as "jamm".',
+            'Step over the line to watch the throw and the catch, then turn "Pause on exceptions" off.',
+          ],
+        },
+      ],
+      fix: 'Read the stack from the top and stop at the first frame that names your file, then fix that line. Here the id "jamm" does not exist in the fixture, so changing it to "jam" gives the lookup a product before .price is read.',
+    },
+  ],
+  demo: { good: goodOrderTotalVariant, bad: typoCrashesAddVariant },
+  concepts: [],
+  lessons: ['b06'],
+  learnMore: `I am learning React (beginner level). Explain how to read a stack trace and find the line in my own code that caused an error. I understand functions, the DOM, and the idea that a call can happen deep inside other calls.
+1. Explain it in plain language first, then technically.
+2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
+3. Show how I would find the problem with browser DevTools or React DevTools.
+4. Note anything that differs between React 18 and 19.
+5. Give me a short code snippet to review with a hidden bug, and wait for my answer.`,
+};
+
+export default entry;

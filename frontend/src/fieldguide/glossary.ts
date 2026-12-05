@@ -273,6 +273,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A document has one focused element at a time; natively focusable elements such as buttons take part in the Tab order and show a focus indicator.',
   },
+  devtools: {
+    term: 'DevTools',
+    plain: "The browser's built-in workshop: panels that show the page's elements, messages, code and requests.",
+    technical:
+      'The browser developer tools, opened with F12 or the page context menu; separate panels inspect the DOM, the Console, Sources, the Network and performance.',
+  },
+  console: {
+    term: 'Console',
+    plain: 'The panel where the page prints messages and errors.',
+    technical:
+      'The DevTools panel that records console API calls and uncaught errors, each with a file:line link; console.log writes a line without stopping the page.',
+  },
+  breakpoint: {
+    term: 'Breakpoint',
+    plain: 'A marker on a code line that pauses the page just before that line runs.',
+    technical:
+      'A Sources debugger stop point: execution pauses before the line, the Scope pane shows the local bindings, and stepping runs one line or one call at a time.',
+  },
+  'network-tab': {
+    term: 'Network panel',
+    plain: 'The panel that lists the requests the page makes and how long each answer takes.',
+    technical:
+      'The DevTools panel that records each request with its status, size, timing and response; throttling simulates a slow connection.',
+  },
+  'troubleshooting-method': {
+    term: 'Troubleshooting method',
+    plain: 'A fixed order of steps for finding a bug instead of guessing.',
+    technical:
+      'The seven steps of the curriculum: describe, locate, find the owner, inspect, check the order, test one hypothesis with one change, then prevent.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

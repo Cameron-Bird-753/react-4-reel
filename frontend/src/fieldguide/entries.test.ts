@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01 error entry, the b02/b03/b05 state entries and the b04 async entry', () => {
+it('registers the b18 effect entries, the b01/b06 error entries, the b02/b03/b05 state entries and the b04 async entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -33,6 +33,7 @@ it('registers the b18 effect entries, the b01 error entry, the b02/b03/b05 state
     'handler-fires-many-times',
     'late-update-after-unmount',
     'old-results-appear',
+    'stack-trace-reading',
     'two-displays-disagree',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
@@ -44,7 +45,15 @@ it('registers the b18 effect entries, the b01 error entry, the b02/b03/b05 state
   );
   expect(errorEntry?.category).toBe('errors');
   expect(errorEntry?.lessons).toContain('b01');
+  expect(errorEntry?.lessons).toContain('b06');
   expect(errorEntry?.demo).toBeDefined();
+  const stackTraceEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'stack-trace-reading',
+  );
+  expect(stackTraceEntry?.category).toBe('errors');
+  expect(stackTraceEntry?.lessons).toContain('b06');
+  expect(stackTraceEntry?.causes).toHaveLength(1);
+  expect(stackTraceEntry?.demo).toBeDefined();
   const copyEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'copy-changes-original',
   );
