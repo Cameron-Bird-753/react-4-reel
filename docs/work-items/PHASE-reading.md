@@ -14,3 +14,4 @@ Goal: Lessons R1-R12 from `docs/architecture/curriculum.md` ("Reading & Reviewin
 
 Decisions made in this phase: lesson designs live in the battle's `docs/architecture/lessons-<battle>-spec.md`.
 Open questions: none.
+Battle r4r-m8-reading done: PRs #86, #87, #88, #89, #90, #91
