@@ -76,7 +76,10 @@ function RoomPanel({ name }: RoomPanelProps) {
   );
 }
 
-export function UseOnlineStatus() {
+// The section names this file useOnlineStatus.good.tsx; the demo it describes
+// is the useRoomMessages(roomId) custom hook below, so the component export
+// follows the hook (docs/architecture/lessons-m14-spec.md section i08).
+export function UseRoomMessages() {
   return (
     <div>
       <h3>Two panels, two copies</h3>

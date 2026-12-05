@@ -7,7 +7,7 @@ import type { Variant } from '../../../engine/types';
 import goodSource from './useOnlineStatus.good.tsx?raw';
 import hookInConditionSource from './hook-in-condition.bad.tsx?raw';
 import sharedStateSource from './shared-state-assumption.bad.tsx?raw';
-import { UseOnlineStatus } from './useOnlineStatus.good';
+import { UseRoomMessages } from './useOnlineStatus.good';
 import { HookInCondition } from './hook-in-condition.bad';
 import { SharedStateAssumption } from './shared-state-assumption.bad';
 
@@ -17,7 +17,7 @@ export const goodUseOnlineStatusVariant: Variant = {
   kind: 'good',
   summary:
     'Both panels call useRoomMessages(roomId), a custom hook that keeps its message list and draft in useState. Each call gets its own copy, so sending in the Inbox leaves the Digest unchanged and both panels keep working.',
-  Demo: UseOnlineStatus,
+  Demo: UseRoomMessages,
   source: goodSource,
   highlights: [
     {
@@ -29,7 +29,7 @@ export const goodUseOnlineStatusVariant: Variant = {
       note: 'each panel calls the hook separately, so the state it reads belongs to that panel',
     },
     {
-      lines: [81, 91],
+      lines: [82, 94],
       note: 'the same custom hook used twice: the logic is shared, the state is not',
     },
   ],
