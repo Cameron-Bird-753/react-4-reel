@@ -259,30 +259,32 @@ export function DomPanel({ container }: DomPanelProps) {
         <span className="dom-status">{paused ? 'Paused: no new lines' : 'Watching for changes'}</span>
       </div>
 
-      <div className="dom-tree-wrap">
-        <h3>Current DOM</h3>
-        {tree.length === 0 ? (
-          <p className="dom-empty">No demo DOM yet.</p>
-        ) : (
-          <ul className="dom-tree" aria-label="Demo DOM tree">
-            {renderTree(tree)}
-          </ul>
-        )}
-      </div>
+      <div className="dom-scroll">
+        <div className="dom-tree-wrap">
+          <h3>Current DOM</h3>
+          {tree.length === 0 ? (
+            <p className="dom-empty">No demo DOM yet.</p>
+          ) : (
+            <ul className="dom-tree" aria-label="Demo DOM tree">
+              {renderTree(tree)}
+            </ul>
+          )}
+        </div>
 
-      <div className="dom-log-wrap">
-        <h3>Change log</h3>
-        {entries.length === 0 ? (
-          <p className="dom-empty">No changes yet.</p>
-        ) : (
-          <ol className="dom-log" aria-label="DOM change log">
-            {entries.map((entry) => (
-              <li key={entry.id} className={`dom-log-entry dom-log-${entry.word}`}>
-                {`${formatTime(entry.timeMs)} ${entry.word} ${entry.detail}`}
-              </li>
-            ))}
-          </ol>
-        )}
+        <div className="dom-log-wrap">
+          <h3>Change log</h3>
+          {entries.length === 0 ? (
+            <p className="dom-empty">No changes yet.</p>
+          ) : (
+            <ol className="dom-log" aria-label="DOM change log">
+              {entries.map((entry) => (
+                <li key={entry.id} className={`dom-log-entry dom-log-${entry.word}`}>
+                  {`${formatTime(entry.timeMs)} ${entry.word} ${entry.detail}`}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </div>
     </div>
   );

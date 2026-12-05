@@ -26,7 +26,7 @@ frontend/
   src/
     app/          shell: hash router, track/lab navigation, progress (localStorage)
     engine/       lesson page, Good/Bad switch, code viewer, sections
-    panels/       DomPanel (MutationObserver), TimelinePanel, StatePanel
+    panels/       DemoLab, DomPanel (MutationObserver), TimelinePanel + event text/help, StatePanel
     lab/          trace shim (`@lab/react`), resource tracker, event bus
     lessons/      beginner/ intermediate/ advanced/ reading/ ; one folder per lesson
     fieldguide/   entries/<category>/<id>.tsx, concept cards, glossary

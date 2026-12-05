@@ -1,6 +1,7 @@
 // DemoLab: the live demo in its own React root (docs/architecture/engine-spec.md
-// section 9). Step 1 built the root lifecycle; step 2 adds the controls bar and
-// the aria tablist; the Timeline content follows in step 3.
+// section 9). It owns the controls bar, the aria tablist, the demo session and
+// the Timeline's pause state, so a tab switch keeps paused lines and the
+// revealed count.
 //
 // The demo never renders inside the app's root: every session appends a fresh
 // child `div` to the container and creates a new React root on it, with a

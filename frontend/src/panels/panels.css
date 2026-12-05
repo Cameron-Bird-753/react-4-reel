@@ -113,6 +113,11 @@
   min-height: 0;
 }
 
+/* Actions and help never shrink away; the list (flex below) takes the space. */
+.timeline > * {
+  flex: 0 0 auto;
+}
+
 .timeline-actions {
   display: flex;
   flex-wrap: wrap;
@@ -169,8 +174,8 @@
   font-size: 0.95rem;
 }
 
-/* The other tab bodies scroll as a whole, bounded by their parent. */
-.dom-panel,
+/* State & leaks scrolls as a whole, bounded by its parent; the DOM panel keeps
+   its action row outside the scroll area. */
 .state-panel {
   overflow: auto;
 }
@@ -213,6 +218,8 @@
 }
 
 .timeline-help-list {
+  max-height: min(12rem, 28vh);
+  overflow: auto;
   margin: 0.35rem 0 0;
   font-size: 0.9rem;
 }
@@ -232,10 +239,20 @@
 }
 
 /* DOM panel (engine-spec section 9). Added green, removed red, changed amber;
-   the log line always says the word too. */
+   the log line always says the word too. The actions stay above the scrolled
+   tree and log. */
 .dom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+
+.dom-scroll {
   display: grid;
   gap: 0.75rem;
+  min-height: 0;
+  overflow: auto;
 }
 
 .dom-actions {

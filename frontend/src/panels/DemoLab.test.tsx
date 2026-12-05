@@ -424,3 +424,20 @@ it('keeps pause and the revealed count across a tab switch', async () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(labBus.getEvents().length),
   );
 });
+
+it('Clear empties the pause queue as well as the list', async () => {
+  render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pause timeline' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add one' }));
+  await waitFor(() =>
+    expect(screen.getByText(/^\d+ waiting$/).textContent).not.toBe('0 waiting'),
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+  expect(await screen.findByText('No events yet.')).toBeTruthy();
+  expect(screen.getByText('0 waiting')).toBeTruthy();
+  expect(screen.getByText('Timeline paused: the demo keeps running')).toBeTruthy();
+});
