@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the i10 whole-page blank and boundary-does-not-catch error entries and the i11 layout-flicker rendering entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the i10 whole-page blank and boundary-does-not-catch error entries and the i11 layout-flicker rendering entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -47,11 +47,13 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
+    'huge-list-slow',
     'impossible-state-reachable',
     'input-without-label',
     'input-wont-type',
     'late-update-after-unmount',
     'layout-flicker',
+    'memo-does-not-help',
     'memory-grows',
     'missing-key-warning',
     'nested-object-loses-fields',
@@ -101,6 +103,22 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(memoryEntry?.causes).toHaveLength(2);
   expect(memoryEntry?.demo).toBeUndefined();
   expect(memoryEntry?.concepts).toEqual(['ownership', 'effects-sync']);
+  const memoHelpEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'memo-does-not-help',
+  );
+  expect(memoHelpEntry?.category).toBe('performance');
+  expect(memoHelpEntry?.lessons).toEqual(['a02']);
+  expect(memoHelpEntry?.causes).toHaveLength(2);
+  expect(memoHelpEntry?.demo?.good.id).toBe('good');
+  expect(memoHelpEntry?.demo?.bad.id).toBe('memo-new-props');
+  expect(memoHelpEntry?.concepts).toEqual(['identity']);
+  const hugeListEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'huge-list-slow',
+  );
+  expect(hugeListEntry?.category).toBe('performance');
+  expect(hugeListEntry?.lessons).toEqual(['a02']);
+  expect(hugeListEntry?.causes).toHaveLength(2);
+  expect(hugeListEntry?.demo).toBeUndefined();
   const handlerEntry = fieldGuideEntries.find((entry) => entry.id === 'handler-fires-many-times');
   expect(handlerEntry?.lessons).toContain('b18');
   expect(handlerEntry?.lessons).toContain('i09');

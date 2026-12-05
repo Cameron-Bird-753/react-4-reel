@@ -207,6 +207,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A series of effects whose setState changes another effect’s dependency, so one action causes a cascade of extra renders and commits.',
   },
+  'use-callback': {
+    term: 'useCallback',
+    plain: 'A hook that keeps one function for as long as its inputs stay the same.',
+    technical:
+      'useCallback(fn, deps) returns the same function reference until a dependency changes by Object.is; it is used to keep a callback stable for a memoised child or as an effect dependency.',
+  },
   'use-memo': {
     term: 'useMemo',
     plain: 'A hook that remembers the result of an expensive calculation until its inputs change.',
@@ -927,11 +933,23 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Passing elements, usually as children, so a component places them without knowing their data; it replaces prop drilling when the intermediate component only controls layout and does not read the value.',
   },
+  memo: {
+    term: 'memo',
+    plain: 'A wrapper that lets React skip a component when its props are the same as last time.',
+    technical:
+      'memo(Component) returns a component that shallow-compares the next props with the previous ones using Object.is and reuses the previous render output when they are equal; changed state, changed context or a different position still renders it.',
+  },
   memoisation: {
     term: 'Memoisation',
     plain: 'Keeping a result so the same inputs reuse it instead of doing the work again.',
     technical:
       'Caching the result of a calculation or an object with useMemo; React reuses the cached value while its dependencies are unchanged by Object.is, and computes a new one as soon as a dependency changes.',
+  },
+  virtualisation: {
+    term: 'Virtualisation',
+    plain: 'Rendering only the rows that are on screen instead of the whole long list.',
+    technical:
+      'A list technique that keeps a moving window of visible rows plus a small overscan and renders placeholders for the rest, so the number of mounted rows stays bounded as the data grows.',
   },
   'context-splitting': {
     term: 'Context splitting',
