@@ -108,12 +108,14 @@
    the list is the scrolled part. */
 .timeline {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.5rem;
   min-height: 0;
 }
 
-/* Actions and help never shrink away; the list (flex below) takes the space. */
+/* The actions never shrink away; the list and the open help body share the
+   remaining space. */
 .timeline > * {
   flex: 0 0 auto;
 }
@@ -165,7 +167,9 @@
 
 .timeline-lines {
   flex: 1 1 auto;
-  min-height: 0;
+  /* Keep a few lines readable even when the open help takes space; the help
+     body shrinks and scrolls before the list goes below this. */
+  min-height: 6rem;
   max-height: min(28rem, 50vh);
   overflow: auto;
   margin: 0;
@@ -212,12 +216,23 @@
   font-size: 0.9rem;
 }
 
+/* The open help may shrink and scroll so the list keeps its minimum. */
+.timeline-help {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .timeline-help summary {
+  flex: 0 0 auto;
   font-size: 0.9rem;
   cursor: pointer;
 }
 
 .timeline-help-list {
+  flex: 1 1 auto;
+  min-height: 0;
   max-height: min(12rem, 28vh);
   overflow: auto;
   margin: 0.35rem 0 0;
