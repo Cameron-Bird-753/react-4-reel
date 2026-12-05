@@ -73,6 +73,20 @@ it('shows the title, three variants, the summary box and the seven sections at #
     expect(screen.getByRole('heading', { level: 2, name: section })).toBeDefined();
   }
 
+  // spotIt steps are plain strings rendered as text, so an HTML entity would
+  // show literally (for example "&gt;" instead of ">"). Check the real text.
+  expect(
+    screen.getByText(
+      'Select the checkout in React DevTools > Components and read its Hooks panel: the Good component has one reducer hook whose value is an object with a status field.',
+    ),
+  ).toBeDefined();
+  expect(
+    screen.getByText(
+      'Select "Bad: loading and error at once" and retry: separate setState lines for the two flags run, and the screen ends up with two status lines.',
+    ),
+  ).toBeDefined();
+  expect(screen.queryByText(/&quot;|&gt;|&apos;/)).toBeNull();
+
   // The Good checkout mounts in a microtask and shows its single status line.
   expect(await screen.findByRole('heading', { name: 'Checkout' })).toBeDefined();
   expect(screen.getAllByRole('status')).toHaveLength(1);

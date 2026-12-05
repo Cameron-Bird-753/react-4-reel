@@ -153,16 +153,16 @@ export const i05Lesson: Lesson = {
       tool: 'Timeline dispatch lines',
       steps: [
         'Open the Timeline, select the Good variant and press Place order: one dispatch line is followed by a render and a commit for the new status.',
-        'Select &quot;Bad: loading and error at once&quot; and retry: separate setState lines for the two flags run, and the screen ends up with two status lines.',
-        'Select &quot;Bad: reducer mutates the state&quot; and press Add one: the dispatch line appears but no render or commit follows it, which is the skipped update.',
+        'Select "Bad: loading and error at once" and retry: separate setState lines for the two flags run, and the screen ends up with two status lines.',
+        'Select "Bad: reducer mutates the state" and press Add one: the dispatch line appears but no render or commit follows it, which is the skipped update.',
       ],
     },
     {
       tool: 'React DevTools hooks (reducer state)',
       steps: [
-        'Select the checkout in React DevTools &gt; Components and read its Hooks panel: the Good component has one reducer hook whose value is an object with a status field.',
+        'Select the checkout in React DevTools > Components and read its Hooks panel: the Good component has one reducer hook whose value is an object with a status field.',
         'Read it across a submit: the status changes from idle to submitting to error or done, and only one value is present at a time.',
-        'In &quot;Bad: loading and error at once&quot; the panel lists three separate state hooks, and two of them are true together after the retry; in the mutating-reducer variant the hook&apos;s object has been changed in place while the screen still shows the committed count.',
+        'In "Bad: loading and error at once" the panel lists three separate state hooks, and two of them are true together after the retry; in the mutating-reducer variant the hook\'s object has been changed in place while the screen still shows the committed count.',
       ],
     },
     {
