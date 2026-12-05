@@ -477,6 +477,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The seven steps of the curriculum: describe, locate, find the owner, inspect, check the order, test one hypothesis with one change, then prevent.',
   },
+  'controlled-input': {
+    term: 'Controlled input',
+    plain: 'An input whose text comes from state, with a handler that writes every keystroke back into that state.',
+    technical:
+      'A form field with a value prop supplied by state and an onChange handler that calls the setter; React owns the displayed value, so the field and the state stay identical.',
+  },
+  'uncontrolled-input': {
+    term: 'Uncontrolled input',
+    plain: 'An input that keeps its own text in the page, with React only setting a starting value.',
+    technical:
+      'A form field without a value prop (optionally a defaultValue) whose text the DOM owns; React reads the value on demand, such as a FormData read on submit.',
+  },
+  'on-change': {
+    term: 'onChange',
+    plain: 'The handler React calls after the text of an input changes.',
+    technical:
+      'The change event prop on a form field; React passes a synthetic event whose currentTarget is the field, and passing event.currentTarget.value to the setter keeps a controlled input in sync.',
+  },
+  'prevent-default': {
+    term: 'preventDefault',
+    plain: 'The call that stops the browser from doing its usual action, such as reloading the page on submit.',
+    technical:
+      'The event method that cancels the browser’s default action for that event, such as the form submission navigation, before the handler does its own work.',
+  },
+  'form-submit': {
+    term: 'Form submit',
+    plain: 'The event a form raises when the user presses its submit button or Enter.',
+    technical:
+      'The submit event a form dispatches; its default action navigates with the fields unless preventDefault is called, while a React 19 form action receives the FormData instead.',
+  },
+  'event-object': {
+    term: 'Event object',
+    plain: 'The small package of information React hands a handler about what just happened.',
+    technical:
+      'React’s synthetic event wrapper for a browser event; it carries target and currentTarget and is reused across handler calls, so read the fields it needs inside the handler.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
