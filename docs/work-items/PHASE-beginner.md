@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: feature
 Name: The Open Marches
 Plain: 20 beginner lessons (JS, async, DOM, ownership, a11y, React basics, effects, troubleshooting)
@@ -13,3 +13,4 @@ Goal: Lessons b01-b20 from `docs/architecture/curriculum.md`, each in the format
 |---|---|---|---|---|
 Battle r4r-m3-beginner done: PRs #30, #31, #32, #33
 Battle r4r-m6-beginner done: PRs #54, #55, #56, #57, #58, #59, #60, #61
+Battle r4r-m7-beginner done: PRs #71, #72, #73, #74, #75, #76, #77
