@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -149,8 +149,8 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'same-request-many-times',
   );
   expect(sameRequestEntry?.category).toBe('async');
-  expect(sameRequestEntry?.lessons).toEqual(['b19']);
-  expect(sameRequestEntry?.causes).toHaveLength(1);
+  expect(sameRequestEntry?.lessons).toEqual(['b19', 'i03']);
+  expect(sameRequestEntry?.causes).toHaveLength(2);
   expect(sameRequestEntry?.demo).toBeUndefined();
   const awaitEntry = fieldGuideEntries.find((entry) => entry.id === 'await-in-useeffect');
   expect(awaitEntry?.category).toBe('async');
