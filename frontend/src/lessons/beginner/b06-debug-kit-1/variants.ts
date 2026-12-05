@@ -19,15 +19,15 @@ export const goodOrderTotalVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [46, 52],
+      lines: [48, 54],
       note: 'every Add click writes one Console line and one on-screen log line, then updates the order',
     },
     {
-      lines: [54, 68],
+      lines: [56, 70],
       note: 'the request id: only the newest price request may write the list, so an older slow answer is ignored',
     },
     {
-      lines: [70, 74],
+      lines: [72, 76],
       note: 'the status line moves from loading to "loaded at N ms" and the log records the same moment',
     },
   ],
@@ -47,11 +47,11 @@ export const typoCrashesAddVariant: Variant = {
       note: 'the id "jamm" does not exist in the fixture; the other two ids do',
     },
     {
-      lines: [45, 48],
+      lines: [47, 49],
       note: 'the lookup gives undefined, and the next line reads .price on it: that read throws',
     },
     {
-      lines: [50, 56],
+      lines: [52, 58],
       note: 'the catch keeps the page alive and keeps the message and the first stack lines for the box',
     },
   ],
@@ -67,16 +67,16 @@ export const stalePriceListVariant: Variant = {
   source: staleSource,
   highlights: [
     {
-      lines: [32, 34],
+      lines: [37, 39],
       note: 'the guard remembers that a list is loaded; it does not remember which request the list answers',
     },
     {
-      lines: [49, 63],
-      note: 'both clicks send a request, and the first answer to arrive sets the loaded flag',
+      lines: [56, 70],
+      note: 'each click sends its own load; the guard throws away every answer after the first one has set the list',
     },
     {
-      lines: [65, 69],
-      note: 'the newer answer is thrown away: the total stays on the list from the earlier request',
+      lines: [72, 76],
+      note: 'the first answer to arrive sets the prices and the status; the later, newer answer never reaches this block',
     },
   ],
 };

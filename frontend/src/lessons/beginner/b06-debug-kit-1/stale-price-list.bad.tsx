@@ -29,6 +29,11 @@ export function StalePriceList() {
   const [order, setOrder] = useState(EMPTY_ORDER);
   const [log, setLog] = useState([START_LOG]);
   const [status, setStatus] = useState('prices from the fixture (no request yet)');
+  // Both loads fetch the same fixture on purpose: this demo shows the order
+  // the answers arrive in, not a changing price. A real server's second answer
+  // could be a newer list, and keeping the first answer would then show stale
+  // prices. The lesson text spells that out; the status line and the log show
+  // which answer the total kept.
   // The bug's guard: once a list is loaded, later answers are ignored.
   const loaded = useRef(false);
   const nextLoad = useRef(0);
