@@ -1023,6 +1023,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A timer, listener, request or subscription that is still alive after its owner unmounted; the State & leaks panel marks it LEAK: owner unmounted.',
   },
+  'error-boundary': {
+    term: 'Error boundary',
+    plain: 'A wall around part of the screen that shows a small broken panel instead of letting a crash take down everything.',
+    technical:
+      'A class component implementing static getDerivedStateFromError (and optionally componentDidCatch); React renders its fallback instead of the subtree whose descendant threw during render, in a lifecycle method or in a constructor.',
+  },
+  fallback: {
+    term: 'Fallback',
+    plain: 'The replacement panel an error boundary shows when the part it wraps has crashed.',
+    technical:
+      'The UI an error boundary renders after it catches an error; the boundary keeps its own state so a reset can clear the message and mount the children again.',
+  },
+  'render-error': {
+    term: 'Render error',
+    plain: 'A crash that happens while React is working out what the screen should show.',
+    technical:
+      'An error thrown during render, in a lifecycle method or in a constructor; React unwinds to the nearest error boundary, which is the only kind of error a boundary handles.',
+  },
+  'event-handler-error': {
+    term: 'Event-handler error',
+    plain: 'A crash that happens after a click, when the handler code runs; a wall around the widget does not catch it.',
+    technical:
+      'An error thrown inside an event callback such as onClick; it runs after React has committed the render, so it bypasses error boundaries and reaches the browser, where the handler needs its own try/catch.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

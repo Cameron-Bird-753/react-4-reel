@@ -23,11 +23,12 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries and the i09 performance memory entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry and the i10 whole-page blank and boundary-does-not-catch error entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
     'await-in-useeffect',
+    'boundary-does-not-catch',
     'cannot-read-properties-of-undefined',
     'cant-reach-with-tab',
     'clock-runs-faster',
@@ -81,6 +82,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'value-is-default',
     'value-one-step-behind',
     'whole-list-flashes',
+    'whole-page-blank',
     'widget-breaks-on-rerender',
     'zero-on-screen',
   ]);
@@ -122,6 +124,19 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(errorEntry?.lessons).toContain('b01');
   expect(errorEntry?.lessons).toContain('b06');
   expect(errorEntry?.demo).toBeDefined();
+  const blankEntry = fieldGuideEntries.find((entry) => entry.id === 'whole-page-blank');
+  expect(blankEntry?.category).toBe('errors');
+  expect(blankEntry?.lessons).toEqual(['i10']);
+  expect(blankEntry?.causes).toHaveLength(2);
+  expect(blankEntry?.demo).toBeDefined();
+  expect(blankEntry?.demo?.bad.id).toBe('bad-one-boundary-for-all');
+  const boundaryMissEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'boundary-does-not-catch',
+  );
+  expect(boundaryMissEntry?.category).toBe('errors');
+  expect(boundaryMissEntry?.lessons).toEqual(['i10']);
+  expect(boundaryMissEntry?.causes).toHaveLength(2);
+  expect(boundaryMissEntry?.demo).toBeUndefined();
   const stackTraceEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'stack-trace-reading',
   );
