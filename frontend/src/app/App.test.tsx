@@ -2,10 +2,17 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { Lesson } from '../engine/types';
+import { lessons as registryLessons } from '../lessons';
 import { App } from './App';
 import { markVisited } from './progress';
 
 const Demo: ComponentType = () => null;
+
+// The home page's count line, so the test derives it from the lesson list
+// instead of hard-coding a number that every new lesson would break.
+function trackCountText(count: number, visited = 0): string {
+  return `${count} ${count === 1 ? 'lesson' : 'lessons'} · ${visited} visited`;
+}
 
 function makeLesson(overrides: Partial<Lesson> = {}): Lesson {
   return {
@@ -83,9 +90,11 @@ it('shows the app heading and the four tracks as links with counts', () => {
     expect(link.getAttribute('href')).toBe(`#/track/${id}`);
     expect(screen.getByText(name)).toBeDefined();
   }
-  // b01, b02, b03, b04 and b18 are registered in the beginner track; the other tracks are empty.
-  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
-  expect(screen.getByText('5 lessons · 0 visited')).toBeDefined();
+  // Counts come from the registry, so adding a lesson cannot break this test.
+  for (const [id] of tracks) {
+    const count = registryLessons.filter((lesson) => lesson.track === id).length;
+    expect(screen.getAllByText(trackCountText(count)).length).toBeGreaterThan(0);
+  }
 });
 
 it('shows the home links to the field guide, concepts and glossary', () => {

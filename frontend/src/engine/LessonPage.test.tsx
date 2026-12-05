@@ -44,7 +44,25 @@ it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
   );
   expect(within(breadcrumb).getByText('Clock & Counter')).toBeDefined();
   expect(within(breadcrumb).getByText('b99: Fixture lesson')).toBeDefined();
-  expect(screen.getAllByRole('link', { name: 'React 18 vs 19' }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('link', { name: 'React 18 vs 19' })).toHaveLength(1);
+});
+
+it('puts the section jump list directly under the header and above the variant view', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  const header = document.querySelector('.lesson-header') as HTMLElement;
+  const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
+  // The header's own "React 18 vs 19" link is gone; the jump list replaces it.
+  expect(header.nextElementSibling).toBe(jump);
+  const versionLinks = screen.getAllByRole('link', { name: 'React 18 vs 19' });
+  expect(versionLinks).toHaveLength(1);
+  expect(within(jump).getByRole('link', { name: 'React 18 vs 19' })).toBe(versionLinks[0]);
+
+  const variantView = document.querySelector('.variant-view') as HTMLElement;
+  expect(jump.compareDocumentPosition(variantView) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
 });
 
 it('switches the variant, the code and the live demo, and keeps the variant in the URL', async () => {

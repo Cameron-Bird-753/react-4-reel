@@ -155,8 +155,28 @@
   max-width: 80ch;
 }
 
+/* The demo stays beside the code while a tall code column scrolls, and keeps a
+   bounded height with its own scroll so the controls and panels never push the
+   page taller than the window. Below 60rem the rule below drops both. */
 .variant-demo {
   min-width: 0;
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+/* Short screens stack the columns: a sticky, bounded demo would scroll on its
+   own inside a page that already scrolls, so neither applies here. This rule
+   follows the base one so it wins at the same specificity. */
+@media (max-width: 60rem) {
+  .variant-demo {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .lesson-jump {

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
 import engineCssRaw from './engine.css?raw';
-import { LESSON_SECTIONS, LessonSections } from './LessonSections';
+import { LESSON_SECTIONS, LessonJumpList, LessonSections } from './LessonSections';
 
 afterEach(cleanup);
 
@@ -35,7 +35,14 @@ it('renders the seven sections as h2 headings in engine-spec order', () => {
 });
 
 it('renders a jump list in the same order, each link pointing at its section', () => {
-  render(<LessonSections lesson={fixtureLesson} />);
+  // The lesson page renders the jump list above the variant view, separately
+  // from the sections, so the test puts the two pieces on one page.
+  render(
+    <>
+      <LessonJumpList />
+      <LessonSections lesson={fixtureLesson} />
+    </>,
+  );
 
   const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
   const links = within(jump).getAllByRole('link');
