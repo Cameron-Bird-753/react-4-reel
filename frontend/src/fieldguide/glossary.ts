@@ -231,6 +231,48 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A response that a later request has superseded; writing it to state shows data for an earlier query or pick.',
   },
+  dom: {
+    term: 'DOM',
+    plain: 'The tree of boxes the browser builds from the page; code can add, remove and change them.',
+    technical:
+      'The Document Object Model: an in-memory tree of Node objects that represents the document, with each element as one kind of node.',
+  },
+  node: {
+    term: 'Node',
+    plain: 'One box in the page tree.',
+    technical:
+      'Node is the base interface for every item in the DOM tree: elements, text, comments and the document itself.',
+  },
+  element: {
+    term: 'Element',
+    plain: 'A node that is a tag, such as a button or a paragraph.',
+    technical:
+      'An Element is a Node with a tag name, attributes and children; document.createElement makes one before it is attached to the tree.',
+  },
+  'event-listener': {
+    term: 'Event listener',
+    plain: 'A function that waits for a click or another event on an element.',
+    technical:
+      'A callback registered with addEventListener(type, listener); removeEventListener removes it, and it must be the same function reference that was added.',
+  },
+  bubbling: {
+    term: 'Bubbling',
+    plain: 'An event travels from the element that was clicked up through its parents.',
+    technical:
+      'The bubble phase of event dispatch calls listeners on the target and then on each ancestor; event.target stays the clicked node while event.currentTarget is the node whose listener is running.',
+  },
+  'event-delegation': {
+    term: 'Event delegation',
+    plain: 'One listener on a parent handles clicks from many children.',
+    technical:
+      'A pattern that attaches one listener to an ancestor and reads event.target to find the clicked child, so children added later are handled too.',
+  },
+  focus: {
+    term: 'Focus',
+    plain: 'The element that receives keyboard input right now.',
+    technical:
+      'A document has one focused element at a time; natively focusable elements such as buttons take part in the Tab order and show a focus indicator.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
