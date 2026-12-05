@@ -123,6 +123,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The read-only inputs passed to a component as one object; the parent owns them, so a component must not mutate them.',
   },
+  'one-way-data-flow': {
+    term: 'One-way data flow',
+    plain: 'Data goes down from parent to child; messages about changes go back up.',
+    technical:
+      'Values travel down as props and changes travel up as callback calls; only the component that owns the state writes it.',
+  },
+  typescript: {
+    term: 'TypeScript',
+    plain: 'JavaScript with a checker that reads the types before the code runs.',
+    technical:
+      'A typed superset of JavaScript whose compiler checks values against their declared types and erases those types in the build output.',
+  },
+  'type-annotation': {
+    term: 'Type annotation',
+    plain: 'The label that says what kind of value something is.',
+    technical:
+      'Syntax such as `price: number` or `type Product = {...}` that declares the type the checker enforces; annotations are erased at runtime.',
+  },
+  any: {
+    term: 'any',
+    plain: 'A type that turns the checker off for a value.',
+    technical:
+      'The TypeScript type that is compatible with every other type and allows every operation, so a value typed any is not checked until a narrower type is asserted.',
+  },
+  json: {
+    term: 'JSON',
+    plain: 'Text that stores data in a fixed, readable shape.',
+    technical:
+      'A text format for objects, arrays, strings, numbers, booleans and null; JSON.parse returns any because the text is not checked against a TypeScript type.',
+  },
   hook: {
     term: 'Hook',
     plain: 'A function such as useState that gives a component memory or another React feature.',
