@@ -1,12 +1,11 @@
-// Field Guide entry: React stops with a hook-count error (lesson b07,
-// docs/architecture/lesson-spec.md section 11). The demo reuses the lesson's
-// Good two-counter demo and its Bad variant that calls the counter as a plain
-// function, so the counter's useState lands in the parent and the toggle changes
-// the parent's hook count.
+// Field Guide entry: React stops with a hook-count error (lessons b07 and i08,
+// docs/architecture/lesson-spec.md section 11). The demo reuses lesson i08's
+// Good custom-hook demo and its Bad variant that calls useState inside an if,
+// so the toggle changes the component's hook list and React throws.
 import {
-  calledAsFunctionVariant,
-  goodReactCounterVariant,
-} from '../../../lessons/beginner/b07-jsx-to-dom/variants';
+  goodUseOnlineStatusVariant,
+  hookInConditionVariant,
+} from '../../../lessons/intermediate/i08-custom-hooks/variants';
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -21,11 +20,11 @@ const entry: FieldGuideEntry = {
         'A component is called as a plain function instead of being rendered as an element, so its hooks are counted in the caller\'s hook list. Showing or hiding the called function then changes the caller\'s hook count, and React stops the render.',
       howToConfirm: [
         {
-          tool: "Console and React DevTools (this entry's demo)",
+          tool: 'Console and React DevTools',
           steps: [
-            'Select "Bad: component called as a function" and click "Show counter".',
-            'The error box and the red Console line name the hook change: "Rendered more hooks than during the previous render." Read the component stack under it to the first frame in your own code, which is the parent.',
-            'Open React DevTools > Components: there is no Counter component under the parent. The parent\'s Hooks panel gains a second state hook when the counter is shown, which is the count React compares between renders.',
+            'Reproduce the error and read the component stack under it to the first frame in your own code. When a component is called as a plain function, that frame is its caller, not the component whose code you are reading.',
+            'The error box names the hook change: "Rendered more hooks than during the previous render." The count changed because the called function\'s useState ran in the caller\'s render.',
+            'Open React DevTools > Components: there is no component for the called function. The caller\'s Hooks panel gains the extra hook, which is what React compares between renders.',
           ],
         },
         {
@@ -36,17 +35,18 @@ const entry: FieldGuideEntry = {
           ],
         },
       ],
-      fix: 'Render the component as an element, <Counter label="Cups" />, instead of calling Counter(...). React then creates a separate instance with its own stable hook list; the Good variant shows the same component used twice that way.',
+      fix: 'Render the component as an element, <Counter label="Cups" />, instead of calling Counter(...). React then creates a separate instance with its own stable hook list; lesson b07\'s Good variant shows the same component used twice that way.',
     },
     {
       cause:
         'A hook is called behind a condition, in a loop whose length changes, or after an early return, so some renders call fewer or more hooks than others.',
       howToConfirm: [
         {
-          tool: 'Console component stack',
+          tool: "Console and this entry's demo",
           steps: [
-            'Read the component stack under the error to find the component whose hook count changed.',
-            'Read that component top to bottom: a useState/useEffect that sits inside an if, a loop or after a return only runs on some renders.',
+            'Select "Bad: a hook inside a condition" and click "Hide draft box".',
+            'The table in the demo says slot 2 was "draft", now "scroll"; the error box and the Console then name the hook change: "Rendered fewer hooks than expected."',
+            'Read the component stack to the component whose hook count changed, then read that component top to bottom for a hook inside an if, a loop or after a return.',
           ],
         },
         {
@@ -60,10 +60,10 @@ const entry: FieldGuideEntry = {
       fix: 'Call every hook unconditionally at the top of the component, in the same order on every render. If only part of the UI needs a hook, move that part into a child component that mounts and unmounts as a whole.',
     },
   ],
-  demo: { good: goodReactCounterVariant, bad: calledAsFunctionVariant },
+  demo: { good: goodUseOnlineStatusVariant, bad: hookInConditionVariant },
   concepts: [],
-  lessons: ['b07'],
-  learnMore: `I am learning React (beginner level). Explain the error "Rendered fewer or more hooks than expected". I understand components, props, state, and that a component is a function.
+  lessons: ['b07', 'i08'],
+  learnMore: `I am learning React (beginner to intermediate level). Explain the error "Rendered fewer or more hooks than expected". I understand components, props, state, custom hooks and that a component is a function.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
 3. Show how I would find the problem with browser DevTools or React DevTools.

@@ -915,6 +915,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Comparing identities with === or Object.is rather than comparing contents: React uses Object.is to decide whether a context value or an effect dependency changed, so a new object literal with equal fields counts as a change.',
   },
+  'custom-hook': {
+    term: 'Custom hook',
+    plain: 'A function you write that follows the same recipe as React\'s hooks, so several components can reuse the same logic.',
+    technical:
+      'A function whose name starts with use that calls other hooks and returns values or callbacks; React runs its hooks as part of the calling component, so every call gets its own hook slots and state.',
+  },
+  'rules-of-hooks': {
+    term: 'Rules of hooks',
+    plain: 'The rules that keep every render calling the same hooks in the same order.',
+    technical:
+      'Hooks must be called unconditionally at the top level of a component or custom hook, never inside conditions, loops, nested functions or after an early return, so the hook list is the same on every render.',
+  },
+  'hook-order': {
+    term: 'Hook order',
+    plain: 'The order in which a component calls its hooks, which React uses to find the state that belongs to each call.',
+    technical:
+      'React stores an instance\'s hook state in a list in call order; on each render the nth hook call reads the nth slot, so skipping or adding a hook shifts every slot after it and changes the hook count React compares.',
+  },
   'controlled-component': {
     term: 'Controlled component',
     plain: 'A component whose value comes from its parent and whose changes go back to the parent.',
