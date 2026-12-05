@@ -22,17 +22,20 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry and the b13 forms entries', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries and the b14 accessibility entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
     'cannot-read-properties-of-undefined',
+    'cant-reach-with-tab',
     'clock-runs-faster',
     'copy-changes-original',
     'dom-change-undone',
+    'focus-outline-gone',
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
+    'input-without-label',
     'input-wont-type',
     'late-update-after-unmount',
     'nested-object-loses-fields',
@@ -43,6 +46,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'random-values-every-render',
     'removechild-crash',
     'renders-twice-in-dev',
+    'screen-reader-says-nothing',
     'stack-trace-reading',
     'ts-happy-app-crashes',
     'two-displays-disagree',
@@ -187,6 +191,23 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(stringEntry?.lessons).toContain('b13');
   expect(stringEntry?.causes).toHaveLength(1);
   expect(stringEntry?.demo).toBeDefined();
+  const a11yEntries = fieldGuideEntries.filter((entry) => entry.category === 'a11y');
+  expect(a11yEntries).toHaveLength(4);
+  for (const entry of a11yEntries) {
+    expect(entry.lessons).toContain('b14');
+    expect(entry.causes).toHaveLength(1);
+  }
+  const tabEntry = fieldGuideEntries.find((entry) => entry.id === 'cant-reach-with-tab');
+  expect(tabEntry?.plainSymptom).toBe("Can't reach a button with Tab");
+  expect(tabEntry?.demo).toBeDefined();
+  const screenReaderEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'screen-reader-says-nothing',
+  );
+  expect(screenReaderEntry?.demo).toBeUndefined();
+  const outlineEntry = fieldGuideEntries.find((entry) => entry.id === 'focus-outline-gone');
+  expect(outlineEntry?.demo).toBeUndefined();
+  const labelEntry = fieldGuideEntries.find((entry) => entry.id === 'input-without-label');
+  expect(labelEntry?.demo).toBeUndefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
