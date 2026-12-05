@@ -367,6 +367,18 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(resetEntry?.demo).toBeDefined();
 });
 
+it('links the r05 review lesson from the four entries its checklist demonstrates', () => {
+  for (const id of [
+    'late-update-after-unmount',
+    'typed-text-jumps-row',
+    'cant-reach-with-tab',
+    'ts-happy-app-crashes',
+  ]) {
+    const entry = fieldGuideEntries.find((candidate) => candidate.id === id);
+    expect(entry?.lessons).toContain('r05');
+  }
+});
+
 it('lists the Security category for the r04 entries', () => {
   expect(ENTRY_CATEGORIES.security).toBe('Security');
   expect(Object.values(ENTRY_CATEGORIES)).toContain('Security');

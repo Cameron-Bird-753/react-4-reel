@@ -42,7 +42,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodAddToCartVariant, bad: divOnClickVariant },
   concepts: ['semantic-dom'],
-  lessons: ['b14'],
+  lessons: ['b14', 'r05'],
   learnMore: `I am learning React (beginner level). Explain why a button cannot be reached with Tab. I understand components, props, state, event handlers and JSX.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a div with onClick, and a div with tabIndex and an Enter handler only), and what goes wrong in each (what the user would see, and why).

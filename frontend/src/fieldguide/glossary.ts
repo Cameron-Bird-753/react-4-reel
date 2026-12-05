@@ -777,6 +777,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The output file a bundler such as Vite builds from the modules; it contains the client code, including any constant or environment value written into it, and is readable by every visitor.',
   },
+  'generated-code': {
+    term: 'Generated code',
+    plain: 'Code written by an AI tool instead of by hand.',
+    technical:
+      'Source produced by an AI coding tool; it can be syntactically valid and type-check clean while still missing cleanup, stable keys, semantic elements or a runtime data check, so it is reviewed like any other code.',
+  },
+  'code-review': {
+    term: 'Code review',
+    plain: 'Reading code with questions in mind before it is accepted, instead of trusting that it works.',
+    technical:
+      'The practice of reading a change for correctness, ownership, effects, accessibility, types and security, and recording each finding with the evidence that supports it.',
+  },
+  checklist: {
+    term: 'Checklist',
+    plain: 'A short list of questions answered in the same order every time, so none is skipped.',
+    technical:
+      'A fixed list of review questions derived from the Field Guide categories; each item is answered with evidence from the code, and a missing answer becomes a finding.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
