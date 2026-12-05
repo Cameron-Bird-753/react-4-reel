@@ -22,19 +22,21 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07/b10 rendering entries and the b08 TypeScript entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07/b10 rendering entries, the b11 DOM entries and the b08 TypeScript entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
     'cannot-read-properties-of-undefined',
     'clock-runs-faster',
     'copy-changes-original',
+    'dom-change-undone',
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
     'late-update-after-unmount',
     'old-results-appear',
     'random-values-every-render',
+    'removechild-crash',
     'renders-twice-in-dev',
     'stack-trace-reading',
     'ts-happy-app-crashes',
@@ -122,6 +124,16 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(randomEntry?.lessons).toContain('b10');
   expect(randomEntry?.causes).toHaveLength(1);
   expect(randomEntry?.demo).toBeDefined();
+  const domChangeEntry = fieldGuideEntries.find((entry) => entry.id === 'dom-change-undone');
+  expect(domChangeEntry?.category).toBe('dom-refs');
+  expect(domChangeEntry?.lessons).toContain('b11');
+  expect(domChangeEntry?.causes).toHaveLength(2);
+  expect(domChangeEntry?.demo).toBeDefined();
+  const removeChildEntry = fieldGuideEntries.find((entry) => entry.id === 'removechild-crash');
+  expect(removeChildEntry?.category).toBe('dom-refs');
+  expect(removeChildEntry?.lessons).toContain('b11');
+  expect(removeChildEntry?.causes).toHaveLength(2);
+  expect(removeChildEntry?.demo).toBeUndefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {

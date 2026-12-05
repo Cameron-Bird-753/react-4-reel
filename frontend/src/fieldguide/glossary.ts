@@ -381,6 +381,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A document has one focused element at a time; natively focusable elements such as buttons take part in the Tab order and show a focus indicator.',
   },
+  ref: {
+    term: 'Ref',
+    plain: 'A handle to one thing, usually a page node, so code can act on it directly.',
+    technical:
+      'A mutable { current } object from useRef, or a ref callback, that points at a DOM node or another value; changing it does not trigger a render, and in React 19 a ref callback may return a cleanup function.',
+  },
+  imperative: {
+    term: 'Imperative',
+    plain: 'Code that tells the page exactly what to change, step by step.',
+    technical:
+      'An imperative DOM API changes a node directly, such as textContent, classList or remove(); React\'s declarative render describes the result and works out the changes instead.',
+  },
+  declarative: {
+    term: 'Declarative',
+    plain: 'Saying what the page should look like and letting the tool work out how to change it.',
+    technical:
+      'A declarative component returns elements for its props and state; React reconciles the new tree with the previous one and applies the resulting DOM changes.',
+  },
+  reconciliation: {
+    term: 'Reconciliation',
+    plain: 'React comparing the new description of the page with the last one to decide what to change.',
+    technical:
+      'The algorithm that compares the new element tree with the tree from the previous render; the differences it finds drive the DOM operations of the commit.',
+  },
+  'not-found-error': {
+    term: 'NotFoundError',
+    plain: 'An error that says the node the code tried to remove is not under its parent any more.',
+    technical:
+      'The DOMException that removeChild throws when the node is not a child of the given parent; React\'s commit raises it when code removed a node React still renders.',
+  },
   devtools: {
     term: 'DevTools',
     plain: "The browser's built-in workshop: panels that show the page's elements, messages, code and requests.",
