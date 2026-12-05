@@ -219,6 +219,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'useState(initial) returns the current value and a setter; the setter queues an update and schedules a re-render, and the next render receives the new value.',
   },
+  'use-reducer': {
+    term: 'useReducer',
+    plain: 'The React hook that keeps a value and changes it by sending actions to a reducer.',
+    technical:
+      'useReducer(reducer, initialState) returns the current state and a dispatch function; dispatch(action) asks React to call reducer(state, action), and the value it returns becomes the state of the next render.',
+  },
+  reducer: {
+    term: 'Reducer',
+    plain: 'A function that takes the current state and an action and returns the next state, without changing the old one.',
+    technical:
+      'A pure function (state, action) => newState: it returns a new state object for the action and leaves the received state untouched, so React can compare the references and decide whether to render.',
+  },
+  action: {
+    term: 'Action',
+    plain: 'A small object that says what just happened, such as "submit" or "failed".',
+    technical:
+      'An object passed to dispatch whose type field selects a transition and whose other fields carry the data for it, such as { type: "failed", message }; the reducer switches on type.',
+  },
+  'discriminated-union': {
+    term: 'Discriminated union',
+    plain: 'A type made of several object shapes that share one label field, so only one shape is true at a time.',
+    technical:
+      'A union of object types with a common literal discriminant property, such as status; TypeScript narrows the union when the discriminant is checked, and each branch exposes only its own fields.',
+  },
+  'impossible-state': {
+    term: 'Impossible state',
+    plain: 'A combination of values that should never happen, such as loading and error showing at the same time.',
+    technical:
+      'A state combination the screen cannot sensibly represent, usually produced by independent boolean flags; one union value with a single status makes the combination unrepresentable.',
+  },
   'state-snapshot': {
     term: 'State snapshot',
     plain: 'The values a render sees, frozen for that render: a later change does not alter the photo the current code is reading.',
