@@ -1047,6 +1047,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'An error thrown inside an event callback such as onClick; it runs after React has committed the render, so it bypasses error boundaries and reaches the browser, where the handler needs its own try/catch.',
   },
+  'use-layout-effect': {
+    term: 'useLayoutEffect',
+    plain: 'The effect hook that runs after React updates the screen but before the browser draws it, so a measurement can still change what the user sees.',
+    technical:
+      'A React hook that runs its function after the DOM is updated and before the browser paints; a state update made inside it is processed before the paint, so the correction never appears as a visible frame, and its dependency array and cleanup behave like useEffect.',
+  },
+  paint: {
+    term: 'Paint',
+    plain: 'The moment the browser draws the page on the screen.',
+    technical:
+      'The browser step that draws the styled and laid-out boxes to the screen; work that runs before it can change what the user sees, while work that runs after it leaves the previous frame visible first.',
+  },
+  layout: {
+    term: 'Layout',
+    plain: 'The browser working out where each box goes and how big it is, before it draws anything.',
+    technical:
+      'The browser step that turns the styled DOM into boxes with positions and sizes; a layout effect runs after React has mutated the DOM and before the browser recalculates and paints, so it can read and change those boxes.',
+  },
+  flicker: {
+    term: 'Flicker',
+    plain: 'A quick jump or flash you see when something appears in one place and moves a moment later.',
+    technical:
+      'A visible frame in which the UI shows an intermediate or wrong placement and then corrects it; a measurement that changes what is painted must run before the paint, in useLayoutEffect, to avoid it.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
