@@ -93,6 +93,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The render phase calls component functions to build an element tree; React may call them more than once and throw a result away before committing it.',
   },
+  'render-output': {
+    term: 'Render output',
+    plain: 'What a component returns for one render: the JSX that React turns into the page.',
+    technical:
+      'The element tree a component returns from one render, built from that render\'s props and state; React reconciles it with the previous tree and commits the differences.',
+  },
   'pure-function': {
     term: 'Pure function',
     plain: 'A function with no surprises: the same inputs always give the same output, and calling it changes nothing else.',
@@ -183,6 +189,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Data held by a component instance through useState or useReducer; a setter schedules a render, and the value belongs to that component.',
   },
+  'derived-value': {
+    term: 'Derived value',
+    plain: 'A value you work out from other values, instead of storing a second copy.',
+    technical:
+      'A value calculated during render from props or state, such as a total or a filtered list; keeping it in state adds a second owner that can drift.',
+  },
   'use-state': {
     term: 'useState',
     plain: 'The React hook that gives a component a value it remembers between renders, plus a setter to change it.',
@@ -236,6 +248,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A function a parent passes down, so a child can ask the parent to change something.',
     technical:
       'A function-valued prop such as onAdd(id) that a child calls to report an event; the parent owning the state runs its setter.',
+  },
+  handler: {
+    term: 'Handler',
+    plain: 'A function that runs after an event, such as a click or a keystroke.',
+    technical:
+      'An event handler or a function passed down as a prop, called after the user acts; it reports the event, and the component that owns the state makes the change.',
   },
   typescript: {
     term: 'TypeScript',
