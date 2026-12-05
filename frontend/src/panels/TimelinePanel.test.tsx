@@ -40,7 +40,15 @@ afterEach(() => {
 
 it('follows the newest line by default and jumps back after a scroll-up', async () => {
   emitRender();
-  render(<TimelinePanel stepMode={false} />);
+  render(
+    <TimelinePanel
+      paused={false}
+      revealed={0}
+      onTogglePause={() => {}}
+      onNext={() => {}}
+      onClear={() => labBus.clear()}
+    />,
+  );
   const list = screen.getByRole('list', { name: 'Timeline events' });
   const box = mockScrollBox(list, 1000);
 
@@ -82,7 +90,15 @@ it('keeps at most the last 300 lines and says how many older lines it hides', as
     });
   }
 
-  render(<TimelinePanel stepMode={false} />);
+  render(
+    <TimelinePanel
+      paused={false}
+      revealed={0}
+      onTogglePause={() => {}}
+      onNext={() => {}}
+      onClear={() => labBus.clear()}
+    />,
+  );
 
   const list = screen.getByRole('list', { name: 'Timeline events' });
   const items = within(list).getAllByRole('listitem');

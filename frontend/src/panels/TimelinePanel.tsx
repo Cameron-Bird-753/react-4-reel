@@ -1,6 +1,8 @@
 // Timeline panel: one line per trace-bus event (docs/architecture/engine-spec.md
-// sections 7 and 9). Step mode queues new events: "Next event" reveals one and
-// the panel says how many are still waiting; turning step mode off shows all.
+// sections 7 and 9). Pausing freezes the shown lines: new events wait in a
+// queue, "Next event" reveals one and the panel says how many still wait;
+// turning pause off shows all. The paused state and the revealed count live in
+// DemoLab, so they survive a tab switch (engine-spec section 9).
 //
 // The list is the only part that scrolls (engine-spec section 9): the actions
 // stay above it. It follows the newest line only while the reader is at the
@@ -23,26 +25,29 @@ function useBusEvents(): TraceEvent[] {
   return events;
 }
 
-export type TimelinePanelProps = { stepMode: boolean };
+export type TimelinePanelProps = {
+  paused: boolean;
+  // How many events the pause queue has revealed. DemoLab owns it, so leaving
+  // the Timeline tab and coming back keeps the same lines shown.
+  revealed: number;
+  onTogglePause: () => void;
+  onNext: () => void;
+  onClear: () => void;
+};
 
-export function TimelinePanel({ stepMode }: TimelinePanelProps) {
+export function TimelinePanel({
+  paused,
+  revealed,
+  onTogglePause,
+  onNext,
+  onClear,
+}: TimelinePanelProps) {
   const events = useBusEvents();
   const listRef = useRef<HTMLOListElement>(null);
   // Following is on by default; a scroll away from the bottom turns it off.
   const [following, setFollowing] = useState(true);
-  // How many events the step mode has revealed. Only meaningful while stepMode
-  // is on; turning it on shows the events that already happened.
-  const [revealed, setRevealed] = useState(0);
-  const [stepWasOn, setStepWasOn] = useState(false);
 
-  useEffect(() => {
-    if (stepMode && !stepWasOn) {
-      setRevealed(events.length);
-    }
-    setStepWasOn(stepMode);
-  }, [stepMode, stepWasOn, events.length]);
-
-  const shown = stepMode ? Math.min(revealed, events.length) : events.length;
+  const shown = paused ? Math.min(revealed, events.length) : events.length;
   const waiting = events.length - shown;
   const olderHidden = Math.max(0, shown - MAX_LINES);
   const visibleEvents = events.slice(olderHidden, shown);
@@ -78,24 +83,18 @@ export function TimelinePanel({ stepMode }: TimelinePanelProps) {
     setFollowing(true);
   }
 
-  function showNext() {
-    setRevealed((count) => Math.min(count + 1, events.length));
-  }
-
-  function clear() {
-    labBus.clear();
-    setRevealed(0);
-  }
-
   return (
     <div className="timeline">
       <div className="timeline-actions">
-        <button type="button" onClick={showNext} disabled={!stepMode || waiting === 0}>
+        <button type="button" aria-pressed={paused} onClick={onTogglePause}>
+          Pause timeline
+        </button>
+        <button type="button" onClick={onNext} disabled={!paused || waiting === 0}>
           Next event
         </button>
         <span className="timeline-waiting">{waiting} waiting</span>
         <span className="timeline-count">{events.length} events</span>
-        <button type="button" onClick={clear}>
+        <button type="button" onClick={onClear}>
           Clear
         </button>
         {!following && events.length > 0 && (
@@ -104,6 +103,10 @@ export function TimelinePanel({ stepMode }: TimelinePanelProps) {
           </button>
         )}
       </div>
+
+      {paused && (
+        <p className="timeline-paused">Timeline paused: the demo keeps running</p>
+      )}
 
       {events.length === 0 ? (
         <p className="timeline-empty">No events yet.</p>
