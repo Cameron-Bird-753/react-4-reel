@@ -89,10 +89,11 @@ function WhatBreaks() {
         &quot;milk&quot; in the draft field. After the first character the field
         is empty and the cursor is gone, while the line below reads
         &quot;Saved: m&quot;, so the keystroke did reach the parent. The
-        Timeline adds a <code>render CustomerNote</code>, an{' '}
-        <code>unmount NoteInput</code> and then a new{' '}
-        <code>render NoteInput</code> for each keystroke. In React DevTools the
-        NoteInput entry is replaced by a new instance whose draft is empty.
+        Timeline adds a <code>render ComponentInsideComponent</code>, a new{' '}
+        <code>render NoteInput</code> (shown as <code>NoteInput (2)</code>) and a{' '}
+        <code>commit (update)</code>, then an <code>unmount NoteInput</code> for
+        the old instance. In React DevTools the NoteInput entry is replaced by a
+        new instance whose draft is empty.
       </p>
       <p>
         Why: <code>NoteInput</code> is declared inside{' '}
@@ -108,10 +109,10 @@ function WhatBreaks() {
         Select the Bad &quot;unmount loses the draft&quot; variant, type
         &quot;milk first&quot; and press &quot;Hide draft&quot;, then &quot;Show
         draft&quot;. The field is empty. The Timeline shows{' '}
-        <code>unmount DraftNote</code> on the hide and a fresh{' '}
-        <code>render DraftNote</code> with{' '}
-        <code>effect run DraftNote#1 (first run)</code> when it comes back; in
-        the State tab the draft value disappears with the component.
+        <code>unmount DraftNote</code> when the draft is hidden and a fresh{' '}
+        <code>render DraftNote</code> (shown as <code>DraftNote (2)</code>) when
+        it comes back; in the State tab the draft value disappears with the
+        component.
       </p>
       <p>
         Why: <code>{'{showDraft && <DraftNote />}'}</code> renders nothing while
@@ -159,8 +160,8 @@ export const b16Lesson: Lesson = {
       tool: 'Timeline: mount and unmount lines',
       steps: [
         'In the Good variant, type a note and press "Hide draft": no "unmount NoteForm" line appears, because hiding only changes CSS.',
-        'Press "Show draft": the text is still in the field, and the Timeline has no new mount line for the form.',
-        'Press "Switch customer": the Timeline adds "unmount NoteForm", then the render and "effect run NoteForm#1 (first run)" of the new instance, which is the reset you asked for.',
+        'Press "Show draft": the text is still in the field, the form renders again as the same "render NoteForm" (no new instance number) and no unmount line appears.',
+        'Press "Switch customer": a new "render NoteForm (2)" appears, then "unmount NoteForm" for the old instance after the commit; that replacement is the reset you asked for.',
         'In the Bad "unmount loses the draft" variant, press "Hide draft" and look for "unmount DraftNote": that line is the state being thrown away.',
       ],
     },
@@ -250,7 +251,7 @@ function Draft() {
   // component-inside-component bug.
   troubleshooting: {
     order:
-      'Follow the Timeline while you type one character in the Bad "component inside component" variant: render CustomerNote, unmount NoteInput, then render NoteInput and "effect run NoteInput#1 (first run)" for a new instance. The old instance, with the text and the focus, is gone before the new one appears.',
+      'Follow the Timeline while you type one character in the Bad "component inside component" variant: render ComponentInsideComponent, then render NoteInput (2) for the new instance, commit (update), and then unmount NoteInput for the old one. The old instance, with the text and the focus, is gone; only the parent keeps the character it saved.',
     inspect:
       'In React DevTools select NoteInput and read its hook: the draft is empty again after each keystroke, while the parent\'s "Saved:" line still holds the character. In the State tab the same reset happens, and the DOM panel shows the input node being replaced rather than updated.',
     hypothesis:
