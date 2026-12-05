@@ -12,6 +12,7 @@ import { b10Lesson } from './beginner/b10-render-commit';
 import { b11Lesson } from './beginner/b11-touching-the-dom';
 import { b12Lesson } from './beginner/b12-usestate';
 import { b13Lesson } from './beginner/b13-events-forms';
+import { b14Lesson } from './beginner/b14-semantic-html';
 import { b18Lesson } from './beginner/b18-effect-cleanup';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
@@ -32,6 +33,7 @@ export const lessons: Lesson[] = [
   b11Lesson,
   b12Lesson,
   b13Lesson,
+  b14Lesson,
   b18Lesson,
 ];
 
