@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07 rendering entry and the b08 TypeScript entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07/b10 rendering entries and the b08 TypeScript entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -34,6 +34,8 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'hooks-count-changed',
     'late-update-after-unmount',
     'old-results-appear',
+    'random-values-every-render',
+    'renders-twice-in-dev',
     'stack-trace-reading',
     'ts-happy-app-crashes',
     'two-displays-disagree',
@@ -107,6 +109,19 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(twoValuesEntry?.lessons).toContain('b09');
   expect(twoValuesEntry?.causes).toHaveLength(1);
   expect(twoValuesEntry?.demo).toBeDefined();
+  const doubleRenderEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'renders-twice-in-dev',
+  );
+  expect(doubleRenderEntry?.category).toBe('rendering');
+  expect(doubleRenderEntry?.lessons).toContain('b10');
+  expect(doubleRenderEntry?.causes).toHaveLength(2);
+  const randomEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'random-values-every-render',
+  );
+  expect(randomEntry?.category).toBe('rendering');
+  expect(randomEntry?.lessons).toContain('b10');
+  expect(randomEntry?.causes).toHaveLength(1);
+  expect(randomEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {

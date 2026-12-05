@@ -63,6 +63,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The commit phase applies a finished render to the DOM, then runs layout effects and passive effects.',
   },
+  render: {
+    term: 'Render',
+    plain: 'The step where React asks a component what the page should look like, using its props and state.',
+    technical:
+      'The render phase calls component functions to build an element tree; React may call them more than once and throw a result away before committing it.',
+  },
+  'pure-function': {
+    term: 'Pure function',
+    plain: 'A function with no surprises: the same inputs always give the same output, and calling it changes nothing else.',
+    technical:
+      'A function that returns the same result for the same arguments and has no side effects; React requires a component render to be pure.',
+  },
+  'side-effect': {
+    term: 'Side effect',
+    plain: 'A change outside the calculation itself, such as writing a log, sending data or changing the page by hand.',
+    technical:
+      'Any observable change outside a function return value, such as a write, a request or a read of the clock; in React it belongs in an event handler or an effect, not in render.',
+  },
   module: {
     term: 'Module',
     plain: 'One file of code whose names other files can use.',
