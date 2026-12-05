@@ -214,8 +214,8 @@ const [isDone, setIsDone] = useState(false);`,
   // then prevent the bug with a type guard at the data border.
   troubleshooting: {
     inspect:
-      'The Bad panel shows the error boundary message "Cannot read properties of undefined (reading \'toUpperCase\')". In the Console the same message is followed by the component stack; the source line is ORDER.customer!.toUpperCase(). The type check is green, so read the runtime value instead: in React DevTools select the panel and read its props, or log typeof ORDER.customer before the line. It says "undefined", although the type said string.',
+      'The Bad panel shows the error boundary message "Cannot read properties of undefined (reading \'toUpperCase\')". In the Console the same message is followed by the component stack; the source line is ORDER.customer!.toUpperCase(). The type check is green, so read the runtime value instead: log typeof ORDER.customer just before that line, or read the top frame of the stack in the Console. It says "undefined", although the ! told the checker the value was a string.',
     prevent:
-      'Add a type guard at the border where the data enters the app: function isOrder(value: unknown): value is Order checks every field, including that customer is a string when it is present. Parse or receive the data once, run the guard, and only then pass the order to the panel. With the Bad fixture the guard refuses the order and the panel shows the missing-customer message; delete the as, the ! and the any parameter, because none of them is needed once the shape is proved.',
+      'Add a type guard at the border where the data enters the app: function isOrder(value: unknown): value is Order checks every field and checks that customer is a string when it is present. Parse or receive the data once, run the guard, and only then pass the order to the panel. The guard accepts the Bad order, because the customer is optional; the panel must then handle the missing customer the way the Good variant does, by removing the ! and showing the message. The as and the any parameter are not needed once the shape is checked.',
   },
 };
