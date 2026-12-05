@@ -81,8 +81,8 @@ export function UseOnlineStatus() {
     <div>
       <h3>Two panels, two copies</h3>
       <p>
-        Both panels below call the custom hook useRoomMessages(&apos;the north
-        wall&apos;). A custom hook shares the logic, not the state: each call
+        Both panels below call the custom hook useRoomMessages('the north
+        wall'). A custom hook shares the logic, not the state: each call
         gets its own message list and its own draft, so sending in one panel
         leaves the other unchanged.
       </p>

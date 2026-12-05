@@ -61,7 +61,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   demo: { good: goodUseOnlineStatusVariant, bad: hookInConditionVariant },
-  concepts: [],
+  concepts: ['snapshot'],
   lessons: ['b07', 'i08'],
   learnMore: `I am learning React (beginner to intermediate level). Explain the error "Rendered fewer or more hooks than expected". I understand components, props, state, custom hooks and that a component is a function.
 1. Explain it in plain language first, then technically.

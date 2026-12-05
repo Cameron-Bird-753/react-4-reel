@@ -129,15 +129,15 @@ export function HookInCondition() {
               {rows.map((row) => (
                 <tr key={row.slot}>
                   <td>slot {row.slot}</td>
-                  <td>was &lsquo;{row.before}&rsquo;</td>
-                  <td>now &lsquo;{row.after}&rsquo;</td>
+                  <td>was '{row.before}'</td>
+                  <td>now '{row.after}'</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p>
-            Before React throws it compares the lists: slot 2 was &apos;draft&apos;,
-            now &apos;scroll&apos;.
+            Before React throws it compares the lists: slot 2 was 'draft',
+            now 'scroll'.
           </p>
         </>
       )}

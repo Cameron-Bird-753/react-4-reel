@@ -67,7 +67,7 @@ export function SharedStateAssumption() {
     <div>
       <h3>Two panels, one expected list</h3>
       <p>
-        Both panels call useRoomMessages(&apos;the north wall&apos;) and expect
+        Both panels call useRoomMessages('the north wall') and expect
         to share one message list. Add a message in the Inbox and look at the
         Digest: it does not change, because each call keeps its own state.
       </p>
