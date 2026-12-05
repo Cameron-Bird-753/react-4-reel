@@ -201,7 +201,7 @@ let attached: HTMLDivElement | null = null;
 3. Show how I would find the problem with browser DevTools or React DevTools.
 4. Note anything that differs between React 18 and 19.
 5. Give me a short code snippet to review with a hidden bug, and wait for my answer.`,
-  concepts: ['ownership'],
+  concepts: ['ownership', 'effects-sync'],
   pitfalls: ['clock-runs-faster', 'handler-fires-many-times', 'late-update-after-unmount'],
   troubleshooting: {
     describe:

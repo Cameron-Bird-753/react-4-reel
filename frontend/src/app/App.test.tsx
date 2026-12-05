@@ -166,7 +166,8 @@ it('shows the concepts list and says when a concept card is missing', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Concepts' })).toBeDefined();
   expect(screen.getByRole('link', { name: 'Ownership' })).toBeDefined();
 
-  goTo('#/concepts/effects-sync');
+  // Every model of the eight now has a card, so use an id that has none.
+  goTo('#/concepts/not-a-model');
   expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
 });
 

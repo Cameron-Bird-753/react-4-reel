@@ -38,9 +38,10 @@ it('links to the lessons and concepts of the entry', () => {
   expect(
     screen.getByRole('link', { name: 'b18: Fixture effect cleanup' }).getAttribute('href'),
   ).toBe('#/lesson/b18');
-  // No fixture concept card is registered, so the concept name is plain text.
-  expect(screen.getByText('Effects synchronise')).toBeDefined();
-  expect(screen.queryByRole('link', { name: 'Effects synchronise' })).toBeNull();
+  // The effects-sync card now exists in the real registry, so the concept is a link.
+  expect(screen.getByRole('link', { name: 'Effects synchronise' }).getAttribute('href')).toBe(
+    '#/concepts/effects-sync',
+  );
 });
 
 it('shows the VariantView when the entry has a demo', async () => {
