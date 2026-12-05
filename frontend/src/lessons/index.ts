@@ -7,6 +7,7 @@ import { b05Lesson } from './beginner/b05-dom';
 import { b06Lesson } from './beginner/b06-debug-kit-1';
 import { b07Lesson } from './beginner/b07-jsx-to-dom';
 import { b08Lesson } from './beginner/b08-props-and-types';
+import { b09Lesson } from './beginner/b09-ownership';
 import { b18Lesson } from './beginner/b18-effect-cleanup';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
@@ -22,6 +23,7 @@ export const lessons: Lesson[] = [
   b06Lesson,
   b07Lesson,
   b08Lesson,
+  b09Lesson,
   b18Lesson,
 ];
 

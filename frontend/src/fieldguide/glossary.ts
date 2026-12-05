@@ -129,6 +129,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Values travel down as props and changes travel up as callback calls; only the component that owns the state writes it.',
   },
+  owner: {
+    term: 'Owner',
+    plain: 'The one component that keeps a value and is allowed to change it.',
+    technical:
+      'The component that calls useState for a value; it writes the value and passes copies to the components below it through props.',
+  },
+  state: {
+    term: 'State',
+    plain: 'Values a component remembers between renders, such as a cart or a counter.',
+    technical:
+      'Data held by a component instance through useState or useReducer; a setter schedules a render, and the value belongs to that component.',
+  },
+  'single-source-of-truth': {
+    term: 'Single source of truth',
+    plain: 'One place keeps a value, and every display reads that one place.',
+    technical:
+      'A design rule that stores each piece of data in exactly one owner and derives every display from it, so copies cannot drift apart.',
+  },
+  'lifting-state-up': {
+    term: 'Lifting state up',
+    plain: 'Moving a value to the parent that both children share.',
+    technical:
+      'Moving state to the closest common ancestor of the components that need it, so the parent owns it and passes it down as props.',
+  },
+  'callback-prop': {
+    term: 'Callback prop',
+    plain: 'A function a parent passes down, so a child can ask the parent to change something.',
+    technical:
+      'A function-valued prop such as onAdd(id) that a child calls to report an event; the parent owning the state runs its setter.',
+  },
   typescript: {
     term: 'TypeScript',
     plain: 'JavaScript with a checker that reads the types before the code runs.',
