@@ -549,6 +549,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The seven steps of the curriculum: describe, locate, find the owner, inspect, check the order, test one hypothesis with one change, then prevent.',
   },
+  'react-devtools': {
+    term: 'React DevTools',
+    plain: 'A browser extension that shows the React components on the page, each one\u2019s hooks and who rendered it.',
+    technical:
+      'The browser extension that reads the React fiber tree and adds the Components and Profiler panels; it works with React 18 and 19 and shows hooks, component props and the owner chain.',
+  },
+  profiler: {
+    term: 'Profiler',
+    plain: 'The React DevTools panel that records a session and lists each render pass with the components that took part in it.',
+    technical:
+      'The React DevTools Profiler records commits during an interaction and lists the components that rendered in each commit, with timings and a ranked view of the slowest ones.',
+  },
+  'highlight-updates': {
+    term: 'Highlight updates',
+    plain: 'A React DevTools setting that draws a box around a component each time it renders.',
+    technical:
+      'A React DevTools option that paints a box around a component when it renders, so an unexpected parent render or a render loop is visible without a console log.',
+  },
+  'error-message': {
+    term: 'Error message',
+    plain: 'The text a program prints when something fails; the first line names the failure and the next lines show where it happened.',
+    technical:
+      'The message and stack printed for an uncaught exception: the first line names the error type and detail, and the frames below name a function and file:line, newest first.',
+  },
+  'minified-error': {
+    term: 'Minified error',
+    plain: 'A short error code that a production build shows instead of the long message, with a link that explains it.',
+    technical:
+      'A production build replaces long React error text with a short code (for example "Minified React error #...") and a react.dev link, because the full message is removed to keep the bundle small.',
+  },
   'controlled-input': {
     term: 'Controlled input',
     plain: 'An input whose text comes from state, with a handler that writes every keystroke back into that state.',

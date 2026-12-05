@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -47,6 +47,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'nested-object-loses-fields',
     'nothing-updates-after-change',
     'number-input-gives-string',
+    'objects-not-valid-child',
     'old-results-appear',
     'page-reloads-on-submit',
     'random-values-every-render',
@@ -59,6 +60,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'stack-trace-reading',
     'state-leaks-wrong-item',
     'subtree-resets-focus-lost',
+    'too-many-re-renders',
     'ts-happy-app-crashes',
     'two-displays-disagree',
     'two-places-different-values',
@@ -163,8 +165,21 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   const zeroEntry = fieldGuideEntries.find((entry) => entry.id === 'zero-on-screen');
   expect(zeroEntry?.category).toBe('rendering');
   expect(zeroEntry?.lessons).toContain('b07');
+  expect(zeroEntry?.lessons).toContain('b20');
   expect(zeroEntry?.causes).toHaveLength(1);
   expect(zeroEntry?.demo).toBeDefined();
+  const objectsEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'objects-not-valid-child',
+  );
+  expect(objectsEntry?.category).toBe('errors');
+  expect(objectsEntry?.lessons).toEqual(['b20']);
+  expect(objectsEntry?.causes).toHaveLength(2);
+  expect(objectsEntry?.demo).toBeUndefined();
+  const loopEntry = fieldGuideEntries.find((entry) => entry.id === 'too-many-re-renders');
+  expect(loopEntry?.category).toBe('rendering');
+  expect(loopEntry?.lessons).toEqual(['b20']);
+  expect(loopEntry?.causes).toHaveLength(2);
+  expect(loopEntry?.demo).toBeUndefined();
   const typescriptEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'ts-happy-app-crashes',
   );

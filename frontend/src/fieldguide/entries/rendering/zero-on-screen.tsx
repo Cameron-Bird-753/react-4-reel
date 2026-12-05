@@ -40,7 +40,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodReactCounterVariant, bad: zeroOnScreenVariant },
   concepts: [],
-  lessons: ['b07'],
+  lessons: ['b07', 'b20'],
   learnMore: `I am learning React (beginner level). Explain why a stray 0 appears on the page when a list is empty, and how && renders its left side. I understand components, JSX and props.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
