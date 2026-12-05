@@ -2,7 +2,7 @@
 // (docs/architecture/lessons-m14-spec.md section i11). The layout effect runs
 // after the DOM update but before the paint, so the browser cannot paint the
 // chat window until the loop finishes; a timing line shows the measured delay.
-import { useLayoutEffect, useRef, useState } from '@lab/react';
+import { useLayoutEffect, useState } from '@lab/react';
 
 // Big enough to be visible in a browser, small enough that the test suite stays
 // fast. The result is shown, so the loop cannot be optimised away.
@@ -20,7 +20,6 @@ export function HeavyLayoutEffect() {
   const [attempt, setAttempt] = useState(0);
   const [blockedMs, setBlockedMs] = useState(0);
   const [checksum, setChecksum] = useState(0);
-  const messageRef = useRef<HTMLLIElement>(null);
 
   useLayoutEffect(() => {
     const started = performance.now();
@@ -33,8 +32,8 @@ export function HeavyLayoutEffect() {
     <div>
       <h3>A heavy layout effect blocks the paint</h3>
       <p>
-        The layout effect below measures the message and then does a large
-        calculation. React must finish every layout effect before it lets the
+        The layout effect below runs a large calculation before it records the
+        timing. React must finish every layout effect before it lets the
         browser paint, so the chat window appears only after the loop has
         finished. Guard heavy work out of layout effects, or keep it small.
       </p>
@@ -50,7 +49,7 @@ export function HeavyLayoutEffect() {
       >
         <h4 style={{ margin: '0 0 6px' }}>Room: the north wall</h4>
         <ol style={{ margin: 0, paddingLeft: '1.25rem' }}>
-          <li ref={messageRef} style={{ listStyle: 'none', marginLeft: '-1.25rem' }}>
+          <li style={{ listStyle: 'none', marginLeft: '-1.25rem' }}>
             <span>Mira: yes, at noon.</span>
           </li>
         </ol>

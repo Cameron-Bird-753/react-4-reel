@@ -69,7 +69,7 @@ export const heavyLayoutEffectVariant: Variant = {
   source: heavyLayoutEffectSource,
   highlights: [
     {
-      lines: [25, 30],
+      lines: [24, 30],
       note: 'bad: the heavy calculation runs in useLayoutEffect, in the phase that must finish before the browser can paint',
     },
     {
@@ -77,7 +77,7 @@ export const heavyLayoutEffectVariant: Variant = {
       note: 'the loop is deliberately large; its checksum is shown so the work cannot be optimised away',
     },
     {
-      lines: [58, 58],
+      lines: [57, 57],
       note: 'the timing line reports the measured block, so the delay is visible, not just claimed',
     },
   ],
