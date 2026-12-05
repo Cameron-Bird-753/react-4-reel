@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05 state entries, the b04 async entry, the b07 rendering entry and the b08 TypeScript entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07 rendering entry and the b08 TypeScript entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -37,6 +37,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'stack-trace-reading',
     'ts-happy-app-crashes',
     'two-displays-disagree',
+    'two-places-different-values',
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
@@ -98,6 +99,14 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(typescriptEntry?.lessons).toContain('b08');
   expect(typescriptEntry?.causes).toHaveLength(3);
   expect(typescriptEntry?.demo).toBeDefined();
+  expect(driftEntry?.lessons).toContain('b09');
+  const twoValuesEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'two-places-different-values',
+  );
+  expect(twoValuesEntry?.category).toBe('state');
+  expect(twoValuesEntry?.lessons).toContain('b09');
+  expect(twoValuesEntry?.causes).toHaveLength(1);
+  expect(twoValuesEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {

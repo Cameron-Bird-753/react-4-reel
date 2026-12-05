@@ -40,7 +40,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodVanillaCounterVariant, bad: twoPlacesDriftVariant },
   concepts: ['ownership'],
-  lessons: ['b05'],
+  lessons: ['b05', 'b09'],
   learnMore: `I am learning React (beginner level). Explain why two places on the page show different numbers for the same thing. I understand variables, functions, the DOM and the idea that one value can be written into more than one element.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
