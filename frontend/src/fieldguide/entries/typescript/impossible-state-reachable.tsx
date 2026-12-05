@@ -1,9 +1,13 @@
-// Field Guide entry: an impossible state is reachable (lesson r03,
+// Field Guide entry: an impossible state is reachable (lessons r03 and i05,
 // docs/architecture/lesson-spec.md section 11 and the seed line "Impossible
-// state reachable"). No demo: the section lists the entry with lesson r03, and
-// i05 adds itself later. The cause is the state shape r03 teaches a reader to
+// state reachable"). The cause is the state shape r03 teaches a reader to
 // notice: several independent flags that can disagree, or a status typed as a
-// plain string instead of a union.
+// plain string instead of a union. The demo reuses i05's Good Checkout and its
+// Bad boolean-soup variant.
+import {
+  booleanSoupVariant,
+  goodCheckoutVariant,
+} from '../../../lessons/intermediate/i05-use-reducer/variants';
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -32,6 +36,14 @@ const entry: FieldGuideEntry = {
             'Write the status as a union instead, type Status = "idle" | "loading" | "error" | "done", and hover it: the checker now accepts only one of the four values, so an impossible combination is a type error rather than a render branch.',
           ],
         },
+        {
+          tool: "the i05 demo's status lines and Timeline",
+          steps: [
+            'Select "Bad: loading and error at once" and press Place order: the first attempt fails and the error line appears.',
+            'Press "Try again": the loading line appears while the error line stays, so two status lines are on screen at once.',
+            'Switch to the Good variant and repeat: the reducer moves from error to submitting to done with one status line throughout.',
+          ],
+        },
       ],
       fix: 'Replace the flags with one status union and set it to exactly one value on each transition: idle before a request, loading when it starts, error or done when it settles. Switch on that one value in the render, so a second state cannot be shown at the same time.',
     },
@@ -58,9 +70,10 @@ const entry: FieldGuideEntry = {
       fix: 'Type the status as a union of the exact values, such as type Status = "idle" | "loading" | "error" | "done", and use it for both the state and any prop that carries it. The checker then rejects a typo or an extra word at the setter, and the render can switch over every member.',
     },
   ],
+  demo: { good: goodCheckoutVariant, bad: booleanSoupVariant },
   concepts: ['ownership'],
-  lessons: ['r03'],
-  learnMore: `I am learning React (reading level). Explain how state can reach an impossible combination, and how a status union instead of several booleans prevents it. I understand function components, props, state and basic TypeScript annotations.
+  lessons: ['r03', 'i05'],
+  learnMore: `I am learning React (intermediate level). Explain how state can reach an impossible combination, and how a status union instead of several booleans prevents it. I understand function components, props, state, useReducer and basic TypeScript union types.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
 3. Show how I would find the problem with browser DevTools or React DevTools.
