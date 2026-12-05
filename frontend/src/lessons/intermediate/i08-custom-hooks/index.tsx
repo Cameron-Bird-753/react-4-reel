@@ -96,9 +96,8 @@ function WhatBreaks() {
         the draft box shown and the component calls three hooks. Click
         &quot;Hide draft box&quot;: a table appears that says slot 2 was
         &apos;draft&apos;, now &apos;scroll&apos;, then the error boundary shows{' '}
-        <em>Rendered fewer hooks than expected</em>. This is the E2E wrong
-        result of the lesson; the page stays up because the demo catches the
-        error in its own boundary.
+        <em>Rendered fewer hooks than expected</em>. The page stays up because
+        the demo catches the error in its own boundary.
       </p>
       <p>
         Why: the draft <code>useState</code> only runs while{' '}
