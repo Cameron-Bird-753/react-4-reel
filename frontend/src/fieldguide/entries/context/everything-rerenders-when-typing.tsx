@@ -65,7 +65,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodChatRoomsVariant, bad: newValueObjectVariant },
   concepts: ['identity'],
-  lessons: ['i07'],
+  lessons: ['i07', 'i12'],
   learnMore: `I am learning React (intermediate level). Explain why a context value causes components to re-render when I type, and how memoising and splitting contexts change that. I understand components, props, state, rendering, createContext, providers and useContext.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a new value object on every render, and one memoised but too broad context value), and what goes wrong in each (what the user would see, and why).

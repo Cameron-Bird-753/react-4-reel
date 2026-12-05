@@ -663,6 +663,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The React DevTools Profiler records commits during an interaction and lists the components that rendered in each commit, with timings and a ranked view of the slowest ones.',
   },
+  'profiler-flamegraph': {
+    term: 'Profiler flamegraph',
+    plain: 'The chart of one render pass, where each bar is a component and a wider bar means that component took longer.',
+    technical:
+      'The React DevTools Profiler view that lists commits as rows and draws a bar for each component that rendered in a commit, with the bar width proportional to the time spent rendering it.',
+  },
+  'why-did-this-render': {
+    term: 'Why did this render?',
+    plain: 'A React DevTools panel that says what changed just before a component rendered.',
+    technical:
+      'The React DevTools Profiler panel for a selected component and commit; it lists the changed props, state, context value or hooks that caused that component to render.',
+  },
+  'render-cause': {
+    term: 'Render cause',
+    plain: 'The reason a component rendered: new props, new state, a context change, or a parent that rendered.',
+    technical:
+      'The input change React reports for a commit: changed props or state, a context whose identity changed, or a parent render; the Profiler "Why did this render?" panel names it.',
+  },
   'highlight-updates': {
     term: 'Highlight updates',
     plain: 'A React DevTools setting that draws a box around a component each time it renders.',
