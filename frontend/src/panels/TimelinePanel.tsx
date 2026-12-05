@@ -60,7 +60,12 @@ export function TimelinePanel({
   const waiting = events.length - shown;
   const olderHidden = Math.max(0, shown - MAX_LINES);
   const visibleEvents = events.slice(olderHidden, shown);
-  const selected = selectedSeq === null ? undefined : events.find((event) => event.seq === selectedSeq);
+  // "Line N" is the position in the visible list, not the event's seq: after
+  // Clear or the 300-line cap the two differ, and the reader counts what they
+  // can see.
+  const selectedLine =
+    selectedSeq === null ? -1 : visibleEvents.findIndex((event) => event.seq === selectedSeq);
+  const selected = selectedLine >= 0 ? visibleEvents[selectedLine] : undefined;
 
   // Follow the newest line only while the reader has not scrolled away.
   useEffect(() => {
@@ -103,7 +108,9 @@ export function TimelinePanel({
           Next event
         </button>
         <span className="timeline-waiting">{waiting} waiting</span>
-        <span className="timeline-count">{events.length} events</span>
+        <span className="timeline-count">
+          {events.length} events{paused ? ` (${shown} shown)` : ''}
+        </span>
         <button type="button" onClick={onClear}>
           Clear
         </button>
@@ -120,7 +127,7 @@ export function TimelinePanel({
 
       {selected && (
         <p className="timeline-selected-help">
-          Line {selected.seq}: {eventText(selected, events)} - means: {lineHelp(selected)}
+          Line {selectedLine + 1}: {eventText(selected, events)} - means: {lineHelp(selected)}
         </p>
       )}
 

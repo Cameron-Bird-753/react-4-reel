@@ -102,6 +102,10 @@ it('keeps at most the last 300 lines and says how many older lines it hides', as
   expect(items).toHaveLength(MAX_LINES);
   expect(items[0].textContent).toBe('setState Clock hook 1 (6 -> 7)');
   expect(screen.getByText('5 older lines hidden')).toBeTruthy();
+
+  // "Line N" counts the visible list, not the event's seq (this line is seq 6).
+  fireEvent.click(screen.getByRole('button', { name: 'setState Clock hook 1 (6 -> 7)' }));
+  expect(screen.getByText(/^Line 1: setState Clock hook 1 \(6 -> 7\) - means:/)).toBeTruthy();
 });
 
 it('lists plain-words help for every event kind', () => {

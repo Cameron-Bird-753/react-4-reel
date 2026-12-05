@@ -394,6 +394,8 @@ it('keeps pause and the revealed count across a tab switch', async () => {
   expect(screen.getByRole('button', { name: 'Pause timeline' }).getAttribute('aria-pressed')).toBe(
     'true',
   );
+  // Paused, the count names both the total and the frozen shown lines.
+  expect(screen.getByText(/^\d+ events \(\d+ shown\)$/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: 'Add one' }));
   await waitFor(() =>
