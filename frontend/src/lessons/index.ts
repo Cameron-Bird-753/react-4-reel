@@ -24,6 +24,7 @@ import { r02Lesson } from './reading/r02-component-top-down';
 import { r03Lesson } from './reading/r03-typescript-reading';
 import { r04Lesson } from './reading/r04-security-basics';
 import { r05Lesson } from './reading/r05-review-generated-code';
+import { r06Lesson } from './reading/r06-asking-questions';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
 // `index.tsx` below and appending it to `lessons`; each lesson folder lives at
@@ -55,6 +56,7 @@ export const lessons: Lesson[] = [
   r03Lesson,
   r04Lesson,
   r05Lesson,
+  r06Lesson,
 ];
 
 export function findLesson(id: string): Lesson | undefined {
