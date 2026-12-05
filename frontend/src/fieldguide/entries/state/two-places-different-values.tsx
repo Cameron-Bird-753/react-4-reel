@@ -42,7 +42,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodCartVariant, bad: twoCartCountsVariant },
   concepts: ['ownership', 'data-flow'],
-  lessons: ['b09'],
+  lessons: ['b09', 'i01'],
   learnMore: `I am learning React (beginner level). Explain why two places on the page show different values for the same thing. I understand components, props, one-way data flow and useState.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
