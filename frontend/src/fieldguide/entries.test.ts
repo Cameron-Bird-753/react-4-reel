@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06 error entries, the b02/b03/b05 state entries and the b04 async entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05 state entries, the b04 async entry and the b07 rendering entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -31,10 +31,12 @@ it('registers the b18 effect entries, the b01/b06 error entries, the b02/b03/b05
     'copy-changes-original',
     'function-shows-old-value',
     'handler-fires-many-times',
+    'hooks-count-changed',
     'late-update-after-unmount',
     'old-results-appear',
     'stack-trace-reading',
     'two-displays-disagree',
+    'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
     expect(entry.lessons).toContain('b18');
@@ -78,6 +80,16 @@ it('registers the b18 effect entries, the b01/b06 error entries, the b02/b03/b05
   expect(driftEntry?.lessons).toContain('b05');
   expect(driftEntry?.causes).toHaveLength(1);
   expect(driftEntry?.demo).toBeDefined();
+  const hooksEntry = fieldGuideEntries.find((entry) => entry.id === 'hooks-count-changed');
+  expect(hooksEntry?.category).toBe('errors');
+  expect(hooksEntry?.lessons).toContain('b07');
+  expect(hooksEntry?.causes).toHaveLength(2);
+  expect(hooksEntry?.demo).toBeDefined();
+  const zeroEntry = fieldGuideEntries.find((entry) => entry.id === 'zero-on-screen');
+  expect(zeroEntry?.category).toBe('rendering');
+  expect(zeroEntry?.lessons).toContain('b07');
+  expect(zeroEntry?.causes).toHaveLength(1);
+  expect(zeroEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {

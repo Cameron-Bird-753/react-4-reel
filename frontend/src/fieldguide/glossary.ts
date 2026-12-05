@@ -99,6 +99,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'JSX is expression syntax that the build turns into React element creation calls.',
   },
+  'react-element': {
+    term: 'React element',
+    plain: 'A small object that describes one thing to show; React turns it into DOM nodes later.',
+    technical:
+      'The { type, props, key } object returned by createElement or the jsx runtime: a description of UI, not a DOM node.',
+  },
+  'create-element': {
+    term: 'createElement',
+    plain: 'The function that makes an element object; JSX is a shorter way to call it.',
+    technical:
+      'React.createElement(type, props, ...children) builds one element object; the automatic jsx runtime call does the same job for JSX.',
+  },
+  component: {
+    term: 'Component',
+    plain: 'A function that returns the elements for one part of the screen.',
+    technical:
+      'A function component receives props and returns an element tree; React gives each element with that type its own instance and hook list.',
+  },
+  props: {
+    term: 'Props',
+    plain: 'The values a component is given from outside.',
+    technical:
+      'The read-only inputs passed to a component as one object; the parent owns them, so a component must not mutate them.',
+  },
+  hook: {
+    term: 'Hook',
+    plain: 'A function such as useState that gives a component memory or another React feature.',
+    technical:
+      'A function whose call is recorded in the component instance’s ordered hook list; the count and order must match on every render.',
+  },
   undefined: {
     term: 'Undefined',
     plain: 'A value JavaScript uses when nothing is there.',
