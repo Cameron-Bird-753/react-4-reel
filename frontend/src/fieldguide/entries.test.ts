@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -54,6 +54,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'objects-not-valid-child',
     'old-results-appear',
     'page-reloads-on-submit',
+    'props-copied-into-state',
     'random-values-every-render',
     'removechild-crash',
     'renders-twice-in-dev',
@@ -229,8 +230,17 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   );
   expect(twoValuesEntry?.category).toBe('state');
   expect(twoValuesEntry?.lessons).toContain('b09');
+  expect(twoValuesEntry?.lessons).toContain('i01');
   expect(twoValuesEntry?.causes).toHaveLength(1);
   expect(twoValuesEntry?.demo).toBeDefined();
+  const propsCopiedEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'props-copied-into-state',
+  );
+  expect(propsCopiedEntry?.category).toBe('state');
+  expect(propsCopiedEntry?.lessons).toEqual(['i01']);
+  expect(propsCopiedEntry?.causes).toHaveLength(1);
+  expect(propsCopiedEntry?.demo).toBeDefined();
+  expect(propsCopiedEntry?.concepts).toEqual(['ownership', 'data-flow']);
   const doubleRenderEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'renders-twice-in-dev',
   );

@@ -813,6 +813,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A reduced, self-contained reproduction with the least code, data and setup needed to trigger the bug, so unrelated code does not hide the cause.',
   },
+  'lift-state-up': {
+    term: 'Lift state up',
+    plain: 'Move a value to the parent that both children share, so one place keeps it.',
+    technical:
+      'Move state to the closest common ancestor of the components that need it, pass the value down as a prop, and pass changes back up through a callback.',
+  },
+  'prop-drilling': {
+    term: 'Prop drilling',
+    plain: 'Passing a value down through several components that do not use it.',
+    technical:
+      'The chain of props from an owner to a deep consumer through intermediate components that only forward the value; composition or context can shorten it.',
+  },
+  'controlled-component': {
+    term: 'Controlled component',
+    plain: 'A component whose value comes from its parent and whose changes go back to the parent.',
+    technical:
+      'A component that renders a value from props and reports every change through a callback prop instead of storing the value in its own state.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
