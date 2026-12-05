@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: fix
 Name: The Broken Causeway
 Plain: calm demo panels and a lesson layout that keeps the explanation next to the code
@@ -16,3 +16,4 @@ Goal: The owner tried the wide dark layout (battle r4r-m4-look) on a 2752 px win
 
 Decisions made in this phase: every variant carries a plain `summary` shown above the code (owner feedback 2026-12-04: "the info about what's happening is after the code snippet"); Pause is always available, not only with the `step` control.
 Open questions: none.
+Battle r4r-m5-layout done: PRs #42, #43
