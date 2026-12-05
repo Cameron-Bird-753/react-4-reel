@@ -999,6 +999,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A value stored on a ref object and changed by assigning current; it survives renders but, unlike state, a write does not schedule a render, so it must not be part of the output.',
   },
+  subscription: {
+    term: 'Subscription',
+    plain: 'A standing request for updates from somewhere else, which keeps sending until you cancel it.',
+    technical:
+      'A resource outside React that delivers events until it is closed, such as a fake socket subscription; the effect that opens it returns the function that closes it as its cleanup.',
+  },
+  unsubscribe: {
+    term: 'Unsubscribe',
+    plain: 'The function that stops a subscription so no more updates arrive.',
+    technical:
+      'The function returned by subscribe; calling it removes the listener and clears the socket interval, and React runs it from the effect cleanup before the next effect and on unmount.',
+  },
+  websocket: {
+    term: 'Websocket',
+    plain: 'A connection that stays open in both directions, so the other side can send news whenever it has some.',
+    technical:
+      'A long-lived, full-duplex connection opened with a handshake; unlike a request it does not finish on its own, so it needs an explicit close when the component that opened it unmounts.',
+  },
+  'resource-leak': {
+    term: 'Resource leak',
+    plain: 'Something the page started and never stopped, so it keeps using memory and work after it is no longer needed.',
+    technical:
+      'A timer, listener, request or subscription that is still alive after its owner unmounted; the State & leaks panel marks it LEAK: owner unmounted.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

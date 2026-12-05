@@ -1,5 +1,6 @@
 // Field Guide entry: a window listener added on every mount and never removed
-// (docs/architecture/lesson-spec.md section 11). Lesson b18 shows it live.
+// (docs/architecture/lesson-spec.md section 11). Lesson b18 shows it live with
+// a listener; lesson i09 shows the same missing cleanup with a subscription.
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -33,7 +34,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['ownership'],
-  lessons: ['b18'],
+  lessons: ['b18', 'i09'],
   learnMore: `I am learning React (beginner level). Explain why an addEventListener call in an effect needs a matching removeEventListener. I understand effects and cleanup.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
