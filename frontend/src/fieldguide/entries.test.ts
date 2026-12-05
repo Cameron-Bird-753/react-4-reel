@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -32,6 +32,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'clock-runs-faster',
     'copy-changes-original',
     'data-flashes-then-disappears',
+    'derived-value-out-of-sync',
     'dom-change-undone',
     'duplicate-key-items-vanish',
     'effect-runs-every-render',
@@ -237,6 +238,14 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(nestedEntry?.lessons).toContain('b12');
   expect(nestedEntry?.causes).toHaveLength(2);
   expect(nestedEntry?.demo).toBeUndefined();
+  const derivedEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'derived-value-out-of-sync',
+  );
+  expect(derivedEntry?.category).toBe('state');
+  expect(derivedEntry?.lessons).toEqual(['r02']);
+  expect(derivedEntry?.causes).toHaveLength(1);
+  expect(derivedEntry?.demo).toBeUndefined();
+  expect(derivedEntry?.concepts).toEqual(['pure-render', 'effects-sync']);
   const inputEntry = fieldGuideEntries.find((entry) => entry.id === 'input-wont-type');
   expect(inputEntry?.category).toBe('forms');
   expect(inputEntry?.lessons).toContain('b13');
