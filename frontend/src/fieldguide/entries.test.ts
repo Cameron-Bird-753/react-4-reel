@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01 error entry, the b02 state entry, the b03 state entry and the b04 async entry', () => {
+it('registers the b18 effect entries, the b01 error entry, the b02/b03/b05 state entries and the b04 async entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -33,6 +33,7 @@ it('registers the b18 effect entries, the b01 error entry, the b02 state entry, 
     'handler-fires-many-times',
     'late-update-after-unmount',
     'old-results-appear',
+    'two-displays-disagree',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
     expect(entry.lessons).toContain('b18');
@@ -63,6 +64,11 @@ it('registers the b18 effect entries, the b01 error entry, the b02 state entry, 
   expect(asyncEntry?.lessons).toContain('b04');
   expect(asyncEntry?.causes).toHaveLength(1);
   expect(asyncEntry?.demo).toBeDefined();
+  const driftEntry = fieldGuideEntries.find((entry) => entry.id === 'two-displays-disagree');
+  expect(driftEntry?.category).toBe('state');
+  expect(driftEntry?.lessons).toContain('b05');
+  expect(driftEntry?.causes).toHaveLength(1);
+  expect(driftEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
