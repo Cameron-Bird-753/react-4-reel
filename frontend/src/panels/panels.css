@@ -179,6 +179,54 @@
   margin-bottom: 0.15rem;
 }
 
+.timeline-lines li button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-lines li button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  outline: 1px solid var(--accent);
+}
+
+.timeline-lines li button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.timeline-selected-help {
+  margin: 0;
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+.timeline-help summary {
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.timeline-help-list {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.timeline-help-list dt {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+.timeline-help-list dd {
+  margin: 0 0 0 1rem;
+  color: var(--muted);
+}
+
 .timeline-empty {
   color: var(--muted);
 }

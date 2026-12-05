@@ -1,10 +1,23 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import type { TraceEvent } from '../lab/bus';
 import { labBus } from '../lab/bus';
 import { MAX_LINES, TimelinePanel } from './TimelinePanel';
 
 function emitRender(comp = 'Clock', instance = 1) {
   labBus.emit({ kind: 'render', comp, instance });
+}
+
+function renderPanel() {
+  return render(
+    <TimelinePanel
+      paused={false}
+      revealed={0}
+      onTogglePause={() => {}}
+      onNext={() => {}}
+      onClear={() => labBus.clear()}
+    />,
+  );
 }
 
 // jsdom has no layout, so scrollHeight/clientHeight are 0 and scrollTop has no
@@ -40,15 +53,7 @@ afterEach(() => {
 
 it('follows the newest line by default and jumps back after a scroll-up', async () => {
   emitRender();
-  render(
-    <TimelinePanel
-      paused={false}
-      revealed={0}
-      onTogglePause={() => {}}
-      onNext={() => {}}
-      onClear={() => labBus.clear()}
-    />,
-  );
+  renderPanel();
   const list = screen.getByRole('list', { name: 'Timeline events' });
   const box = mockScrollBox(list, 1000);
 
@@ -90,19 +95,56 @@ it('keeps at most the last 300 lines and says how many older lines it hides', as
     });
   }
 
-  render(
-    <TimelinePanel
-      paused={false}
-      revealed={0}
-      onTogglePause={() => {}}
-      onNext={() => {}}
-      onClear={() => labBus.clear()}
-    />,
-  );
+  renderPanel();
 
   const list = screen.getByRole('list', { name: 'Timeline events' });
   const items = within(list).getAllByRole('listitem');
   expect(items).toHaveLength(MAX_LINES);
   expect(items[0].textContent).toBe('setState Clock hook 1 (6 -> 7)');
   expect(screen.getByText('5 older lines hidden')).toBeTruthy();
+});
+
+it('lists plain-words help for every event kind', () => {
+  emitRender();
+  renderPanel();
+
+  fireEvent.click(screen.getByText('What do these lines mean?'));
+
+  const listed = Array.from(
+    document.querySelectorAll('dt[data-event-kind]'),
+    (term) => term.getAttribute('data-event-kind'),
+  );
+  // The table in eventHelp is a Record over TraceEvent['kind'], so a new bus
+  // kind fails tsc until it gets a plain sentence; this checks the display too.
+  const expectedKinds: TraceEvent['kind'][] = [
+    'render',
+    'commit',
+    'effect-run',
+    'cleanup',
+    'unmount',
+    'set-state',
+    'dispatch',
+    'resource-start',
+    'resource-stop',
+  ];
+  expect(listed).toEqual(expectedKinds);
+  expect(screen.getByText('dev-only re-run')).toBeTruthy();
+  expect(screen.getByText(/extra development-only call/)).toBeTruthy();
+});
+
+it('shows the plain-words help for a selected line', () => {
+  labBus.emit({ kind: 'set-state', hook: 1, from: 1, to: 2, comp: 'Clock', instance: 1 });
+  renderPanel();
+
+  const line = screen.getByRole('button', { name: 'setState Clock hook 1 (1 -> 2)' });
+  expect(line.getAttribute('aria-pressed')).toBe('false');
+
+  fireEvent.click(line);
+
+  expect(line.getAttribute('aria-pressed')).toBe('true');
+  expect(
+    screen.getByText(
+      /^Line 1: setState Clock hook 1 \(1 -> 2\) - means: A state setter asked React to change/,
+    ),
+  ).toBeTruthy();
 });

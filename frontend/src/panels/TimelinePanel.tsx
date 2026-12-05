@@ -10,9 +10,16 @@
 // A session can tick for a long time, so the list keeps at most the last
 // MAX_LINES lines and says how many older ones it hides.
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { TraceEvent } from '../lab/bus';
 import { labBus } from '../lab/bus';
+import {
+  DEV_RERUN_HELP,
+  EVENT_KIND_HELP,
+  EVENT_KIND_LABELS,
+  EVENT_KIND_ORDER,
+  lineHelp,
+} from './eventHelp';
 import { eventText } from './eventText';
 
 // One clock session adds several lines a second; 300 keeps the panel bounded
@@ -46,11 +53,14 @@ export function TimelinePanel({
   const listRef = useRef<HTMLOListElement>(null);
   // Following is on by default; a scroll away from the bottom turns it off.
   const [following, setFollowing] = useState(true);
+  // The line the reader selected; its plain-words help shows under the actions.
+  const [selectedSeq, setSelectedSeq] = useState<number | null>(null);
 
   const shown = paused ? Math.min(revealed, events.length) : events.length;
   const waiting = events.length - shown;
   const olderHidden = Math.max(0, shown - MAX_LINES);
   const visibleEvents = events.slice(olderHidden, shown);
+  const selected = selectedSeq === null ? undefined : events.find((event) => event.seq === selectedSeq);
 
   // Follow the newest line only while the reader has not scrolled away.
   useEffect(() => {
@@ -108,6 +118,26 @@ export function TimelinePanel({
         <p className="timeline-paused">Timeline paused: the demo keeps running</p>
       )}
 
+      {selected && (
+        <p className="timeline-selected-help">
+          Line {selected.seq}: {eventText(selected, events)} - means: {lineHelp(selected)}
+        </p>
+      )}
+
+      <details className="timeline-help">
+        <summary>What do these lines mean?</summary>
+        <dl className="timeline-help-list">
+          {EVENT_KIND_ORDER.map((kind) => (
+            <Fragment key={kind}>
+              <dt data-event-kind={kind}>{EVENT_KIND_LABELS[kind]}</dt>
+              <dd>{EVENT_KIND_HELP[kind]}</dd>
+            </Fragment>
+          ))}
+          <dt>dev-only re-run</dt>
+          <dd>{DEV_RERUN_HELP}</dd>
+        </dl>
+      </details>
+
       {events.length === 0 ? (
         <p className="timeline-empty">No events yet.</p>
       ) : (
@@ -122,7 +152,15 @@ export function TimelinePanel({
             onScroll={onScroll}
           >
             {visibleEvents.map((event) => (
-              <li key={event.seq}>{eventText(event)}</li>
+              <li key={event.seq}>
+                <button
+                  type="button"
+                  aria-pressed={selectedSeq === event.seq}
+                  onClick={() => setSelectedSeq(event.seq)}
+                >
+                  {eventText(event, events)}
+                </button>
+              </li>
             ))}
           </ol>
         </>

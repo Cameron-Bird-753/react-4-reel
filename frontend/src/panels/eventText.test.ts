@@ -87,8 +87,23 @@ it('renders resource-start lines with and without an owner', () => {
   ).toBe('start listener "window resize listener"');
 });
 
-it('renders resource-stop lines', () => {
-  expect(eventText({ ...at, kind: 'resource-stop', id: 4 })).toBe('stop resource 4');
+it('names the stopped resource from its matching start event, with an id fallback', () => {
+  const started: TraceEvent = {
+    ...at,
+    kind: 'resource-start',
+    id: 4,
+    type: 'interval',
+    label: 'setInterval 1000 ms',
+    owner: clock,
+  };
+  const stopped: TraceEvent = { ...at, kind: 'resource-stop', id: 4 };
+
+  expect(eventText(stopped, [started, stopped])).toBe(
+    'stop interval "setInterval 1000 ms" (resource 4)',
+  );
+  // The start line may have scrolled out of the list (or the cap).
+  expect(eventText(stopped)).toBe('stop resource 4');
+  expect(eventText({ ...at, kind: 'resource-stop', id: 9 }, [started])).toBe('stop resource 9');
 });
 
 it('marks dev-only re-runs in words', () => {
