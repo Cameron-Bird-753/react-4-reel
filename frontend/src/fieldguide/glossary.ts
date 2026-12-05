@@ -585,6 +585,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The algorithm that compares the new element tree with the tree from the previous render; the differences it finds drive the DOM operations of the commit.',
   },
+  'element-type': {
+    term: 'Element type',
+    plain: 'The kind of thing an element describes: a built-in tag like section, or a component function.',
+    technical:
+      'The type field of a React element: the string tag for a host element or the function or class for a component; reconciliation compares it with the previous element at the same position to decide whether to reuse an instance.',
+  },
+  position: {
+    term: 'Position',
+    plain: 'The slot an element occupies among its siblings in the tree.',
+    technical:
+      'An element index among its siblings under the same parent; with the element type it forms the identity of an unkeyed component, so an element that moves one slot along becomes a new instance.',
+  },
   key: {
     term: 'Key',
     plain: 'The name tag React uses to match each row of a list from one render to the next.',
