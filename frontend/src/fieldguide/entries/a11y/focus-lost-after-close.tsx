@@ -57,7 +57,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['semantic-dom'],
-  lessons: ['i04'],
+  lessons: ['i04', 'i12'],
   learnMore: `I am learning React (intermediate level). Explain focus management for dialogs: moving focus in, trapping Tab, closing on Escape and returning focus to the opener. I understand useRef, DOM refs, effects and the Accessibility pane.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (no focus return at all, and returning focus too early), and what goes wrong in each (what the user would see, and why).

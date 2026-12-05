@@ -34,7 +34,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['ownership'],
-  lessons: ['b18', 'i09'],
+  lessons: ['b18', 'i09', 'i12'],
   learnMore: `I am learning React (beginner level). Explain why an addEventListener call in an effect needs a matching removeEventListener. I understand effects and cleanup.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

@@ -104,6 +104,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   const handlerEntry = fieldGuideEntries.find((entry) => entry.id === 'handler-fires-many-times');
   expect(handlerEntry?.lessons).toContain('b18');
   expect(handlerEntry?.lessons).toContain('i09');
+  expect(handlerEntry?.lessons).toContain('i12');
   const layoutFlickerEntry = fieldGuideEntries.find((entry) => entry.id === 'layout-flicker');
   expect(layoutFlickerEntry?.plainSymptom).toBe(
     'Something jumps or flickers right after it appears',
@@ -137,7 +138,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(errorEntry?.demo).toBeDefined();
   const blankEntry = fieldGuideEntries.find((entry) => entry.id === 'whole-page-blank');
   expect(blankEntry?.category).toBe('errors');
-  expect(blankEntry?.lessons).toEqual(['i10']);
+  expect(blankEntry?.lessons).toEqual(['i10', 'i12']);
   expect(blankEntry?.causes).toHaveLength(2);
   expect(blankEntry?.demo).toBeDefined();
   expect(blankEntry?.demo?.bad.id).toBe('bad-one-boundary-for-all');
@@ -213,6 +214,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   const hooksEntry = fieldGuideEntries.find((entry) => entry.id === 'hooks-count-changed');
   expect(hooksEntry?.category).toBe('errors');
   expect(hooksEntry?.lessons).toContain('b07');
+  expect(hooksEntry?.lessons).toContain('i12');
   expect(hooksEntry?.causes).toHaveLength(2);
   expect(hooksEntry?.demo).toBeDefined();
   const zeroEntry = fieldGuideEntries.find((entry) => entry.id === 'zero-on-screen');
@@ -299,7 +301,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'everything-rerenders-when-typing',
   );
   expect(contextRerenderEntry?.category).toBe('context');
-  expect(contextRerenderEntry?.lessons).toEqual(['i07']);
+  expect(contextRerenderEntry?.lessons).toEqual(['i07', 'i12']);
   expect(contextRerenderEntry?.causes).toHaveLength(2);
   expect(contextRerenderEntry?.demo).toBeDefined();
   expect(contextRerenderEntry?.concepts).toEqual(['identity']);
@@ -361,7 +363,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'derived-value-out-of-sync',
   );
   expect(derivedEntry?.category).toBe('state');
-  expect(derivedEntry?.lessons).toEqual(['r02', 'i02']);
+  expect(derivedEntry?.lessons).toEqual(['r02', 'i02', 'i12']);
   expect(derivedEntry?.causes).toHaveLength(1);
   expect(derivedEntry?.demo).toBeDefined();
   expect(derivedEntry?.concepts).toEqual(['pure-render', 'effects-sync']);
@@ -412,7 +414,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'focus-lost-after-close',
   );
   expect(focusLostEntry?.category).toBe('a11y');
-  expect(focusLostEntry?.lessons).toEqual(['i04']);
+  expect(focusLostEntry?.lessons).toEqual(['i04', 'i12']);
   expect(focusLostEntry?.causes).toHaveLength(2);
   expect(focusLostEntry?.demo).toBeUndefined();
   const tabEntry = fieldGuideEntries.find((entry) => entry.id === 'cant-reach-with-tab');

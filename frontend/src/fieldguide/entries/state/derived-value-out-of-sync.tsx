@@ -51,7 +51,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodCartTotalsVariant, bad: syncWithEffectVariant },
   concepts: ['pure-render', 'effects-sync'],
-  lessons: ['r02', 'i02'],
+  lessons: ['r02', 'i02', 'i12'],
   learnMore: `I am learning React (reading level). Explain why a derived value such as a total goes out of sync, and how to calculate it correctly. I understand props, state, rendering and effects.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
