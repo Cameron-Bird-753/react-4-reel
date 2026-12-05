@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries and the b08 TypeScript entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry and the b13 forms entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -33,10 +33,13 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
+    'input-wont-type',
     'late-update-after-unmount',
     'nested-object-loses-fields',
     'nothing-updates-after-change',
+    'number-input-gives-string',
     'old-results-appear',
+    'page-reloads-on-submit',
     'random-values-every-render',
     'removechild-crash',
     'renders-twice-in-dev',
@@ -44,6 +47,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'ts-happy-app-crashes',
     'two-displays-disagree',
     'two-places-different-values',
+    'uncontrolled-to-controlled',
     'value-one-step-behind',
     'zero-on-screen',
   ]);
@@ -156,6 +160,33 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(nestedEntry?.lessons).toContain('b12');
   expect(nestedEntry?.causes).toHaveLength(2);
   expect(nestedEntry?.demo).toBeUndefined();
+  const inputEntry = fieldGuideEntries.find((entry) => entry.id === 'input-wont-type');
+  expect(inputEntry?.category).toBe('forms');
+  expect(inputEntry?.lessons).toContain('b13');
+  expect(inputEntry?.causes).toHaveLength(1);
+  expect(inputEntry?.demo).toBeDefined();
+  const uncontrolledEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'uncontrolled-to-controlled',
+  );
+  expect(uncontrolledEntry?.category).toBe('forms');
+  expect(uncontrolledEntry?.lessons).toContain('b13');
+  expect(uncontrolledEntry?.causes).toHaveLength(1);
+  expect(uncontrolledEntry?.demo).toBeUndefined();
+  const reloadEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'page-reloads-on-submit',
+  );
+  expect(reloadEntry?.category).toBe('forms');
+  expect(reloadEntry?.lessons).toContain('b13');
+  expect(reloadEntry?.causes).toHaveLength(1);
+  expect(reloadEntry?.demo).toBeUndefined();
+  expect(reloadEntry?.versions?.newIn19).toBe(true);
+  const stringEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'number-input-gives-string',
+  );
+  expect(stringEntry?.category).toBe('forms');
+  expect(stringEntry?.lessons).toContain('b13');
+  expect(stringEntry?.causes).toHaveLength(1);
+  expect(stringEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
