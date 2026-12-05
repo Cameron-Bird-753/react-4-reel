@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05 state entries, the b04 async entry and the b07 rendering entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05 state entries, the b04 async entry, the b07 rendering entry and the b08 TypeScript entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -35,6 +35,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'late-update-after-unmount',
     'old-results-appear',
     'stack-trace-reading',
+    'ts-happy-app-crashes',
     'two-displays-disagree',
     'zero-on-screen',
   ]);
@@ -90,6 +91,13 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(zeroEntry?.lessons).toContain('b07');
   expect(zeroEntry?.causes).toHaveLength(1);
   expect(zeroEntry?.demo).toBeDefined();
+  const typescriptEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'ts-happy-app-crashes',
+  );
+  expect(typescriptEntry?.category).toBe('typescript');
+  expect(typescriptEntry?.lessons).toContain('b08');
+  expect(typescriptEntry?.causes).toHaveLength(3);
+  expect(typescriptEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
