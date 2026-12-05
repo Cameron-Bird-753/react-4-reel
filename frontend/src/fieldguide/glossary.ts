@@ -33,6 +33,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The function an effect returns; React calls it before the next run of that effect and on unmount.',
   },
+  mount: {
+    term: 'Mount',
+    plain: 'Putting a component on the screen for the first time.',
+    technical:
+      'The first render of a component instance into the tree; React creates the instance and runs its effects after the commit.',
+  },
   unmount: {
     term: 'Unmount',
     plain: 'Removing a component from the screen.',
@@ -452,6 +458,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'Turning an array of data into one row of elements per item, usually with map.',
     technical:
       'Rendering an array with array.map so each item returns one element; React needs a key on each returned element to match the rows across renders.',
+  },
+  'component-identity': {
+    term: 'Component identity',
+    plain: 'What tells React that the component on screen now is the same one as before, so it keeps its state.',
+    technical:
+      'React compares the element type and its position in the tree, or the explicit key, to decide whether to reuse a component instance and its state or to unmount it and mount a new one.',
+  },
+  'conditional-rendering': {
+    term: 'Conditional rendering',
+    plain: 'Showing part of the page only when a condition is true, by rendering nothing when it is false.',
+    technical:
+      'Returning an element or null from a condition such as `{show && <Form />}`; when the element is not rendered, its subtree unmounts and its state is discarded.',
+  },
+  'key-reset': {
+    term: 'Key reset',
+    plain: 'Changing a component\u2019s key on purpose, so React throws its old state away and starts fresh.',
+    technical:
+      'A different key at the same position makes React treat the element as a new instance: the old component unmounts, its state is discarded, and a new one mounts with its initial state.',
   },
   'not-found-error': {
     term: 'NotFoundError',

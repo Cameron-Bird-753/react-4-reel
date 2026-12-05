@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries and the b14 accessibility entries', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -48,9 +48,11 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'random-values-every-render',
     'removechild-crash',
     'renders-twice-in-dev',
+    'reset-or-persist-wrong',
     'screen-reader-says-nothing',
     'stack-trace-reading',
     'state-leaks-wrong-item',
+    'subtree-resets-focus-lost',
     'ts-happy-app-crashes',
     'two-displays-disagree',
     'two-places-different-values',
@@ -239,6 +241,20 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(leakEntry?.lessons).toContain('b15');
   expect(leakEntry?.causes).toHaveLength(2);
   expect(leakEntry?.demo).toBeUndefined();
+  const focusEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'subtree-resets-focus-lost',
+  );
+  expect(focusEntry?.category).toBe('rendering');
+  expect(focusEntry?.lessons).toContain('b16');
+  expect(focusEntry?.causes).toHaveLength(1);
+  expect(focusEntry?.demo).toBeDefined();
+  const resetEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'reset-or-persist-wrong',
+  );
+  expect(resetEntry?.category).toBe('state');
+  expect(resetEntry?.lessons).toContain('b16');
+  expect(resetEntry?.causes).toHaveLength(2);
+  expect(resetEntry?.demo).toBeDefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
