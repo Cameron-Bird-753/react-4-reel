@@ -76,6 +76,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'two-places-different-values',
     'typed-text-jumps-row',
     'uncontrolled-to-controlled',
+    'value-is-default',
     'value-one-step-behind',
     'whole-list-flashes',
     'widget-breaks-on-rerender',
@@ -249,6 +250,14 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(propsCopiedEntry?.causes).toHaveLength(1);
   expect(propsCopiedEntry?.demo).toBeDefined();
   expect(propsCopiedEntry?.concepts).toEqual(['ownership', 'data-flow']);
+  const contextDefaultEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'value-is-default',
+  );
+  expect(contextDefaultEntry?.category).toBe('context');
+  expect(contextDefaultEntry?.lessons).toEqual(['i06']);
+  expect(contextDefaultEntry?.causes).toHaveLength(1);
+  expect(contextDefaultEntry?.demo).toBeDefined();
+  expect(contextDefaultEntry?.concepts).toEqual(['data-flow']);
   const doubleRenderEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'renders-twice-in-dev',
   );

@@ -873,6 +873,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The chain of props from an owner to a deep consumer through intermediate components that only forward the value; composition or context can shorten it.',
   },
+  context: {
+    term: 'Context',
+    plain: 'A value React keeps for a whole part of the page, so components can read it without receiving it as a prop.',
+    technical:
+      'An object made by createContext with a default value; a provider sets a value for the tree below it, and useContext returns the value of the nearest provider above the calling component.',
+  },
+  provider: {
+    term: 'Provider',
+    plain: 'The component that sets a context value for everything below it.',
+    technical:
+      'The component form of a context: <Ctx.Provider value={...}> in React 18 and <Ctx value={...}> in React 19; the nearest provider above a consumer supplies its value, and a consumer with no provider above it gets the default.',
+  },
+  'default-value': {
+    term: 'Default value',
+    plain: 'The starting value a context uses when no provider is above the component.',
+    technical:
+      'The argument to createContext, returned by useContext only when there is no provider above the consumer; it is fixed when the context is created and is not used when a provider passes undefined.',
+  },
+  composition: {
+    term: 'Composition',
+    plain: 'Building a screen by passing pieces into a layout, instead of teaching the layout about each piece.',
+    technical:
+      'Passing elements, usually as children, so a component places them without knowing their data; it replaces prop drilling when the intermediate component only controls layout and does not read the value.',
+  },
   'controlled-component': {
     term: 'Controlled component',
     plain: 'A component whose value comes from its parent and whose changes go back to the parent.',
