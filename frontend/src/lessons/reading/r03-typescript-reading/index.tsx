@@ -103,20 +103,24 @@ function WhatBreaks() {
         the page and the explanation of the three promises stay up.
       </p>
       <p>
-        Why: the order data has no customer. <code>RAW_ORDER as Order</code> tells the
-        checker the object matches <code>Order</code>, including the optional customer; the
-        assertion is never checked at runtime. <code>ORDER.customer!</code> then removes the
+        Why: the order data has no customer. <code>ORDER.customer!</code> removes the
         &quot;may be missing&quot; check, so <code>toUpperCase</code> is called on{' '}
-        <code>undefined</code>. The quantity formatter takes a parameter typed{' '}
-        <code>any</code>, so its argument is not checked either. Together the three keep the
-        type check green and the panel crashes.
+        <code>undefined</code>; this is the one promise the type check requires. The{' '}
+        <code>RAW_ORDER as Order</code> assertion is not needed: because{' '}
+        <code>customer</code> is optional in <code>Order</code>, a plain{' '}
+        <code>const ORDER: Order = RAW_ORDER</code> annotation accepts the same data. The
+        quantity formatter&apos;s <code>any</code> parameter is not needed either: a{' '}
+        <code>number</code> parameter compiles. The <code>as</code> and the{' '}
+        <code>any</code> hide the missing check instead of adding one, while the{' '}
+        <code>!</code> overrules the check that would have caught it; the type check stays
+        green and the panel crashes.
       </p>
       <p>
         The Good variant keeps the optional customer visible: it shows{' '}
         <code>No customer name yet</code> until the typed input handler supplies a name.
-        Delete an assertion and the checker starts complaining again; replace it with a
-        type guard at the border and the Bad data takes the message branch instead of
-        throwing.
+        Remove the <code>!</code> and the checker reports that the customer may be{' '}
+        <code>undefined</code>; replace the assertion with a type guard at the border and
+        the Bad data takes the message branch instead of throwing.
       </p>
     </div>
   );

@@ -80,22 +80,29 @@ export function TypesThatLie() {
         <h3>What the types promised</h3>
         <ul>
           <li>
-            <code>RAW_ORDER as Order</code> claims the object matches <code>Order</code>,
-            including a customer the data does not have.
+            <code>RAW_ORDER as Order</code> waves the object through as an{' '}
+            <code>Order</code>. Because <code>customer</code> is optional in the type, the
+            assertion is not needed: an ordinary <code>const ORDER: Order = RAW_ORDER</code>{' '}
+            accepts the same data.
           </li>
           <li>
             <code>ORDER.customer!</code> removes the &quot;may be missing&quot; check, so
-            the next line reads a property of <code>undefined</code>.
+            the next line reads a property of <code>undefined</code>. This is the one
+            promise the type check requires.
           </li>
           <li>
             <code>formatQuantity(value: AnyValue)</code> takes an <code>any</code> value
             (its type is <code>ReturnType&lt;typeof JSON.parse&gt;</code>), so nothing
-            checks the argument.
+            checks the argument; a <code>number</code> parameter would compile just as well.
           </li>
         </ul>
         <p>
-          Delete any one of the three and the type check starts complaining; together they
-          keep it green while the panel crashes.
+          Of the three, only the <code>!</code> makes the type check fail when it is
+          removed: without it, <code>ORDER.customer</code> is possibly{' '}
+          <code>undefined</code> and the checker objects. The <code>as</code> and the{' '}
+          <code>any</code> are not required and hide the problem instead of catching it,
+          while the <code>!</code> overrules the one check that could have caught the
+          missing customer.
         </p>
       </section>
     </div>
