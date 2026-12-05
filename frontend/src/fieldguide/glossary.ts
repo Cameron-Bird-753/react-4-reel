@@ -513,6 +513,48 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'React’s synthetic event wrapper for a browser event; it carries target and currentTarget and is reused across handler calls, so read the fields it needs inside the handler.',
   },
+  'semantic-html': {
+    term: 'Semantic HTML',
+    plain: 'Choosing elements that already say what they do, like a button for an action or a label for an input.',
+    technical:
+      'HTML that uses an element for its meaning and built-in behaviour, so the role, focus stop and keyboard handling come from the element instead of being rebuilt in script.',
+  },
+  accessibility: {
+    term: 'Accessibility',
+    plain: 'Making a page usable by people who use a keyboard, a screen reader or another input instead of a mouse.',
+    technical:
+      'The property that content and controls are perceivable and operable through every supported input method and assistive technology.',
+  },
+  'accessible-name': {
+    term: 'Accessible name',
+    plain: 'The name a screen reader reads for a control, such as "Add to cart".',
+    technical:
+      'The name computed for an element by the accessibility API from its content, an associated label, or aria-label and aria-labelledby.',
+  },
+  role: {
+    term: 'Role',
+    plain: 'The kind of thing the browser tells assistive technology an element is, such as button or link.',
+    technical:
+      'The semantic category exposed in the accessibility tree (button, link, textbox, generic) that determines how an element is announced and operated.',
+  },
+  'focus-outline': {
+    term: 'Focus outline',
+    plain: 'The visible ring that shows which control has keyboard focus.',
+    technical:
+      'The focus indicator the browser draws on the focused element, usually an outline or a :focus-visible style; suppressing it makes keyboard focus invisible.',
+  },
+  'screen-reader': {
+    term: 'Screen reader',
+    plain: 'Software that reads the page aloud and lets a blind or low-vision person navigate by controls and text.',
+    technical:
+      'Assistive technology that reads the accessibility tree and follows commands; it relies on roles, names and states rather than the visual layout.',
+  },
+  'accessibility-tree': {
+    term: 'Accessibility tree',
+    plain: 'The simplified map of roles, names and states that the browser gives assistive technology.',
+    technical:
+      'A tree built from the DOM with non-semantic and hidden nodes pruned, exposing roles, accessible names, states and relationships to assistive technology.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
