@@ -441,6 +441,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The algorithm that compares the new element tree with the tree from the previous render; the differences it finds drive the DOM operations of the commit.',
   },
+  key: {
+    term: 'Key',
+    plain: 'The name tag React uses to match each row of a list from one render to the next.',
+    technical:
+      'The key prop on an element in an array: a stable, sibling-unique identifier that reconciliation uses to match the previous row to the new one; React reads it and does not pass it to the component.',
+  },
+  'list-rendering': {
+    term: 'List rendering',
+    plain: 'Turning an array of data into one row of elements per item, usually with map.',
+    technical:
+      'Rendering an array with array.map so each item returns one element; React needs a key on each returned element to match the rows across renders.',
+  },
   'not-found-error': {
     term: 'NotFoundError',
     plain: 'An error that says the node the code tried to remove is not under its parent any more.',
