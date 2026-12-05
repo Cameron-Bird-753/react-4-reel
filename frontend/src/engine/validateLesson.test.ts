@@ -13,8 +13,22 @@ function makeLesson(overrides: Partial<Lesson> = {}): Lesson {
     title: 'Test lesson',
     plainGoal: 'Learn what the fixture teaches.',
     variants: [
-      { id: 'good', label: 'Good', kind: 'good', Demo, source: 'export const good = true;' },
-      { id: 'bad', label: 'Bad', kind: 'bad', Demo, source: 'export const good = false;' },
+      {
+        id: 'good',
+        label: 'Good',
+        kind: 'good',
+        summary: 'The good fixture counts up in state.',
+        Demo,
+        source: 'export const good = true;',
+      },
+      {
+        id: 'bad',
+        label: 'Bad',
+        kind: 'bad',
+        summary: 'The bad fixture counts up too, without a cleanup.',
+        Demo,
+        source: 'export const good = false;',
+      },
     ],
     Plain: Demo,
     Technical: Demo,
@@ -38,7 +52,7 @@ it('returns no problems for a valid lesson', () => {
 
 it('reports a lesson with no bad variant', () => {
   const lesson = makeLesson({
-    variants: [{ id: 'good', label: 'Good', kind: 'good', Demo, source: 'export const x = 1;' }],
+    variants: [{ id: 'good', label: 'Good', kind: 'good', summary: 'Good.', Demo, source: 'export const x = 1;' }],
   });
 
   const problems = validateLesson(lesson);
@@ -50,7 +64,7 @@ it('reports a lesson with no bad variant', () => {
 
 it('reports a lesson with no good variant', () => {
   const lesson = makeLesson({
-    variants: [{ id: 'bad', label: 'Bad', kind: 'bad', Demo, source: 'export const x = 0;' }],
+    variants: [{ id: 'bad', label: 'Bad', kind: 'bad', summary: 'Bad.', Demo, source: 'export const x = 0;' }],
   });
 
   const problems = validateLesson(lesson);
@@ -60,12 +74,28 @@ it('reports a lesson with no good variant', () => {
   expect(problems[0]).toContain('no good variant');
 });
 
+it('reports a variant with an empty summary', () => {
+  const lesson = makeLesson({
+    variants: [
+      { id: 'good', label: 'Good', kind: 'good', summary: '   ', Demo, source: 'export const x = 1;' },
+      { id: 'bad', label: 'Bad', kind: 'bad', summary: 'Bad.', Demo, source: 'export const x = 0;' },
+    ],
+  });
+
+  const problems = validateLesson(lesson);
+
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain('t01');
+  expect(problems[0]).toContain('variant "good"');
+  expect(problems[0]).toContain('summary');
+});
+
 it('reports a duplicate variant id', () => {
   const lesson = makeLesson({
     variants: [
-      { id: 'good', label: 'Good', kind: 'good', Demo, source: 'export const x = 1;' },
-      { id: 'bad', label: 'Bad', kind: 'bad', Demo, source: 'export const x = 0;' },
-      { id: 'bad', label: 'Bad again', kind: 'bad', Demo, source: 'export const x = -1;' },
+      { id: 'good', label: 'Good', kind: 'good', summary: 'Good.', Demo, source: 'export const x = 1;' },
+      { id: 'bad', label: 'Bad', kind: 'bad', summary: 'Bad.', Demo, source: 'export const x = 0;' },
+      { id: 'bad', label: 'Bad again', kind: 'bad', summary: 'Bad again.', Demo, source: 'export const x = -1;' },
     ],
   });
 

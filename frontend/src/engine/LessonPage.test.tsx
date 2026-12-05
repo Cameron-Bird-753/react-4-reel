@@ -62,6 +62,33 @@ it('switches the variant, the code and the live demo, and keeps the variant in t
   expect(screen.getByRole('radio', { name: 'Bad: no cleanup' })).toHaveProperty('checked', true);
 });
 
+it('shows the selected variant summary above the code viewer and updates it with the switch', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  const goodSummary = fixtureLesson.variants.find((variant) => variant.id === 'good')?.summary ?? '';
+  const badSummary =
+    fixtureLesson.variants.find((variant) => variant.id === 'bad-no-cleanup')?.summary ?? '';
+
+  const summary = screen.getByText('What you are looking at').closest('.variant-summary') as HTMLElement;
+  expect(summary.getAttribute('aria-live')).toBe('polite');
+  expect(summary.textContent).toContain('Good');
+  expect(summary.textContent).toContain(goodSummary);
+  expect(summary.textContent).not.toContain(badSummary);
+
+  // The learner reads the summary before the code it explains.
+  const codeViewer = document.querySelector('.code-viewer') as HTMLElement;
+  expect(summary.compareDocumentPosition(codeViewer) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: no cleanup' }));
+
+  expect(summary.textContent).toContain('Bad');
+  expect(summary.textContent).toContain(badSummary);
+  expect(summary.textContent).not.toContain(goodSummary);
+});
+
 it('opens the variant named in ?v=', async () => {
   render(<App lessons={[fixtureLesson]} />);
 

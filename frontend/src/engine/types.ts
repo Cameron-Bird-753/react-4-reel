@@ -28,6 +28,9 @@ export type Variant = {
   id: string;
   label: string;
   kind: 'good' | 'bad';
+  // One or two plain sentences: what the learner sees in the demo and why it
+  // happens; shown above the code (lesson-spec section 2).
+  summary: string;
   Demo: ComponentType;
   // Source via `?raw`; `@lab/react` is shown as `react` by the code viewer.
   source: string;

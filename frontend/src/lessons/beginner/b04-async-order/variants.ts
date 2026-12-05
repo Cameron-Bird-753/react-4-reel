@@ -11,6 +11,8 @@ export const goodColorSearchVariant: Variant = {
   id: 'good',
   label: 'ignores the stale answer',
   kind: 'good',
+  summary:
+    "'Pick red, then blue' sends both requests and keeps the blue results: the older request's late answer is logged as ignored, not the latest, because each answer checks its request id before writing state.",
   Demo: GoodColorSearch,
   source: goodSource,
   highlights: [
@@ -29,6 +31,8 @@ export const lastResponseWinsVariant: Variant = {
   id: 'bad-last-response-wins',
   label: 'last response wins',
   kind: 'bad',
+  summary:
+    "With Delays set to 'First request slower', 'Pick red, then blue' shows blue's items first and then red's slower answer replaces them while the line above still says 'You picked: blue', because setResults runs in arrival order.",
   Demo: LastResponseWinsColorSearch,
   source: lastResponseWinsSource,
 };

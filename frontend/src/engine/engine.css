@@ -136,6 +136,25 @@
   align-self: flex-start;
 }
 
+/* The summary tells the learner what to watch before the code and the demo;
+   aria-live on the element announces the new text when the switch changes. */
+.variant-summary {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+}
+
+.variant-summary h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.variant-summary p {
+  margin: 0;
+  max-width: 80ch;
+}
+
 .variant-demo {
   min-width: 0;
 }
