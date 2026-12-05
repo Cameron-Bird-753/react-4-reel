@@ -21,6 +21,7 @@ import { b19Lesson } from './beginner/b19-async-effects';
 import { b20Lesson } from './beginner/b20-debug-kit-2';
 import { r01Lesson } from './reading/r01-unfamiliar-project';
 import { r02Lesson } from './reading/r02-component-top-down';
+import { r03Lesson } from './reading/r03-typescript-reading';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
 // `index.tsx` below and appending it to `lessons`; each lesson folder lives at
@@ -49,6 +50,7 @@ export const lessons: Lesson[] = [
   b20Lesson,
   r01Lesson,
   r02Lesson,
+  r03Lesson,
 ];
 
 export function findLesson(id: string): Lesson | undefined {

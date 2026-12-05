@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -37,10 +37,12 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'duplicate-key-items-vanish',
     'effect-runs-every-render',
     'effect-uses-old-value',
+    'event-handler-type-errors',
     'focus-outline-gone',
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
+    'impossible-state-reachable',
     'input-without-label',
     'input-wont-type',
     'late-update-after-unmount',
@@ -186,8 +188,23 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   );
   expect(typescriptEntry?.category).toBe('typescript');
   expect(typescriptEntry?.lessons).toContain('b08');
+  expect(typescriptEntry?.lessons).toContain('r03');
   expect(typescriptEntry?.causes).toHaveLength(3);
   expect(typescriptEntry?.demo).toBeDefined();
+  const handlerTypeEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'event-handler-type-errors',
+  );
+  expect(handlerTypeEntry?.category).toBe('typescript');
+  expect(handlerTypeEntry?.lessons).toEqual(['r03']);
+  expect(handlerTypeEntry?.causes).toHaveLength(2);
+  expect(handlerTypeEntry?.demo).toBeUndefined();
+  const impossibleStateEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'impossible-state-reachable',
+  );
+  expect(impossibleStateEntry?.category).toBe('typescript');
+  expect(impossibleStateEntry?.lessons).toEqual(['r03']);
+  expect(impossibleStateEntry?.causes).toHaveLength(2);
+  expect(impossibleStateEntry?.demo).toBeUndefined();
   expect(driftEntry?.lessons).toContain('b09');
   const twoValuesEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'two-places-different-values',
