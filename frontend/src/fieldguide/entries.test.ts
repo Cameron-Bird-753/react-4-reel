@@ -40,6 +40,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'effect-runs-every-render',
     'effect-uses-old-value',
     'event-handler-type-errors',
+    'everything-rerenders-when-typing',
     'focus-lost-after-close',
     'focus-outline-gone',
     'function-shows-old-value',
@@ -258,6 +259,14 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(contextDefaultEntry?.causes).toHaveLength(1);
   expect(contextDefaultEntry?.demo).toBeDefined();
   expect(contextDefaultEntry?.concepts).toEqual(['data-flow']);
+  const contextRerenderEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'everything-rerenders-when-typing',
+  );
+  expect(contextRerenderEntry?.category).toBe('context');
+  expect(contextRerenderEntry?.lessons).toEqual(['i07']);
+  expect(contextRerenderEntry?.causes).toHaveLength(2);
+  expect(contextRerenderEntry?.demo).toBeDefined();
+  expect(contextRerenderEntry?.concepts).toEqual(['identity']);
   const doubleRenderEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'renders-twice-in-dev',
   );
