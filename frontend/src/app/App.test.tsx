@@ -166,7 +166,7 @@ it('shows the concepts list and says when a concept card is missing', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Concepts' })).toBeDefined();
   expect(screen.getByRole('link', { name: 'Ownership' })).toBeDefined();
 
-  goTo('#/concepts/snapshot');
+  goTo('#/concepts/semantic-dom');
   expect(screen.getByRole('heading', { level: 1, name: 'Concept not found' })).toBeDefined();
 });
 

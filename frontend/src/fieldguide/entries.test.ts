@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09 state entries, the b04 async entry, the b07/b10 rendering entries, the b11 DOM entries and the b08 TypeScript entry', () => {
+it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries and the b08 TypeScript entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -34,6 +34,8 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'handler-fires-many-times',
     'hooks-count-changed',
     'late-update-after-unmount',
+    'nested-object-loses-fields',
+    'nothing-updates-after-change',
     'old-results-appear',
     'random-values-every-render',
     'removechild-crash',
@@ -42,6 +44,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'ts-happy-app-crashes',
     'two-displays-disagree',
     'two-places-different-values',
+    'value-one-step-behind',
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
@@ -134,6 +137,25 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(removeChildEntry?.lessons).toContain('b11');
   expect(removeChildEntry?.causes).toHaveLength(2);
   expect(removeChildEntry?.demo).toBeUndefined();
+  const oneStepEntry = fieldGuideEntries.find((entry) => entry.id === 'value-one-step-behind');
+  expect(oneStepEntry?.category).toBe('rendering');
+  expect(oneStepEntry?.lessons).toContain('b12');
+  expect(oneStepEntry?.causes).toHaveLength(2);
+  expect(oneStepEntry?.demo).toBeDefined();
+  const noUpdateEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'nothing-updates-after-change',
+  );
+  expect(noUpdateEntry?.category).toBe('rendering');
+  expect(noUpdateEntry?.lessons).toContain('b12');
+  expect(noUpdateEntry?.causes).toHaveLength(2);
+  expect(noUpdateEntry?.demo).toBeDefined();
+  const nestedEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'nested-object-loses-fields',
+  );
+  expect(nestedEntry?.category).toBe('state');
+  expect(nestedEntry?.lessons).toContain('b12');
+  expect(nestedEntry?.causes).toHaveLength(2);
+  expect(nestedEntry?.demo).toBeUndefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
