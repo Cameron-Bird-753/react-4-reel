@@ -849,6 +849,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A component that renders a value from props and reports every change through a callback prop instead of storing the value in its own state.',
   },
+  cache: {
+    term: 'Cache',
+    plain: 'A store that keeps an answer so the next reader does not have to ask again.',
+    technical:
+      'A store keyed by request (for example the path) that holds a promise or its result; a reader for a key with an entry reuses that entry instead of sending a new request.',
+  },
+  deduplication: {
+    term: 'Deduplication',
+    plain: 'Making several askers share one answer instead of asking once each.',
+    technical:
+      'When a request for a key is already pending, a later reader for the same key receives the existing promise instead of starting a second request.',
+  },
+  retry: {
+    term: 'Retry',
+    plain: 'Trying a failed request again, a limited number of times.',
+    technical:
+      'Running a failed request again up to a fixed attempt limit; between attempts the caller stays in its loading state, and it shows an error state only after the final attempt fails.',
+  },
+  backoff: {
+    term: 'Backoff',
+    plain: 'Waiting a little longer before each new try, so a busy service is not hit non-stop.',
+    technical:
+      'Increasing the wait between retries, for example doubling it after each failure, so repeated attempts do not overload a service that is already struggling.',
+  },
+  'fetching-library': {
+    term: 'Fetching library',
+    plain: 'A ready-made package that keeps fetched data, shares requests, retries failures and knows when an answer is out of date.',
+    technical:
+      'A package that adds a cache, request deduplication, retry with backoff, cache invalidation and loading/error state handling around a fetch call, instead of each component building them by hand.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

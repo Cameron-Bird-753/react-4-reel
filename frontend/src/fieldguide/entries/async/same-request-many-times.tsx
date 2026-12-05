@@ -1,7 +1,8 @@
-// Field Guide entry: the same request sent again and again (lesson b19,
-// docs/architecture/lesson-spec.md section 11 and the seed line "Same request
-// sent many times -> fetch in render or unstable deps"). No demo: the count in
-// the Network panel is the evidence.
+// Field Guide entry: the same request sent again and again (lessons b19 and
+// i03, docs/architecture/lesson-spec.md section 11 and the seed line "Same
+// request sent many times -> fetch in render or unstable deps"). No demo: the
+// count in the Network panel is the evidence. i03 adds the case where several
+// components each fetch the same page because nothing is shared.
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -39,9 +40,31 @@ const entry: FieldGuideEntry = {
       ],
       fix: 'Start the request in an event handler, or in an effect that depends only on primitive values (the query string, an id). Create objects and functions inside the effect, or memoise them, so the dependency stays the same between renders.',
     },
+    {
+      cause:
+        'Several components that need the same page each fetch it in their own effect, and no shared cache lets one request serve them all. Each component owns a separate request with its own loading and error state, so the same path is sent once per component.',
+      howToConfirm: [
+        {
+          tool: 'Network',
+          steps: [
+            'Open the Network panel, clear it, and load the page once.',
+            'Count the rows for the same path: one row per component that fetches means the components do not share a request.',
+          ],
+        },
+        {
+          tool: "the i03 demo's Requests counter and Timeline",
+          steps: [
+            'Select the i03 Bad "one request per component" variant: the "Requests" line reaches 3 and three loading lines appear before any part fills in.',
+            'Read the Timeline from the mount lines down: each component runs its effect and then starts its own request resource.',
+            'Switch to the Good variant and repeat: one request resource appears and the "Requests" line stays at 1, because the other readers join the same promise.',
+          ],
+        },
+      ],
+      fix: 'Keep one cache keyed by the request path (or let a fetching library do it). The first reader starts the request and stores its promise; every other reader for that path returns the same promise, so one request serves all of them and they share its loading, error and data states.',
+    },
   ],
   concepts: ['effects-sync'],
-  lessons: ['b19'],
+  lessons: ['b19', 'i03'],
   learnMore: `I am learning React (beginner level). Explain why the same request is sent many times. I understand effects, the dependency array and promises.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
