@@ -17,7 +17,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'A component is called as a plain function instead of being rendered as an element, so its hooks are counted in the caller\'s hook list. Showing or hiding the called function then changes the caller\'s hook count, and React stops the render.',
+        'A component is called as a plain function instead of being rendered as an element, so its hooks are counted in the caller\'s hook list. Showing or hiding the called function then changes the caller\'s hook count, and React stops the render. The demo in this entry shows the second cause; the steps here still apply when a called function is the suspect.',
       howToConfirm: [
         {
           tool: 'Console and React DevTools',
