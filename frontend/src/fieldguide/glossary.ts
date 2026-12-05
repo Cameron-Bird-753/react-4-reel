@@ -399,6 +399,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A response that a later request has superseded; writing it to state shows data for an earlier query or pick.',
   },
+  'abort-controller': {
+    term: 'AbortController',
+    plain: 'The browser tool that lets you cancel a request you no longer need.',
+    technical:
+      'A DOM API whose AbortSignal is passed to fetch or fakeApi; calling abort() rejects the pending request with an AbortError and clears its timer.',
+  },
+  'loading-state': {
+    term: 'Loading state',
+    plain: 'A value that tells the screen a request is still on its way.',
+    technical:
+      'A state value, usually one member of a status union, set before a request starts and cleared when it settles, so the render can show progress instead of an empty list.',
+  },
+  'error-state': {
+    term: 'Error state',
+    plain: 'A value that tells the screen a request failed, so it can say so.',
+    technical:
+      'A state value set when a request rejects, so the render shows a message instead of an unchanged or empty view.',
+  },
   dom: {
     term: 'DOM',
     plain: 'The tree of boxes the browser builds from the page; code can add, remove and change them.',

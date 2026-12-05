@@ -22,14 +22,16 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
+    'await-in-useeffect',
     'cannot-read-properties-of-undefined',
     'cant-reach-with-tab',
     'clock-runs-faster',
     'copy-changes-original',
+    'data-flashes-then-disappears',
     'dom-change-undone',
     'duplicate-key-items-vanish',
     'effect-runs-every-render',
@@ -51,7 +53,9 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'removechild-crash',
     'renders-twice-in-dev',
     'reset-or-persist-wrong',
+    'same-request-many-times',
     'screen-reader-says-nothing',
+    'spinner-never-stops',
     'stack-trace-reading',
     'state-leaks-wrong-item',
     'subtree-resets-focus-lost',
@@ -113,8 +117,39 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   const asyncEntry = fieldGuideEntries.find((entry) => entry.id === 'old-results-appear');
   expect(asyncEntry?.category).toBe('async');
   expect(asyncEntry?.lessons).toContain('b04');
+  expect(asyncEntry?.lessons).toContain('b19');
   expect(asyncEntry?.causes).toHaveLength(1);
   expect(asyncEntry?.demo).toBeDefined();
+  const lateUpdateEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'late-update-after-unmount',
+  );
+  expect(lateUpdateEntry?.category).toBe('effects');
+  expect(lateUpdateEntry?.lessons).toContain('b18');
+  expect(lateUpdateEntry?.lessons).toContain('b19');
+  const spinnerEntry = fieldGuideEntries.find((entry) => entry.id === 'spinner-never-stops');
+  expect(spinnerEntry?.category).toBe('async');
+  expect(spinnerEntry?.lessons).toEqual(['b19']);
+  expect(spinnerEntry?.causes).toHaveLength(1);
+  expect(spinnerEntry?.demo).toBeUndefined();
+  const sameRequestEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'same-request-many-times',
+  );
+  expect(sameRequestEntry?.category).toBe('async');
+  expect(sameRequestEntry?.lessons).toEqual(['b19']);
+  expect(sameRequestEntry?.causes).toHaveLength(1);
+  expect(sameRequestEntry?.demo).toBeUndefined();
+  const awaitEntry = fieldGuideEntries.find((entry) => entry.id === 'await-in-useeffect');
+  expect(awaitEntry?.category).toBe('async');
+  expect(awaitEntry?.lessons).toEqual(['b19']);
+  expect(awaitEntry?.causes).toHaveLength(1);
+  expect(awaitEntry?.demo).toBeUndefined();
+  const dataFlashesEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'data-flashes-then-disappears',
+  );
+  expect(dataFlashesEntry?.category).toBe('async');
+  expect(dataFlashesEntry?.lessons).toEqual(['b19']);
+  expect(dataFlashesEntry?.causes).toHaveLength(2);
+  expect(dataFlashesEntry?.demo).toBeUndefined();
   const driftEntry = fieldGuideEntries.find((entry) => entry.id === 'two-displays-disagree');
   expect(driftEntry?.category).toBe('state');
   expect(driftEntry?.lessons).toContain('b05');
