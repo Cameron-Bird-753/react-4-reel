@@ -1,4 +1,4 @@
-// Demo tests for lesson b13 (docs/architecture/lessons-spec.md section 5 and
+// Demo tests for lesson b13 (docs/architecture/lesson-spec.md section 5 and
 // lessons-m7-spec.md section b13 Tests): the Good form updates on typing and
 // shows the order line for each of its two orders; the Bad forms keep the old
 // value after typing (with the Console warning), show Order A's name after
