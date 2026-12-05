@@ -657,6 +657,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A tree built from the DOM with non-semantic and hidden nodes pruned, exposing roles, accessible names, states and relationships to assistive technology.',
   },
+  'package-json': {
+    term: 'package.json',
+    plain: 'The file that lists a project’s packages and the commands that start, build and test it.',
+    technical:
+      'The npm manifest at the project root; its dependencies and devDependencies name the packages and version ranges, and its scripts name the shell commands a developer runs.',
+  },
+  'entry-point': {
+    term: 'Entry point',
+    plain: 'The file the browser loads first, which starts the app.',
+    technical:
+      'The module referenced by the HTML script tag, usually src/main.tsx, which creates the React root and renders the top component.',
+  },
+  dependency: {
+    term: 'Dependency',
+    plain: 'A package a project uses, listed with its version in package.json.',
+    technical:
+      'A package named in package.json dependencies for runtime or devDependencies for build and test; the lockfile pins the exact installed version.',
+  },
+  route: {
+    term: 'Route',
+    plain: 'The rule that decides which component appears for a URL path.',
+    technical:
+      'A mapping from a path pattern to the element a router renders when the current URL matches it.',
+  },
+  tsconfig: {
+    term: 'tsconfig.json',
+    plain: 'The file that tells the TypeScript checker how to read the project.',
+    technical:
+      'The TypeScript project configuration: compilerOptions such as strict and jsx, plus the include and exclude globs that select the files.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
