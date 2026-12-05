@@ -73,7 +73,7 @@ const snapshotCard: ConceptCard = {
   Plain,
   Technical,
   Visual,
-  lessons: ['b12', 'i08'],
+  lessons: ['b12'],
 };
 
 export default snapshotCard;
