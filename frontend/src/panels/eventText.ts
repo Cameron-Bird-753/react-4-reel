@@ -52,7 +52,7 @@ function depsText(deps: 'mount' | 'none' | number[]): string {
   return `deps changed: ${deps.length === 0 ? 'none' : deps.join(', ')}`;
 }
 
-function lineFor(event: TraceEvent): string {
+function lineFor(event: TraceEvent, events: readonly TraceEvent[]): string {
   switch (event.kind) {
     case 'render':
       return `render ${whoLabel(event)}`;
@@ -72,12 +72,28 @@ function lineFor(event: TraceEvent): string {
       // Owner-less resources come from events inside the demo container
       // (engine-spec section 8), so there is no component to name.
       return `start ${event.type} "${event.label}"${event.owner ? ` by ${whoLabel(event.owner)}` : ''}`;
-    case 'resource-stop':
-      return `stop resource ${event.id}`;
+    case 'resource-stop': {
+      // The stop event only carries the id; the matching start line in the
+      // list names the resource (engine-spec section 9).
+      const start = findStart(event.id, events);
+      return start
+        ? `stop ${start.type} "${start.label}" (resource ${event.id})`
+        : `stop resource ${event.id}`;
+    }
   }
 }
 
-export function eventText(event: TraceEvent): string {
-  const line = lineFor(event);
+function findStart(id: number, events: readonly TraceEvent[]) {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    if (event.kind === 'resource-start' && event.id === id) {
+      return event;
+    }
+  }
+  return undefined;
+}
+
+export function eventText(event: TraceEvent, events: readonly TraceEvent[] = []): string {
+  const line = lineFor(event, events);
   return event.devRerun ? `${line} (dev-only re-run)` : line;
 }

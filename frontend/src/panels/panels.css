@@ -83,9 +83,20 @@
   font-weight: 600;
 }
 
+/* Each tab's content is bounded (engine-spec section 9): the panel body keeps a
+   fixed maximum height and scrolls inside it, while the controls and the demo
+   stage above stay visible. The Timeline scrolls only its list. */
 .demo-panel {
   min-height: 3rem;
-  padding: 0.5rem 0;
+  max-height: min(28rem, 50vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0.5rem 0 0;
+}
+
+.demo-panel > * {
+  min-height: 0;
 }
 
 .demo-panel:focus-visible {
@@ -93,7 +104,22 @@
   outline-offset: 2px;
 }
 
-/* Timeline panel (engine-spec section 9). */
+/* Timeline panel (engine-spec section 9). The actions and the help stay put;
+   the list is the scrolled part. */
+.timeline {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+/* The actions never shrink away; the list and the open help body share the
+   remaining space. */
+.timeline > * {
+  flex: 0 0 auto;
+}
+
 .timeline-actions {
   display: flex;
   flex-wrap: wrap;
@@ -121,15 +147,106 @@
   font-size: 0.9rem;
 }
 
+.timeline-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.timeline-hidden {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.timeline-paused {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 .timeline-lines {
-  margin: 0.5rem 0 0;
+  flex: 1 1 auto;
+  /* Keep a few lines readable even when the open help takes space; the help
+     body shrinks and scrolls before the list goes below this. */
+  min-height: 6rem;
+  max-height: min(28rem, 50vh);
+  overflow: auto;
+  margin: 0;
   padding-left: 1.5rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.95rem;
 }
 
+/* State & leaks scrolls as a whole, bounded by its parent; the DOM panel keeps
+   its action row outside the scroll area. */
+.state-panel {
+  overflow: auto;
+}
+
 .timeline-lines li {
   margin-bottom: 0.15rem;
+}
+
+.timeline-lines li button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-lines li button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  outline: 1px solid var(--accent);
+}
+
+.timeline-lines li button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.timeline-selected-help {
+  margin: 0;
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+/* The open help may shrink and scroll so the list keeps its minimum. */
+.timeline-help {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.timeline-help summary {
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.timeline-help-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(12rem, 28vh);
+  overflow: auto;
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.timeline-help-list dt {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+.timeline-help-list dd {
+  margin: 0 0 0 1rem;
+  color: var(--muted);
 }
 
 .timeline-empty {
@@ -137,10 +254,20 @@
 }
 
 /* DOM panel (engine-spec section 9). Added green, removed red, changed amber;
-   the log line always says the word too. */
+   the log line always says the word too. The actions stay above the scrolled
+   tree and log. */
 .dom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+
+.dom-scroll {
   display: grid;
   gap: 0.75rem;
+  min-height: 0;
+  overflow: auto;
 }
 
 .dom-actions {

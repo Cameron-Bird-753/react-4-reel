@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { labBus } from '../lab/bus';
 import { labResources } from '../lab/resources';
 import { DEFAULT_NETWORK_DELAY_MS, labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
+import { CleanClock } from '../lessons/__fixtures__/clock';
 import { Counter } from '../lessons/__fixtures__/counter';
 import { StateAndEffect } from '../lessons/__fixtures__/trace-order';
 import { DemoLab } from './DemoLab';
@@ -328,4 +329,117 @@ it('Clear empties the Timeline', async () => {
 
   await waitFor(() => expect(timelineLines()).toHaveLength(0));
   expect(await screen.findByText('No events yet.')).toBeTruthy();
+});
+
+it('shows Pause timeline without the step control and queues a ticking clock', async () => {
+  // Only the timers are faked: the bus and DemoLab start their work in
+  // microtasks, which stay real.
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+  });
+  const view = render(<DemoLab Demo={CleanClock} />);
+
+  try {
+    await act(async () => {
+      for (let turn = 0; turn < 8; turn += 1) {
+        await Promise.resolve();
+      }
+    });
+    expect(screen.getByText('Tick: 0')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause timeline' }));
+    const pause = screen.getByRole('button', { name: 'Pause timeline' });
+    expect(pause.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Timeline paused: the demo keeps running')).toBeTruthy();
+    expect(screen.getByText('0 waiting')).toBeTruthy();
+
+    const before = labBus.getEvents().length;
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const total = labBus.getEvents().length;
+    expect(total).toBeGreaterThan(before);
+    expect(screen.getByText(`${total - before} waiting`)).toBeTruthy();
+    expect(screen.getByText('Tick: 2')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause timeline' }));
+    expect(screen.getByText('0 waiting')).toBeTruthy();
+    const list = screen.getByRole('list', { name: 'Timeline events' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(total);
+  } finally {
+    // Unmount while the fake timers are still installed so the tracker restores
+    // the functions it captured, then put the real timers back for afterEach.
+    view.unmount();
+    await act(async () => {
+      for (let turn = 0; turn < 8; turn += 1) {
+        await Promise.resolve();
+      }
+    });
+    vi.useRealTimers();
+  }
+});
+
+it('keeps pause and the revealed count across a tab switch', async () => {
+  render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+
+  const pause = screen.getByRole('button', { name: 'Pause timeline' });
+  expect(pause.getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(pause);
+  expect(await screen.findByText('Timeline paused: the demo keeps running')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Pause timeline' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+  // Paused, the count names both the total and the frozen shown lines.
+  expect(screen.getByText(/^\d+ events \(\d+ shown\)$/)).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add one' }));
+  await waitFor(() =>
+    expect(screen.getByText(/^\d+ waiting$/).textContent).not.toBe('0 waiting'),
+  );
+  const waitingBefore = screen.getByText(/^\d+ waiting$/).textContent;
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next event' }));
+  await waitFor(() =>
+    expect(screen.getByText(/^\d+ waiting$/).textContent).not.toBe(waitingBefore),
+  );
+  const waitingAfter = screen.getByText(/^\d+ waiting$/).textContent;
+
+  fireEvent.click(screen.getByRole('tab', { name: 'DOM' }));
+  expect(await screen.findByRole('heading', { name: 'Current DOM' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('tab', { name: 'Timeline' }));
+  expect(await screen.findByText('Timeline paused: the demo keeps running')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Pause timeline' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+  expect(screen.getByText(/^\d+ waiting$/).textContent).toBe(waitingAfter);
+
+  // Turning pause off shows every queued line.
+  fireEvent.click(screen.getByRole('button', { name: 'Pause timeline' }));
+  await waitFor(() => expect(screen.getByText('0 waiting')).toBeTruthy());
+  const list = screen.getByRole('list', { name: 'Timeline events' });
+  await waitFor(() =>
+    expect(within(list).getAllByRole('listitem')).toHaveLength(labBus.getEvents().length),
+  );
+});
+
+it('Clear empties the pause queue as well as the list', async () => {
+  render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pause timeline' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add one' }));
+  await waitFor(() =>
+    expect(screen.getByText(/^\d+ waiting$/).textContent).not.toBe('0 waiting'),
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+  expect(await screen.findByText('No events yet.')).toBeTruthy();
+  expect(screen.getByText('0 waiting')).toBeTruthy();
+  expect(screen.getByText('Timeline paused: the demo keeps running')).toBeTruthy();
 });

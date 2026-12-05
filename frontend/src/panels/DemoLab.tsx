@@ -1,6 +1,7 @@
 // DemoLab: the live demo in its own React root (docs/architecture/engine-spec.md
-// section 9). Step 1 built the root lifecycle; step 2 adds the controls bar and
-// the aria tablist; the Timeline content follows in step 3.
+// section 9). It owns the controls bar, the aria tablist, the demo session and
+// the Timeline's pause state, so a tab switch keeps paused lines and the
+// revealed count.
 //
 // The demo never renders inside the app's root: every session appends a fresh
 // child `div` to the container and creates a new React root on it, with a
@@ -145,7 +146,11 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
   const [demoMounted, setDemoMounted] = useState(true);
   const [strict, setStrict] = useState(true);
   const [resetToken, setResetToken] = useState(0);
-  const [stepMode, setStepMode] = useState(false);
+  // Pause owns the Timeline queue for every lesson, whether or not the lesson
+  // lists the `step` control (engine-spec section 9). Keeping the state here
+  // means a tab switch does not lose the paused lines or the revealed count.
+  const [paused, setPaused] = useState(false);
+  const [revealed, setRevealed] = useState(0);
   const [activeTab, setActiveTab] = useState<TabId>('timeline');
   const settings = useSyncExternalStore(labSettings.subscribe, labSettings.get, labSettings.get);
 
@@ -190,6 +195,7 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
   // Reset always starts a new session: unmount, clear the stores, mount anew.
   function resetDemo() {
     setDemoMounted(true);
+    setRevealed(0);
     setResetToken((value) => value + 1);
   }
 
@@ -207,6 +213,27 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
 
   function changeNetworkDelay(value: number) {
     labSettings.set({ networkDelayMs: value });
+  }
+
+  // Turning pause on keeps the lines that already happened and queues what
+  // comes next; turning it off shows everything.
+  function togglePause() {
+    if (paused) {
+      setPaused(false);
+      return;
+    }
+    setRevealed(labBus.getEvents().length);
+    setPaused(true);
+  }
+
+  function revealNextEvent() {
+    setRevealed((count) => Math.min(count + 1, labBus.getEvents().length));
+  }
+
+  // Clear also empties the pause queue (engine-spec section 9).
+  function clearTimeline() {
+    labBus.clear();
+    setRevealed(0);
   }
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -262,7 +289,7 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
           </label>
         )}
         {shows('step') && (
-          <button type="button" aria-pressed={stepMode} onClick={() => setStepMode((on) => !on)}>
+          <button type="button" aria-pressed={paused} onClick={togglePause}>
             Step
           </button>
         )}
@@ -306,7 +333,13 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
         tabIndex={0}
       >
         {active.id === 'timeline' ? (
-          <TimelinePanel stepMode={stepMode} />
+          <TimelinePanel
+            paused={paused}
+            revealed={revealed}
+            onTogglePause={togglePause}
+            onNext={revealNextEvent}
+            onClear={clearTimeline}
+          />
         ) : active.id === 'dom' ? (
           <DomPanel container={containerRef.current} />
         ) : (
