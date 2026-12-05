@@ -897,6 +897,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Passing elements, usually as children, so a component places them without knowing their data; it replaces prop drilling when the intermediate component only controls layout and does not read the value.',
   },
+  memoisation: {
+    term: 'Memoisation',
+    plain: 'Keeping a result so the same inputs reuse it instead of doing the work again.',
+    technical:
+      'Caching the result of a calculation or an object with useMemo; React reuses the cached value while its dependencies are unchanged by Object.is, and computes a new one as soon as a dependency changes.',
+  },
+  'context-splitting': {
+    term: 'Context splitting',
+    plain: 'Using several small contexts instead of one big one, so a component reads only the part it needs.',
+    technical:
+      'Dividing one context into one context per value so consumers subscribe only to the value they read; a consumer still re-renders when the context it reads changes, but no longer when an unrelated context changes.',
+  },
+  'referential-equality': {
+    term: 'Referential equality',
+    plain: 'Two names count as the same value only when they point at the same thing, not when they look alike.',
+    technical:
+      'Comparing identities with === or Object.is rather than comparing contents: React uses Object.is to decide whether a context value or an effect dependency changed, so a new object literal with equal fields counts as a change.',
+  },
   'controlled-component': {
     term: 'Controlled component',
     plain: 'A component whose value comes from its parent and whose changes go back to the parent.',

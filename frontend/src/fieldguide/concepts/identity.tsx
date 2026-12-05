@@ -1,7 +1,7 @@
 // Concept card: identity (docs/architecture/lesson-spec.md section 10,
 // curriculum.md "Core mental models" item 5). Lesson b02 is the first lesson
-// that links here; list keys and component position are named as later lessons
-// without links.
+// that links here; i07 links here for context values, and list keys and
+// component position are named as later lessons without links.
 import type { ConceptCard } from '../concepts';
 import { Term } from '../Term';
 
@@ -71,7 +71,7 @@ const identityCard: ConceptCard = {
   Plain,
   Technical,
   Visual,
-  lessons: ['b02'],
+  lessons: ['b02', 'i07'],
 };
 
 export default identityCard;
