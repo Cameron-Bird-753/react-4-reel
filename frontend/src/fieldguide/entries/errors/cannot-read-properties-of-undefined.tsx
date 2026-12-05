@@ -59,7 +59,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodGreetingVariant, bad: typoInKeyVariant },
   concepts: [],
-  lessons: ['b01'],
+  lessons: ['b01', 'b06'],
   learnMore: `I am learning React (beginner level). Explain the TypeError "Cannot read properties of undefined". I understand components, functions, props and state.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
