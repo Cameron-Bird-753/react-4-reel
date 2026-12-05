@@ -10,6 +10,7 @@ import type { Lesson } from './types';
 // UI, move the card into engine/.
 import { TroubleshootingCard } from '../fieldguide/TroubleshootingCard';
 import { CodeReviewQuiz } from './CodeReviewQuiz';
+import { CodeViewer } from './CodeViewer';
 import { jumpToSection } from './jumpToSection';
 import { LearnMore } from './LearnMore';
 import './engine.css';
@@ -104,11 +105,11 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
             <div className="versions-changed">
               <div className="version-side">
                 <h3>React 18</h3>
-                <pre>{versions.changed.r18}</pre>
+                <CodeViewer code={versions.changed.r18} label="React 18 code" />
               </div>
               <div className="version-side">
                 <h3>React 19</h3>
-                <pre>{versions.changed.r19}</pre>
+                <CodeViewer code={versions.changed.r19} label="React 19 code" />
               </div>
               <p className="version-note">{versions.changed.note}</p>
             </div>

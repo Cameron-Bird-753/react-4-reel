@@ -1,9 +1,19 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+// @ts-expect-error -- @types/node is not a frontend dependency; only readFileSync
+// is used, as a fallback when Vitest stubs the CSS import below.
+import { readFileSync } from 'node:fs';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
+import engineCssRaw from './engine.css?raw';
 import { LESSON_SECTIONS, LessonSections } from './LessonSections';
 
 afterEach(cleanup);
+
+// Vitest stubs CSS imports, so the `?raw` import may come back empty; read the
+// same file from disk then, exactly like src/theme.test.ts.
+function cssText(raw: string, fileUrl: string): string {
+  return raw || readFileSync(new URL(fileUrl, import.meta.url), 'utf8');
+}
 
 const SECTION_TITLES = [
   'Plain',
@@ -66,21 +76,36 @@ it('renders each How to spot it tool with numbered steps', () => {
   ]);
 });
 
-it('shows same, both sides of changed, the note, the New in 19 badge and every source (list)', () => {
+it('shows same, both sides of changed with their own code viewer, the note, the New in 19 badge and every source (list)', () => {
   render(<LessonSections lesson={fixtureLesson} />);
   const versions = fixtureLesson.versions;
 
   expect(screen.getByText(versions.same)).toBeDefined();
-  expect(screen.getByText(versions.changed?.r18 ?? '')).toBeDefined();
-  expect(screen.getByText(versions.changed?.r19 ?? '')).toBeDefined();
+  const r18Viewer = screen.getByRole('group', { name: 'React 18 code' });
+  const r19Viewer = screen.getByRole('group', { name: 'React 19 code' });
+  expect(r18Viewer.textContent).toContain(versions.changed?.r18 ?? '');
+  expect(r19Viewer.textContent).toContain(versions.changed?.r19 ?? '');
   expect(screen.getByText(versions.changed?.note ?? '')).toBeDefined();
   expect(screen.getByText('New in 19')).toBeDefined();
+  expect(r18Viewer).not.toBe(r19Viewer);
 
   const sources = versions.source as string[];
   for (const source of sources) {
     const link = screen.getByRole('link', { name: source });
     expect(link.getAttribute('href')).toBe(source);
   }
+});
+
+it('lays the React 18/19 blocks out in two equal columns, each code viewer scrolling on its own', () => {
+  const css = cssText(engineCssRaw, './engine.css');
+
+  // The first `.versions-changed` rule is the base layout. A fixed two-column
+  // track is required: `auto-fit` created empty tracks that left each code
+  // block a narrow fraction of the row (the owner's wide-screen bug).
+  const baseRule = css.match(/\.versions-changed\s*\{[^}]*\}/)?.[0] ?? '';
+  expect(baseRule).not.toMatch(/auto-fit/);
+  expect(baseRule).toMatch(/repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  expect(css).toMatch(/@media \(max-width: 60rem\)[\s\S]*?\.versions-changed\s*\{[^}]*minmax\(0,\s*1fr\)/);
 });
 
 it('shows a single string source as a link and hides the badge when not new in 19', () => {

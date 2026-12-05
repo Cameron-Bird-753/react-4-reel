@@ -181,20 +181,24 @@
   margin-top: 1rem;
 }
 
+/* Two equal code columns; the note spans both. `minmax(0, 1fr)` lets each
+   code viewer shrink and scroll sideways instead of widening the page, and a
+   fixed two-column track means empty tracks never get a narrow width. Below
+   60rem the two blocks stack. */
 .versions-changed {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.version-side pre {
-  margin: 0;
-  padding: 0.5rem;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-2);
-  white-space: pre-wrap;
+.version-side {
+  min-width: 0;
+}
+
+@media (max-width: 60rem) {
+  .versions-changed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .version-note {
