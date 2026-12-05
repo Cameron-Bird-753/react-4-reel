@@ -37,6 +37,19 @@ function unmountedComponents(): string[] {
     .map((event) => (event.kind === 'unmount' ? event.comp : ''));
 }
 
+// The lab numbers a component's instances per name, so a mount is a new
+// instance number and a re-render keeps the old one. The Timeline prints the
+// number as "NoteForm (2)".
+function noteFormInstances(): number[] {
+  const instances = new Set<number>();
+  for (const event of labBus.getEvents()) {
+    if (event.kind === 'render' && event.comp === 'NoteForm') {
+      instances.add(event.instance);
+    }
+  }
+  return Array.from(instances).sort((a, b) => a - b);
+}
+
 it('renders every b16 variant in DemoLab', async () => {
   for (const variant of b16Variants) {
     const view = render(<DemoLab Demo={variant.Demo} controls={[...CONTROLS]} />);
@@ -80,18 +93,23 @@ it('the Good form resets the draft when the customer switches', async () => {
   expect(draftInput().value).toBe('');
 });
 
-it('the Good form unmounts the note form only when the customer switches', async () => {
+it('the Good form keeps one note form instance while hiding and replaces it only on switch', async () => {
   render(<DemoLab Demo={goodCustomerNoteVariant.Demo} controls={[...CONTROLS]} />);
   await screen.findByRole('heading', { name: 'Customer note' });
 
   fireEvent.change(draftInput(), { target: { value: 'milk first' } });
+  expect(noteFormInstances()).toEqual([1]);
+
   fireEvent.click(screen.getByRole('button', { name: 'Hide draft' }));
   fireEvent.click(screen.getByRole('button', { name: 'Show draft' }));
 
-  // Hiding only changes CSS: nothing unmounted.
+  // Hiding only changes CSS: the form re-renders as instance 1 and nothing
+  // unmounts, so showing it needs no new mount.
+  expect(noteFormInstances()).toEqual([1]);
   expect(unmountedComponents()).not.toContain('NoteForm');
 
   fireEvent.click(screen.getByRole('button', { name: 'Switch customer' }));
+  await waitFor(() => expect(noteFormInstances()).toEqual([1, 2]));
   await waitFor(() => expect(unmountedComponents()).toContain('NoteForm'));
 });
 
