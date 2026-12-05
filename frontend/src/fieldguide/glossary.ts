@@ -195,6 +195,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A value calculated during render from props or state, such as a total or a filtered list; keeping it in state adds a second owner that can drift.',
   },
+  'derived-state': {
+    term: 'Derived state',
+    plain: 'A value worked out from other values while the screen is drawn, not kept as a second copy.',
+    technical:
+      'A value calculated during render from props or state, such as a total, a count or a filtered list; storing it in useState adds a second owner that an effect has to keep in sync.',
+  },
+  'effect-chain': {
+    term: 'Effect chain',
+    plain: 'One effect changes a value, which makes the next effect run, and so on.',
+    technical:
+      'A series of effects whose setState changes another effect’s dependency, so one action causes a cascade of extra renders and commits.',
+  },
+  'use-memo': {
+    term: 'useMemo',
+    plain: 'A hook that remembers the result of an expensive calculation until its inputs change.',
+    technical:
+      'useMemo(factory, deps) caches the factory’s result between renders and recomputes it only when a dependency changes by Object.is; it is a performance tool, not a way to keep a value correct.',
+  },
   'use-state': {
     term: 'useState',
     plain: 'The React hook that gives a component a value it remembers between renders, plus a setter to change it.',
