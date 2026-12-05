@@ -51,7 +51,7 @@ export const sideEffectInRenderVariant: Variant = {
       note: 'the module-level log is reset when the demo mounts, so each visit starts with an empty list',
     },
     {
-      lines: [33, 43],
+      lines: [34, 43],
       note: 'the bug: the render writes a "page viewed" line, so typing adds lines nobody sent',
     },
     {
