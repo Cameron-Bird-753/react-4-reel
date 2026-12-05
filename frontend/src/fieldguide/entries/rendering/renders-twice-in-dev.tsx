@@ -27,7 +27,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline and StrictMode on/off',
           steps: [
             'In the Bad "a side effect in render" variant, type one letter with StrictMode off: count the render lines.',
-            'Turn StrictMode on, Reset and type the same letter: the count doubles and the extra lines carry the dev-only marker.',
+            'Turn StrictMode on, Reset and type the same letter: the count doubles and the extra lines end with "(dev-only re-run)".',
             'If render is pure, only the extra lines differ between the two modes; the visible result and the committed output stay the same.',
           ],
         },

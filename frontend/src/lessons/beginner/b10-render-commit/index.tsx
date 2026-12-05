@@ -65,7 +65,7 @@ function Technical() {
       <p>
         In development, <Term id="strict-mode">StrictMode</Term> calls each component&apos;s
         render twice and runs mount effects twice, so an impure render shows itself sooner.
-        The Timeline marks the extra render line &quot;dev-only re-run&quot;; production
+        The Timeline marks the extra render line &quot;(dev-only re-run)&quot;; production
         builds are not affected. The double call is a check, not a bug to remove.
       </p>
       <p>
@@ -92,7 +92,7 @@ function WhatBreaks() {
         &quot;Sent events&quot; count grows with every keystroke, while &quot;Send clicks&quot;
         stays 0. With StrictMode on, each keystroke adds two &quot;page viewed&quot; lines:
         the extra development render writes too, and the Timeline marks that render
-        &quot;dev-only re-run&quot;. Click Send once: the click adds its own &quot;sent&quot;
+        &quot;(dev-only re-run)&quot;. Click Send once: the click adds its own &quot;sent&quot;
         line, and the re-render it triggers logs another &quot;page viewed&quot; line.
       </p>
       <p>
@@ -142,7 +142,7 @@ export const b10Lesson: Lesson = {
       tool: 'Timeline: the render and commit lines, and the dev-only re-run marker',
       steps: [
         'Open the Timeline tab and press Reset. Read the first lines from the top: render TicketDesk, then commit (mount). The render calculates, the commit writes.',
-        'Click Send. The new lines read setState, render, commit (update) in that order: the click asked for a change, React rendered it, then committed it.',
+        'Click Send. The new lines read a setState line naming the component, the hook and the old -> new value, then render TicketDesk, then commit (update), in that order: the click asked for a change, React rendered it, then committed it.',
         'Type a name. A render and a commit appear for the keystroke, but the Good variant writes no sent line. With StrictMode on, a second render line is marked (dev-only re-run): React is checking the render.',
       ],
     },
@@ -150,7 +150,7 @@ export const b10Lesson: Lesson = {
       tool: 'StrictMode on and off',
       steps: [
         'Select the Bad "a side effect in render" variant and set StrictMode off, then Reset and type one letter. Count the render lines and the "page viewed" lines.',
-        'Turn StrictMode on, Reset and type the same letter. There are more render lines, and the extra ones are marked dev-only re-run; the log grows by one more line for the same keystroke.',
+        'Turn StrictMode on, Reset and type the same letter. There are more render lines, and the extra ones are marked (dev-only re-run); the log grows by one more line for the same keystroke.',
         'That extra run is the development check finding the impurity. In production the extra run is gone, but the bug is not: the render still writes on every real render, so the list still holds more events than clicks.',
       ],
     },
@@ -217,7 +217,7 @@ function Article({ title }) {
   // Bad side-effect-in-render variant.
   troubleshooting: {
     order:
-      'In the Bad "a side effect in render" variant, press Reset and read the Timeline: render, commit (mount). A keystroke gives setState, render, commit, and with StrictMode on each render appears twice with the second marked dev-only re-run. The "page viewed" line is written during the render, before its commit, which is why the log outnumbers the sends.',
+      'In the Bad "a side effect in render" variant, press Reset and read the Timeline: render TicketDesk, then commit (mount). A keystroke gives a setState line naming the component, the hook and the old -> new value, then render TicketDesk, then commit (update); with StrictMode on each render appears twice and the second is marked (dev-only re-run). The "page viewed" line is written during the render, before its commit, which is why the log outnumbers the sends.',
     hypothesis:
       'The suspect is the code in the component body, not the click handler. Comment out the push in the render (or move it into handleSend) and type again: if the list stops growing without a send, the render was the cause. Change one thing, then reproduce it again.',
     prevent:
