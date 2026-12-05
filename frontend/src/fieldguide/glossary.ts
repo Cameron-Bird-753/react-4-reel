@@ -795,6 +795,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A fixed list of review questions derived from the Field Guide categories; each item is answered with evidence from the code, and a missing answer becomes a finding.',
   },
+  'expected-actual': {
+    term: 'Expected vs actual',
+    plain: 'What you thought would happen next to what really happened.',
+    technical:
+      'The two halves of a bug report: the intended behaviour (expected) and the observed behaviour (actual), stated separately so the difference between them is visible.',
+  },
+  'reproduction-steps': {
+    term: 'Steps to reproduce',
+    plain: 'The exact clicks and typing that make the problem happen, in order.',
+    technical:
+      'The shortest ordered list of actions and inputs, with the starting state, that reliably produces the bug, so another person can follow it and see the same result.',
+  },
+  'minimal-example': {
+    term: 'Minimal example',
+    plain: 'The smallest piece of code that still shows the problem.',
+    technical:
+      'A reduced, self-contained reproduction with the least code, data and setup needed to trigger the bug, so unrelated code does not hide the cause.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
