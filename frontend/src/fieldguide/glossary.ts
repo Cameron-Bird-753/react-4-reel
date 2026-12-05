@@ -27,6 +27,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A function passed to useEffect that runs after the commit phase; if it returns a cleanup, React runs that later.',
   },
+  'use-effect': {
+    term: 'useEffect',
+    plain: 'The hook that lets a component run code after it appears on screen and keep it in step with the outside world.',
+    technical:
+      'A React hook that registers a function to run after the commit phase and re-runs it when an entry of its dependency array changes by Object.is; it returns nothing, and the callback may return a cleanup.',
+  },
+  'effect-run': {
+    term: 'Effect run',
+    plain: 'One execution of the code inside an effect, with the reason React ran it.',
+    technical:
+      'One call of an effect callback after a commit, labelled in the Timeline as a first run, a run whose dependency indexes changed, or a run of an effect with no dependency array.',
+  },
   cleanup: {
     term: 'Cleanup',
     plain: 'The small function an effect returns, so the effect can undo what it started.',
@@ -62,6 +74,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The list after an effect that tells React when the effect has to run again.',
     technical:
       'The second argument to useEffect: React re-runs the effect when one of the values changes by Object.is, and an empty array means it never re-runs.',
+  },
+  'exhaustive-deps': {
+    term: 'exhaustive-deps rule',
+    plain: 'A lint rule that points out a value an effect reads but forgot to put in its dependency array.',
+    technical:
+      'react-hooks/exhaustive-deps, part of eslint-plugin-react-hooks: it compares the values an effect callback reads with its dependency array and reports a missing dependency or an unnecessary one.',
   },
   commit: {
     term: 'Commit',

@@ -22,7 +22,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12 state entries, the b04 async entry, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 TypeScript entry, the b13 forms entries, the b14 accessibility entries, the b15 lists entries and the b16 rendering and state entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -32,6 +32,8 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'copy-changes-original',
     'dom-change-undone',
     'duplicate-key-items-vanish',
+    'effect-runs-every-render',
+    'effect-uses-old-value',
     'focus-outline-gone',
     'function-shows-old-value',
     'handler-fires-many-times',
@@ -63,9 +65,23 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
-    expect(entry.lessons).toContain('b18');
+    expect(entry.lessons.some((lessonId) => lessonId === 'b18' || lessonId === 'b17')).toBe(true);
   }
   expect(fieldGuideEntries.find((entry) => entry.id === 'clock-runs-faster')?.demo).toBeDefined();
+  const everyRenderEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'effect-runs-every-render',
+  );
+  expect(everyRenderEntry?.category).toBe('effects');
+  expect(everyRenderEntry?.lessons).toEqual(['b17']);
+  expect(everyRenderEntry?.causes).toHaveLength(2);
+  expect(everyRenderEntry?.demo).toBeDefined();
+  const oldEffectValueEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'effect-uses-old-value',
+  );
+  expect(oldEffectValueEntry?.category).toBe('effects');
+  expect(oldEffectValueEntry?.lessons).toEqual(['b17']);
+  expect(oldEffectValueEntry?.causes).toHaveLength(2);
+  expect(oldEffectValueEntry?.demo).toBeDefined();
   const errorEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'cannot-read-properties-of-undefined',
   );
