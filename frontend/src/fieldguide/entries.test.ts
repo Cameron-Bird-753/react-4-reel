@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -40,6 +40,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'effect-runs-every-render',
     'effect-uses-old-value',
     'event-handler-type-errors',
+    'focus-lost-after-close',
     'focus-outline-gone',
     'function-shows-old-value',
     'handler-fires-many-times',
@@ -57,6 +58,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'page-reloads-on-submit',
     'props-copied-into-state',
     'random-values-every-render',
+    'ref-current-is-null',
     'removechild-crash',
     'renders-twice-in-dev',
     'reset-or-persist-wrong',
@@ -76,6 +78,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'uncontrolled-to-controlled',
     'value-one-step-behind',
     'whole-list-flashes',
+    'widget-breaks-on-rerender',
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
@@ -269,6 +272,18 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(removeChildEntry?.lessons).toContain('b11');
   expect(removeChildEntry?.causes).toHaveLength(2);
   expect(removeChildEntry?.demo).toBeUndefined();
+  const refNullEntry = fieldGuideEntries.find((entry) => entry.id === 'ref-current-is-null');
+  expect(refNullEntry?.category).toBe('dom-refs');
+  expect(refNullEntry?.lessons).toEqual(['i04']);
+  expect(refNullEntry?.causes).toHaveLength(2);
+  expect(refNullEntry?.demo).toBeDefined();
+  const widgetEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'widget-breaks-on-rerender',
+  );
+  expect(widgetEntry?.category).toBe('dom-refs');
+  expect(widgetEntry?.lessons).toEqual(['i04']);
+  expect(widgetEntry?.causes).toHaveLength(2);
+  expect(widgetEntry?.demo).toBeUndefined();
   const oneStepEntry = fieldGuideEntries.find((entry) => entry.id === 'value-one-step-behind');
   expect(oneStepEntry?.category).toBe('rendering');
   expect(oneStepEntry?.lessons).toContain('b12');
@@ -332,11 +347,20 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(stringEntry?.causes).toHaveLength(1);
   expect(stringEntry?.demo).toBeDefined();
   const a11yEntries = fieldGuideEntries.filter((entry) => entry.category === 'a11y');
-  expect(a11yEntries).toHaveLength(4);
-  for (const entry of a11yEntries) {
+  expect(a11yEntries).toHaveLength(5);
+  for (const entry of a11yEntries.filter(
+    (candidate) => candidate.id !== 'focus-lost-after-close',
+  )) {
     expect(entry.lessons).toContain('b14');
     expect(entry.causes).toHaveLength(1);
   }
+  const focusLostEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'focus-lost-after-close',
+  );
+  expect(focusLostEntry?.category).toBe('a11y');
+  expect(focusLostEntry?.lessons).toEqual(['i04']);
+  expect(focusLostEntry?.causes).toHaveLength(2);
+  expect(focusLostEntry?.demo).toBeUndefined();
   const tabEntry = fieldGuideEntries.find((entry) => entry.id === 'cant-reach-with-tab');
   expect(tabEntry?.plainSymptom).toBe("Can't reach a button with Tab");
   expect(tabEntry?.demo).toBeDefined();

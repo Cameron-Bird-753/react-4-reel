@@ -23,7 +23,7 @@ export const goodEditDialogVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [23, 26],
+      lines: [22, 26],
       note: 'the render counter is a ref: it is a diagnostic, so changing it must not cause a render',
     },
     {
@@ -31,7 +31,7 @@ export const goodEditDialogVariant: Variant = {
       note: 'after the commit that opens the dialog, focus moves into it; after a close it returns to the opener',
     },
     {
-      lines: [44, 76],
+      lines: [44, 77],
       note: 'the dialog handles Escape and wraps Tab at its first and last controls',
     },
   ],
@@ -47,11 +47,11 @@ export const refReadInRenderVariant: Variant = {
   source: refReadSource,
   highlights: [
     {
-      lines: [11, 21],
+      lines: [14, 20],
       note: 'bad: the render reads the ref before the commit, and the null read throws',
     },
     {
-      lines: [35, 38],
+      lines: [33, 38],
       note: 'the demo catches the error inside the component and shows it, so the page stays up',
     },
   ],
@@ -67,7 +67,7 @@ export const noFocusReturnVariant: Variant = {
   source: noFocusReturnSource,
   highlights: [
     {
-      lines: [11, 29],
+      lines: [11, 31],
       note: 'bad: no opener ref and no focus code, so closing the dialog drops focus to the page body',
     },
   ],

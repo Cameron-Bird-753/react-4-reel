@@ -879,6 +879,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A package that adds a cache, request deduplication, retry with backoff, cache invalidation and loading/error state handling around a fetch call, instead of each component building them by hand.',
   },
+  'use-ref': {
+    term: 'useRef',
+    plain: 'The hook that gives a component a small box that keeps its value between renders, without redrawing the screen when the value changes.',
+    technical:
+      'A React hook that returns the same mutable object, { current }, on every render; writing current does not schedule a render, and the object is kept for the life of the component instance.',
+  },
+  'dom-ref': {
+    term: 'DOM ref',
+    plain: 'A ref attached to an element so the component can reach the real DOM node, for things like focus or measuring.',
+    technical:
+      'A ref passed to a host element\'s ref prop; React assigns the DOM node to current after the commit that mounts the element and sets it back to null when the element is removed, so current is null during render.',
+  },
+  'focus-management': {
+    term: 'Focus management',
+    plain: 'Deciding where the keyboard focus goes when the screen changes, so keyboard users are not left behind.',
+    technical:
+      'Moving focus on purpose at each step of an interaction: into a dialog when it opens, around its controls while it is open, and back to the opener when it closes.',
+  },
+  'focus-trap': {
+    term: 'Focus trap',
+    plain: 'A rule that keeps Tab inside an open dialog so focus cannot wander to the page behind it.',
+    technical:
+      'A keydown handler that intercepts Tab and Shift+Tab at the last and first focusable elements of a container and wraps focus around, so the container keeps focus while it is open.',
+  },
+  'mutable-value': {
+    term: 'Mutable value',
+    plain: 'A value kept in a ref that can change without redrawing the screen.',
+    technical:
+      'A value stored on a ref object and changed by assigning current; it survives renders but, unlike state, a write does not schedule a render, so it must not be part of the output.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
