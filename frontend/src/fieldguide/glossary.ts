@@ -945,6 +945,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Caching the result of a calculation or an object with useMemo; React reuses the cached value while its dependencies are unchanged by Object.is, and computes a new one as soon as a dependency changes.',
   },
+  'react-compiler': {
+    term: 'React Compiler',
+    plain: 'A build tool from the React team that adds the memoisation you would otherwise write by hand.',
+    technical:
+      'An opt-in build step that rewrites components and hooks following the Rules of React with caches for the values and JSX they produce; it supports React 17, 18 and 19, and is not installed in this app.',
+  },
+  'auto-memoisation': {
+    term: 'Automatic memoisation',
+    plain: 'A tool remembering a result for you instead of you wrapping each value in useMemo or each function in useCallback.',
+    technical:
+      'The caches the React Compiler inserts for values, JSX and callbacks, keyed by the inputs they read; it replaces manual memo, useMemo and useCallback in code that follows the Rules of React, and is an optimisation rather than a correctness guarantee.',
+  },
   virtualisation: {
     term: 'Virtualisation',
     plain: 'Rendering only the rows that are on screen instead of the whole long list.',
@@ -974,6 +986,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The rules that keep every render calling the same hooks in the same order.',
     technical:
       'Hooks must be called unconditionally at the top level of a component or custom hook, never inside conditions, loops, nested functions or after an early return, so the hook list is the same on every render.',
+  },
+  'rules-of-react': {
+    term: 'Rules of React',
+    plain: 'The rules that let React and the compiler predict what a component will do: render is pure, and props and state are read-only.',
+    technical:
+      'The rules react.dev documents for components and hooks: render is a pure calculation of props and state, props and state are read-only, and hooks are called unconditionally in the same order; the compiler uses them to decide whether a component can be cached.',
   },
   'hook-order': {
     term: 'Hook order',
