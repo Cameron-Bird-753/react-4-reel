@@ -1,8 +1,13 @@
-// Field Guide entry: a derived value out of sync (lesson r02,
+// Field Guide entry: a derived value out of sync (lessons r02 and i02,
 // docs/architecture/lesson-spec.md section 11 and the seed line "Derived value
-// out of sync"). No demo: the section lists the entry without one, and i02 adds
-// itself later. The cause is the pattern r02's Bad variant shows: a value that
-// can be calculated is stored in state as well and written back by an effect.
+// out of sync"). The cause is the pattern r02's Bad variant shows and i02
+// teaches: a value that can be calculated is stored in state as well and written
+// back by an effect. The demo now reuses i02's Good CartTotals and its Bad
+// sync-with-effect variant.
+import {
+  goodCartTotalsVariant,
+  syncWithEffectVariant,
+} from '../../../lessons/intermediate/i02-derived-state/variants';
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -32,12 +37,21 @@ const entry: FieldGuideEntry = {
             'The extra render and the gap between the two hook values are the confirmation: the total has two owners, items and the effect.',
           ],
         },
+        {
+          tool: "the i02 demo's Timeline and stale-total counter",
+          steps: [
+            'Select "Bad: total synced by an effect" and click Add teapot once: the cart grows, while the total and the free-shipping flag still show the old values for one commit.',
+            'Read the Timeline for that click: render, commit, effect run, a setState line for the total, then a second render and commit. The demo counts the first commit as an old total that reached the screen.',
+            'Switch to the Good variant and repeat: one render and one commit, with the totals calculated from the cart.',
+          ],
+        },
       ],
       fix: 'Calculate the value during render instead: const total = items.reduce((sum, item) => sum + item.price, 0). Delete the total state and the effect that writes it. If the calculation is genuinely expensive, wrap it in useMemo rather than adding state.',
     },
   ],
+  demo: { good: goodCartTotalsVariant, bad: syncWithEffectVariant },
   concepts: ['pure-render', 'effects-sync'],
-  lessons: ['r02'],
+  lessons: ['r02', 'i02'],
   learnMore: `I am learning React (reading level). Explain why a derived value such as a total goes out of sync, and how to calculate it correctly. I understand props, state, rendering and effects.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

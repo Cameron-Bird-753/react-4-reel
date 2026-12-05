@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -36,6 +36,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'derived-value-out-of-sync',
     'dom-change-undone',
     'duplicate-key-items-vanish',
+    'effect-for-a-calculation',
     'effect-runs-every-render',
     'effect-uses-old-value',
     'event-handler-type-errors',
@@ -78,7 +79,11 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
-    expect(entry.lessons.some((lessonId) => lessonId === 'b18' || lessonId === 'b17')).toBe(true);
+    expect(
+      entry.lessons.some(
+        (lessonId) => lessonId === 'b18' || lessonId === 'b17' || lessonId === 'i02',
+      ),
+    ).toBe(true);
   }
   expect(fieldGuideEntries.find((entry) => entry.id === 'clock-runs-faster')?.demo).toBeDefined();
   const everyRenderEntry = fieldGuideEntries.find(
@@ -287,10 +292,18 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'derived-value-out-of-sync',
   );
   expect(derivedEntry?.category).toBe('state');
-  expect(derivedEntry?.lessons).toEqual(['r02']);
+  expect(derivedEntry?.lessons).toEqual(['r02', 'i02']);
   expect(derivedEntry?.causes).toHaveLength(1);
-  expect(derivedEntry?.demo).toBeUndefined();
+  expect(derivedEntry?.demo).toBeDefined();
   expect(derivedEntry?.concepts).toEqual(['pure-render', 'effects-sync']);
+  const effectCalculationEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'effect-for-a-calculation',
+  );
+  expect(effectCalculationEntry?.category).toBe('effects');
+  expect(effectCalculationEntry?.lessons).toEqual(['i02']);
+  expect(effectCalculationEntry?.causes).toHaveLength(2);
+  expect(effectCalculationEntry?.demo).toBeDefined();
+  expect(effectCalculationEntry?.concepts).toEqual(['pure-render', 'effects-sync']);
   const inputEntry = fieldGuideEntries.find((entry) => entry.id === 'input-wont-type');
   expect(inputEntry?.category).toBe('forms');
   expect(inputEntry?.lessons).toContain('b13');
