@@ -31,6 +31,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'clock-runs-faster',
     'copy-changes-original',
     'dom-change-undone',
+    'duplicate-key-items-vanish',
     'focus-outline-gone',
     'function-shows-old-value',
     'handler-fires-many-times',
@@ -38,6 +39,7 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'input-without-label',
     'input-wont-type',
     'late-update-after-unmount',
+    'missing-key-warning',
     'nested-object-loses-fields',
     'nothing-updates-after-change',
     'number-input-gives-string',
@@ -48,11 +50,14 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
     'renders-twice-in-dev',
     'screen-reader-says-nothing',
     'stack-trace-reading',
+    'state-leaks-wrong-item',
     'ts-happy-app-crashes',
     'two-displays-disagree',
     'two-places-different-values',
+    'typed-text-jumps-row',
     'uncontrolled-to-controlled',
     'value-one-step-behind',
+    'whole-list-flashes',
     'zero-on-screen',
   ]);
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
@@ -208,6 +213,32 @@ it('registers the b18 effect entries, the b01/b06/b07 error entries, the b02/b03
   expect(outlineEntry?.demo).toBeUndefined();
   const labelEntry = fieldGuideEntries.find((entry) => entry.id === 'input-without-label');
   expect(labelEntry?.demo).toBeUndefined();
+  const listEntries = fieldGuideEntries.filter((entry) => entry.category === 'lists');
+  expect(listEntries).toHaveLength(4);
+  for (const entry of listEntries) {
+    expect(entry.lessons).toContain('b15');
+  }
+  const jumpsEntry = fieldGuideEntries.find((entry) => entry.id === 'typed-text-jumps-row');
+  expect(jumpsEntry?.plainSymptom).toBe('Typed text jumps to another row');
+  expect(jumpsEntry?.causes).toHaveLength(1);
+  expect(jumpsEntry?.demo).toBeDefined();
+  const missingKeyEntry = fieldGuideEntries.find((entry) => entry.id === 'missing-key-warning');
+  expect(missingKeyEntry?.plainSymptom).toBe('Missing key warning');
+  expect(missingKeyEntry?.causes).toHaveLength(2);
+  expect(missingKeyEntry?.demo).toBeDefined();
+  const duplicateKeyEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'duplicate-key-items-vanish',
+  );
+  expect(duplicateKeyEntry?.causes).toHaveLength(1);
+  expect(duplicateKeyEntry?.demo).toBeUndefined();
+  const flashesEntry = fieldGuideEntries.find((entry) => entry.id === 'whole-list-flashes');
+  expect(flashesEntry?.causes).toHaveLength(1);
+  expect(flashesEntry?.demo).toBeUndefined();
+  const leakEntry = fieldGuideEntries.find((entry) => entry.id === 'state-leaks-wrong-item');
+  expect(leakEntry?.category).toBe('state');
+  expect(leakEntry?.lessons).toContain('b15');
+  expect(leakEntry?.causes).toHaveLength(2);
+  expect(leakEntry?.demo).toBeUndefined();
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
