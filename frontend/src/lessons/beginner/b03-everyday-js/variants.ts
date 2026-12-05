@@ -11,6 +11,8 @@ export const goodPriceTagsVariant: Variant = {
   id: 'good',
   label: 'reads the current price',
   kind: 'good',
+  summary:
+    "'Show labels' builds one line per in-stock item, and 'Raise price, then print' shows the raised price, because the label maker is created after the raise and its closure carries the new object.",
   Demo: GoodPriceTags,
   source: goodSource,
   highlights: [
@@ -41,6 +43,8 @@ export const staleClosureVariant: Variant = {
   id: 'bad-stale-closure',
   label: 'old price from a closure',
   kind: 'bad',
+  summary:
+    "'Raise price, then print' shows 'label: River mug: 12 coins' and 'price now: 17', because the label maker was created before the raise and its closure still holds price 12.",
   Demo: StaleClosurePriceTags,
   source: staleClosureSource,
 };

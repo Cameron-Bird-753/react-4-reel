@@ -5,23 +5,29 @@ Status: accepted (owner, 2026-12-03).
 ## 1. Lesson page layout
 ```
 +-----------------------------------------------------------------------+
-| Track > Lab > Lesson 14: useEffect cleanup        [18 vs 19] [Reset]  |
+| Track > Lab > Lesson 14: useEffect cleanup                    [Reset] |
+| Jump to: Plain | Technical | What breaks & why | How to spot it | ... |
 +---------------------------------+-------------------------------------+
-| CODE (read-only)                | LIVE DEMO                           |
-|  [ Good | Bad: no cleanup | ...]|   (the component, in its own root)  |
-|  line highlights + notes        |   [Mount/Unmount] [StrictMode on/off]|
-|                                 +-------------------------------------+
+| CODE (read-only)                | LIVE DEMO (sticky, bounded height,   |
+|  [ Good | Bad: no cleanup | ...]|  scrolls inside its own column)     |
+|  What you are looking at:       |   (the component, in its own root)  |
+|   Good - <one or two sentences> |   [Mount/Unmount] [StrictMode on/off]|
+|  line highlights + notes        +-------------------------------------+
 |                                 | DOM panel | Timeline | State/Leaks  |
 +---------------------------------+-------------------------------------+
 | Sections: Plain | Technical | What breaks & why | How to spot it |    |
 |           React 18 vs 19 | Code review | Want to know more?           |
 +-----------------------------------------------------------------------+
 ```
+The jump list sits directly under the header (above the variant view). The demo
+column is sticky while a taller code column scrolls, and its height is bounded
+with its own scroll; below a 60rem window the columns stack and neither applies.
 
 ## 2. Lesson module
 One folder per lesson: `frontend/src/lessons/<track>/<id>-<short>/` with `index.tsx` exporting a `Lesson`:
 ```ts
 type Variant = { id: string; label: string; kind: 'good' | 'bad';
+  summary: string;                                   // what the demo shows and why, 1-2 plain sentences
   Demo: React.ComponentType; source: string;          // source via `?raw`
   highlights?: { lines: [number, number]; note: string }[] };
 type Lesson = {

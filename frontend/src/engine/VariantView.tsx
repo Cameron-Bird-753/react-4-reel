@@ -60,6 +60,16 @@ export function VariantView({ variants, controls, selectedId, onSelect }: Varian
           ))}
         </fieldset>
 
+        <div className="variant-summary" aria-live="polite">
+          <h3>What you are looking at</h3>
+          <p>
+            <strong className="variant-summary-kind">
+              {selected.kind === 'good' ? 'Good' : 'Bad'}
+            </strong>{' '}
+            {selected.summary}
+          </p>
+        </div>
+
         {selected.kind === 'bad' && good && (
           <button
             type="button"

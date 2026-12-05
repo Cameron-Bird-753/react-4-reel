@@ -7,8 +7,7 @@ import { useEffect } from 'react';
 import { markVisited } from '../app/progress';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
-import { jumpToSection } from './jumpToSection';
-import { LessonSections } from './LessonSections';
+import { LessonJumpList, LessonSections } from './LessonSections';
 import { VariantView } from './VariantView';
 import './engine.css';
 
@@ -68,10 +67,9 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         </p>
         <h1>{lesson.title}</h1>
         <p className="lesson-goal">{lesson.plainGoal}</p>
-        <a href="#section-versions" onClick={jumpToSection('section-versions')}>
-          React 18 vs 19
-        </a>
       </header>
+
+      <LessonJumpList />
 
       <VariantView
         variants={lesson.variants}

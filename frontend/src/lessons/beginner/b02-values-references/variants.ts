@@ -13,6 +13,8 @@ export const goodTeamCardVariant: Variant = {
   id: 'good',
   label: 'copies properly',
   kind: 'good',
+  summary:
+    "Clicking 'Copy and rename' changes only the copy's title, its tags list gains 'night', and the demo reports original === copy: false and original.tags === copy.tags: false, because it makes a new outer object and a new tags array.",
   Demo: GoodTeamCard,
   source: goodSource,
   highlights: [
@@ -31,6 +33,8 @@ export const sameObjectVariant: Variant = {
   id: 'bad-same-object',
   label: 'same object',
   kind: 'bad',
+  summary:
+    "Clicking 'Copy and rename' changes the title and the tag list of the original too, and the demo reports original === copy: true, because copy is only a second name for the same object.",
   Demo: SameObjectTeamCard,
   source: sameObjectSource,
 };
@@ -39,6 +43,8 @@ export const shallowCopyVariant: Variant = {
   id: 'bad-shallow-copy',
   label: 'shallow copy',
   kind: 'bad',
+  summary:
+    "Clicking 'Copy and rename' changes only the copy's title, but both tag lists gain 'night' and the demo reports original.tags === copy.tags: true, because the spread copied the outer object but not the tags array.",
   Demo: ShallowCopyTeamCard,
   source: shallowCopySource,
 };

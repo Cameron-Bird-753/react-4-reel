@@ -15,6 +15,8 @@ export const goodClockVariant: Variant = {
   id: 'good',
   label: 'with cleanup',
   kind: 'good',
+  summary:
+    'The clock ticks once per second, and its timer, window resize listener and request are all stopped when Unmount removes the component, because each effect returns the cleanup that stops it.',
   Demo: GoodClock,
   source: goodSource,
   highlights: [
@@ -37,6 +39,8 @@ export const noIntervalCleanupVariant: Variant = {
   id: 'bad-no-interval-cleanup',
   label: 'no interval cleanup',
   kind: 'bad',
+  summary:
+    'Every mount adds another interval, so the clock ticks twice as fast after a remount and the State & leaks panel keeps the interval alive as a leak after Unmount.',
   Demo: NoIntervalCleanupClock,
   source: noIntervalCleanupSource,
 };
@@ -45,6 +49,8 @@ export const resizeListenersVariant: Variant = {
   id: 'bad-resize-listeners',
   label: 'resize listeners pile up',
   kind: 'bad',
+  summary:
+    'Every mount adds another window resize listener, so one resize updates the width several times and the State & leaks panel lists the listeners as leaks after Unmount.',
   Demo: ResizeListenersClock,
   source: resizeListenersSource,
 };
@@ -53,6 +59,8 @@ export const lateUpdateVariant: Variant = {
   id: 'bad-late-update',
   label: 'late update after unmount',
   kind: 'bad',
+  summary:
+    'Unmounting while the lap labels load lets the request finish later and write the labels to a component that is gone, so a setState line appears after the unmount line in the Timeline.',
   Demo: LateUpdateClock,
   source: lateUpdateSource,
 };

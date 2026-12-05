@@ -41,6 +41,8 @@ export const fixtureLesson: Lesson = {
       id: 'good',
       label: 'with cleanup',
       kind: 'good',
+      summary:
+        'Clicking Add one raises the Good demo count, and the count lives in React state rather than in a variable outside the component.',
       Demo: LessonGoodDemo,
       source: goodSource,
       highlights: [{ lines: [7, 7], note: 'the count lives in React state' }],
@@ -49,6 +51,8 @@ export const fixtureLesson: Lesson = {
       id: 'bad-no-cleanup',
       label: 'no cleanup',
       kind: 'bad',
+      summary:
+        'Clicking Add one still changes the Bad demo count, but the effect writes a data attribute after every render and never cleans it up.',
       Demo: LessonBadNoCleanupDemo,
       source: badNoCleanupSource,
     },
@@ -56,6 +60,8 @@ export const fixtureLesson: Lesson = {
       id: 'bad-index-key',
       label: 'index keys',
       kind: 'bad',
+      summary:
+        'The list shows Alpha and Beta, and each row is keyed by its array index instead of a stable item id.',
       Demo: LessonBadIndexKeyDemo,
       source: badIndexKeySource,
     },

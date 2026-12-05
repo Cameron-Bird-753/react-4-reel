@@ -19,6 +19,9 @@ export function validateLesson(lesson: Lesson): string[] {
       problems.push(`${where} has duplicate variant id "${variant.id}"`);
     }
     seenIds.add(variant.id);
+    if (typeof variant.summary !== 'string' || variant.summary.trim() === '') {
+      problems.push(`${where} variant "${variant.id}" has an empty summary`);
+    }
   }
 
   if (lesson.spotIt.length === 0) {
