@@ -33,7 +33,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['ownership'],
-  lessons: ['b18', 'b19'],
+  lessons: ['b18', 'b19', 'r05'],
   learnMore: `I am learning React (beginner level). Explain how to stop an async request from updating state after unmount. I understand effects, cleanup and promises.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
