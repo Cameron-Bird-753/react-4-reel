@@ -1,9 +1,11 @@
 // Field Guide entry: state resets when it should persist, or persists when it
-// should reset (lesson b16, docs/architecture/lesson-spec.md section 11 and the
-// seed line "State reset when it should persist / persisted when it should
-// reset"). The demo reuses the lesson's Good customer note form and its Bad
+// should reset (lessons b16 and a01, docs/architecture/lesson-spec.md section
+// 11 and the seed line "State reset when it should persist / persisted when it
+// should reset"). The demo reuses the b16 Good customer note form and its Bad
 // no-reset-on-switch form, so the learner sees the draft reset on purpose in
-// one and follow the wrong customer in the other.
+// one and follow the wrong customer in the other. Lesson a01 adds the
+// reconciliation view: a changed element type or a shifted unkeyed position
+// throws the instance and its state away.
 import {
   goodCustomerNoteVariant,
   noResetOnSwitchVariant,
@@ -75,7 +77,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodCustomerNoteVariant, bad: noResetOnSwitchVariant },
   concepts: ['identity'],
-  lessons: ['b16'],
+  lessons: ['b16', 'a01'],
   learnMore: `I am learning React (beginner level). Explain when React keeps component state and when it resets it. I understand components, props, state, event handlers, JSX and lists with keys.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (an unkeyed form that keeps the previous item\u2019s draft, and a draft removed with && or re-keyed every render), and what goes wrong in each (what the user would see, and why).
