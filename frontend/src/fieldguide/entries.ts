@@ -21,6 +21,7 @@ export const ENTRY_CATEGORIES = {
   performance: 'Performance',
   errors: 'Errors',
   typescript: 'TypeScript',
+  security: 'Security',
   'react-19': 'React 18 -> 19',
 } as const;
 

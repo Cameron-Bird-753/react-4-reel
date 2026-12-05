@@ -741,6 +741,42 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The TypeScript project configuration: compilerOptions such as strict and jsx, plus the include and exclude globs that select the files.',
   },
+  xss: {
+    term: 'XSS',
+    plain: 'A way for text from someone else to run as code in your page.',
+    technical:
+      "Cross-site scripting: an attacker's text becomes HTML or script that the browser executes in the page's origin, with the page's access to cookies, storage and the DOM.",
+  },
+  sanitise: {
+    term: 'Sanitise',
+    plain: 'Clean a piece of HTML so only safe tags and attributes are left.',
+    technical:
+      'Run untrusted HTML through a trusted sanitizer that parses it and removes scripts, event handlers and dangerous URLs before the markup is inserted.',
+  },
+  'dangerously-set-inner-html': {
+    term: 'dangerouslySetInnerHTML',
+    plain: 'An escape hatch that puts a string into the page as HTML instead of text.',
+    technical:
+      'A React prop whose __html value is assigned to the DOM innerHTML, so the browser parses it as markup; React performs no escaping or sanitising of that string.',
+  },
+  'javascript-url': {
+    term: 'javascript: URL',
+    plain: 'A link address that is really a piece of code, run when the link is followed.',
+    technical:
+      'A URL with the javascript: scheme, whose remaining text is executed as script in the page context; react-dom replaces it with a throwing URL when it appears in an href.',
+  },
+  secret: {
+    term: 'Secret',
+    plain: 'A key or password that lets its holder use a service, so it must stay private.',
+    technical:
+      'A credential such as an API key or token that grants access to a service; in a browser app it must stay on the server and never be included in the downloaded bundle.',
+  },
+  bundle: {
+    term: 'Bundle',
+    plain: 'The JavaScript file the build produces and every visitor downloads.',
+    technical:
+      'The output file a bundler such as Vite builds from the modules; it contains the client code, including any constant or environment value written into it, and is readable by every visitor.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

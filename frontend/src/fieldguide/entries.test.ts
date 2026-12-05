@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { lessons } from '../lessons';
 import {
+  ENTRY_CATEGORIES,
   buildEntryRegistry,
   entryRegistryProblems,
   fieldGuideEntries,
@@ -22,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries and the b20 error and rendering entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the b04/b19 async entries, the b07/b10/b12 rendering entries, the b11 DOM entries, the b08 and r03 TypeScript entries, the b13 forms entries, the b14 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -59,6 +60,8 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'reset-or-persist-wrong',
     'same-request-many-times',
     'screen-reader-says-nothing',
+    'script-runs-from-user-text',
+    'secret-visible-in-browser',
     'spinner-never-stops',
     'stack-trace-reading',
     'state-leaks-wrong-item',
@@ -205,6 +208,21 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(impossibleStateEntry?.lessons).toEqual(['r03']);
   expect(impossibleStateEntry?.causes).toHaveLength(2);
   expect(impossibleStateEntry?.demo).toBeUndefined();
+  const scriptEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'script-runs-from-user-text',
+  );
+  expect(scriptEntry?.category).toBe('security');
+  expect(scriptEntry?.lessons).toEqual(['r04']);
+  expect(scriptEntry?.causes).toHaveLength(2);
+  expect(scriptEntry?.demo).toBeDefined();
+  const secretEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'secret-visible-in-browser',
+  );
+  expect(secretEntry?.category).toBe('security');
+  expect(secretEntry?.lessons).toEqual(['r04']);
+  expect(secretEntry?.causes).toHaveLength(2);
+  expect(secretEntry?.demo).toBeUndefined();
+  expect(fieldGuideEntries.filter((entry) => entry.category === 'security')).toHaveLength(2);
   expect(driftEntry?.lessons).toContain('b09');
   const twoValuesEntry = fieldGuideEntries.find(
     (entry) => entry.id === 'two-places-different-values',
@@ -347,6 +365,15 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(resetEntry?.lessons).toContain('b16');
   expect(resetEntry?.causes).toHaveLength(2);
   expect(resetEntry?.demo).toBeDefined();
+});
+
+it('lists the Security category for the r04 entries', () => {
+  expect(ENTRY_CATEGORIES.security).toBe('Security');
+  expect(Object.values(ENTRY_CATEGORIES)).toContain('Security');
+
+  for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'security')) {
+    expect(Object.values(ENTRY_CATEGORIES)).toContain(ENTRY_CATEGORIES[entry.category]);
+  }
 });
 
 it('validates every registered entry against the registered lesson ids', () => {
