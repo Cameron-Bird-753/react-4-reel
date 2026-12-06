@@ -117,7 +117,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'memo-does-not-help',
   );
   expect(memoHelpEntry?.category).toBe('performance');
-  expect(memoHelpEntry?.lessons).toEqual(['a02']);
+  expect(memoHelpEntry?.lessons).toEqual(['a02', 'a12']);
   expect(memoHelpEntry?.causes).toHaveLength(2);
   expect(memoHelpEntry?.demo?.good.id).toBe('good');
   expect(memoHelpEntry?.demo?.bad.id).toBe('memo-new-props');
@@ -133,7 +133,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'typing-feels-slow',
   );
   expect(typingFeelsSlowEntry?.category).toBe('performance');
-  expect(typingFeelsSlowEntry?.lessons).toEqual(['a05']);
+  expect(typingFeelsSlowEntry?.lessons).toEqual(['a05', 'a12']);
   expect(typingFeelsSlowEntry?.causes).toHaveLength(2);
   expect(typingFeelsSlowEntry?.demo?.good.id).toBe('good');
   expect(typingFeelsSlowEntry?.demo?.bad.id).toBe('blocking-filter');
@@ -143,7 +143,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   );
   expect(suspendsForeverEntry?.plainSymptom).toBe('Loading never ends with Suspense');
   expect(suspendsForeverEntry?.category).toBe('async');
-  expect(suspendsForeverEntry?.lessons).toEqual(['a06']);
+  expect(suspendsForeverEntry?.lessons).toEqual(['a06', 'a12']);
   expect(suspendsForeverEntry?.causes).toHaveLength(1);
   expect(suspendsForeverEntry?.demo).toBeUndefined();
   expect(suspendsForeverEntry?.concepts).toEqual(['async-order']);
@@ -154,7 +154,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(optimisticEntry?.plainSymptom).toBe(
     'The new name stays after a failed save',
   );
-  expect(optimisticEntry?.lessons).toEqual(['a07']);
+  expect(optimisticEntry?.lessons).toEqual(['a07', 'a12']);
   expect(optimisticEntry?.causes).toHaveLength(1);
   expect(optimisticEntry?.demo?.good.id).toBe('good');
   expect(optimisticEntry?.demo?.bad.id).toBe('optimistic-no-rollback');
@@ -166,7 +166,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(disagreeEntry?.plainSymptom).toBe(
     'Two widgets show different values for a moment',
   );
-  expect(disagreeEntry?.lessons).toEqual(['a08']);
+  expect(disagreeEntry?.lessons).toEqual(['a08', 'a12']);
   expect(disagreeEntry?.causes).toHaveLength(1);
   expect(disagreeEntry?.demo?.good.id).toBe('good');
   expect(disagreeEntry?.demo?.bad.id).toBe('effect-copy-of-store');
@@ -555,7 +555,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(analyticsEntry?.plainSymptom).toBe(
     'Analytics or a log is sent twice in development',
   );
-  expect(analyticsEntry?.lessons).toEqual(['a11']);
+  expect(analyticsEntry?.lessons).toEqual(['a11', 'a12']);
   expect(analyticsEntry?.causes).toHaveLength(2);
   expect(analyticsEntry?.demo).toBeUndefined();
   expect(analyticsEntry?.concepts).toEqual(['effects-sync']);

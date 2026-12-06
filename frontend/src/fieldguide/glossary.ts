@@ -1311,6 +1311,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'React 18’s deprecated ReactDOM.render and ReactDOM.hydrate, removed in React 19 in favour of createRoot and hydrateRoot from react-dom/client; unmountComponentAtNode is replaced by root.unmount().',
   },
+  'code-review-comment': {
+    term: 'Code review comment',
+    plain: 'A short note on someone else’s code that says what you saw, where it happens and what would fix it.',
+    technical:
+      'One actionable finding in a review: the symptom, the evidence that locates it (a component, a panel value, a request), the cause, and the smallest fix, with one finding per comment so the owner can act on it.',
+  },
+  severity: {
+    term: 'Severity',
+    plain: 'How much a finding matters, so the owner knows what to fix first.',
+    technical:
+      'The priority of a review finding on a small scale such as low, medium and high; it reflects user impact, not the size of the code change, so a wrong number users act on is high while a duplicated id that breaks label focus is medium.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

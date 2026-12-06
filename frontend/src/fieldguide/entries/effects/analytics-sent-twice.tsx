@@ -59,7 +59,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['effects-sync'],
-  lessons: ['a11'],
+  lessons: ['a11', 'a12'],
   versions: {
     same: 'StrictMode runs effect setup, cleanup and setup again in development in React 18 and React 19; production builds run each effect once. The effect has to survive the double run in both versions.',
     source: 'https://react.dev/reference/react/StrictMode',

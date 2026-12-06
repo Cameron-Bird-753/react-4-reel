@@ -75,7 +75,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodGridVariant, bad: memoNewPropsVariant },
   concepts: ['identity'],
-  lessons: ['a02'],
+  lessons: ['a02', 'a12'],
   learnMore: `I am learning React (advanced level). Explain why memo sometimes does not stop a component from re-rendering. I understand components, props, state, rendering and referential equality.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a new object prop and a new function prop), and what goes wrong in each (what the user would see, and why).
