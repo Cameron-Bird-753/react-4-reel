@@ -22,7 +22,7 @@ export const goodAnalyticsVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [96, 98],
+      lines: [96, 96],
       note: 'a ref remembers the ids already recorded; it survives the StrictMode double run and starts empty for a new demo session',
     },
     {
