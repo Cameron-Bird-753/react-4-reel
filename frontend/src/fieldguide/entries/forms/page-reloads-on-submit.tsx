@@ -1,7 +1,7 @@
-// Field Guide entry: the page reloads when a form is submitted (lesson b13,
-// docs/architecture/lesson-spec.md section 11 and the seed line "Page reloads
-// on submit"). No demo: the section lists the entry without one; the React 19
-// form action alternative is noted in the versions block.
+// Field Guide entry: the page reloads when a form is submitted (lessons b13
+// and a07, docs/architecture/lesson-spec.md section 11 and the seed line "Page
+// reloads on submit"). No demo: the section lists the entry without one; the
+// React 19 form action alternative is noted in the versions block.
 import type { FieldGuideEntry } from '../../entries';
 
 const entry: FieldGuideEntry = {
@@ -55,7 +55,7 @@ const entry: FieldGuideEntry = {
     source: 'https://react.dev/reference/react-dom/components/form',
   },
   concepts: ['data-flow'],
-  lessons: ['b13'],
+  lessons: ['b13', 'a07'],
   learnMore: `I am learning React (beginner level). Explain why a form reloads the page when I submit it. I understand components, state, event handlers and forms.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (no preventDefault, and a URL action instead of a function), and what goes wrong in each (what the user would see, and why).

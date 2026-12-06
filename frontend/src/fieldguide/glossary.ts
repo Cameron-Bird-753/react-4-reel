@@ -239,9 +239,9 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
   action: {
     term: 'Action',
-    plain: 'A small object that says what just happened, such as "submit" or "failed".',
+    plain: 'A function React runs when a form is submitted, or a small object that says what just happened to a reducer.',
     technical:
-      'An object passed to dispatch whose type field selects a transition and whose other fields carry the data for it, such as { type: "failed", message }; the reducer switches on type.',
+      'In React 19, a function passed to a form’s action prop: React calls it with the FormData on submit and keeps the browser from navigating. In a reducer, an object whose type field selects the transition and whose other fields carry the data, such as { type: "failed", message }.',
   },
   'discriminated-union': {
     term: 'Discriminated union',
@@ -1196,6 +1196,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A quick jump or flash you see when something appears in one place and moves a moment later.',
     technical:
       'A visible frame in which the UI shows an intermediate or wrong placement and then corrects it; a measurement that changes what is painted must run before the paint, in useLayoutEffect, to avoid it.',
+  },
+  'use-action-state': {
+    term: 'useActionState',
+    plain: 'The hook that wraps a form action and keeps its result and error, so the form can show what happened after the submit.',
+    technical:
+      'useActionState(action, initialState) returns [state, formAction, isPending]: the action receives the previous state and the FormData and returns the next state; formAction is passed to the form’s action prop and runs in a transition, and isPending is true while it runs.',
+  },
+  'use-form-status': {
+    term: 'useFormStatus',
+    plain: 'The hook that tells a button inside a form whether that form is still submitting.',
+    technical:
+      'A react-dom hook returning { pending, data, method, action } for the closest form above the calling component; it must be read inside the form, for example in a submit button child, and pending is true from submit until the form action settles.',
+  },
+  'use-optimistic': {
+    term: 'useOptimistic',
+    plain: 'The hook that shows a guess at the new value while a save is running, and drops the guess if the save fails.',
+    technical:
+      'useOptimistic(committedValue, update?) returns the value to show and a setter to call during an action: the temporary value lasts while the action is pending and React discards it when the action settles, unless a new committed value was returned.',
+  },
+  'form-data': {
+    term: 'FormData',
+    plain: 'The browser object that carries a form’s fields and their values to the code that handles the submit.',
+    technical:
+      'The object a React 19 form action receives; formData.get(name) returns the field value as a string or File, and null when the field is absent, so the handler reads it instead of a submit event.',
   },
 };
 
