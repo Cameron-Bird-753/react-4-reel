@@ -1053,6 +1053,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'When a request for a key is already pending, a later reader for the same key receives the existing promise instead of starting a second request.',
   },
+  'promise-cache': {
+    term: 'Promise cache',
+    plain: 'A small store that keeps the promise for a request so every render and every retry can reuse it.',
+    technical:
+      'A map keyed by request (for example the path) that holds the promise for that key; the first render starts the request, and later renders and Suspense retries read the same promise, so use does not restart the work.',
+  },
+  suspense: {
+    term: 'Suspense',
+    plain: 'React\'s way to show a stand-in while part of the screen is waiting, instead of freezing the whole page.',
+    technical:
+      'A React component that catches a child\'s thrown promise during render, shows its fallback while the promise is pending, and retries the subtree when it settles; one boundary per independent part keeps the ready parts visible.',
+  },
+  lazy: {
+    term: 'lazy',
+    plain: 'A way to load a component\'s code only when it is first needed, instead of with the rest of the page.',
+    technical:
+      'React.lazy takes a function that returns a dynamic import of a module with a default export; the component suspends while the code loads, so it needs a Suspense boundary with a fallback above it.',
+  },
+  'use-api': {
+    term: 'use (the hook)',
+    plain: 'The hook that reads a promise while a component is rendering.',
+    technical:
+      'The use hook reads a promise: it throws the pending promise to the nearest Suspense boundary, then returns the resolved value when React retries; the promise must be stable across renders, or every retry starts new work.',
+  },
   retry: {
     term: 'Retry',
     plain: 'Trying a failed request again, a limited number of times.',
@@ -1133,9 +1157,9 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
   fallback: {
     term: 'Fallback',
-    plain: 'The replacement panel an error boundary shows when the part it wraps has crashed.',
+    plain: 'The stand-in UI React shows while the real content is not ready: a message while a Suspense boundary waits, or a small panel after an error boundary catches a crash.',
     technical:
-      'The UI an error boundary renders after it catches an error; the boundary keeps its own state so a reset can clear the message and mount the children again.',
+      'The UI a Suspense boundary renders while its children suspend, or the UI an error boundary renders after catching an error; a Suspense fallback is replaced by the children when their promise settles, while an error boundary keeps its own state so a reset can mount the children again.',
   },
   'render-error': {
     term: 'Render error',
