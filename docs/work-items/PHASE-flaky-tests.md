@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: planned
+Status: done
 Kind: bug
 Name: The Hollow Fever
 Plain: make flaky lesson tests deterministic
@@ -15,3 +15,4 @@ Goal: On 2026-12-05 the PR of r4r-1087-a03-react-compiler (#130) was blocked by 
 
 Decisions made in this phase: a demo that relies on an effect before the user may act shows a visible "ready" marker, and its test waits for that marker (no fixed waits).
 Open questions: other lesson tests with the same pattern (listed in the order's completion report).
+Battle r4r-m17-flaky-tests done: PRs #148
