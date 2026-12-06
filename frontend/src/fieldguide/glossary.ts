@@ -1269,6 +1269,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A commit in which two components show different versions of one external store; useSyncExternalStore prevents it by re-reading the snapshot before committing and re-rendering if the store moved.',
   },
+  'use-id': {
+    term: 'useId',
+    plain: 'The hook that gives a component its own unique id, so a label and its input can share a name without colliding with other copies.',
+    technical:
+      'A React hook returning a stable string id for the component instance, meant for accessibility attributes such as htmlFor, id and aria-describedby; two instances of the same component get different values, and the value is not a list key.',
+  },
+  'use-imperative-handle': {
+    term: 'useImperativeHandle',
+    plain: 'The hook that decides which few methods a parent may call on a child through a ref.',
+    technical:
+      'useImperativeHandle(ref, createHandle, deps) sets ref.current to the object createHandle returns, so the parent calls only the exposed methods instead of receiving the child’s DOM node; when deps change, React creates the handle again.',
+  },
+  'ref-as-prop': {
+    term: 'Ref as a prop',
+    plain: 'React 19’s way of passing a ref to a function component like any other prop, without an extra wrapper.',
+    technical:
+      'A React 19 change: a function component declares ref in its props, so JSX ref={...} reaches the component as a regular prop; forwardRef, which supplied the ref as a second argument in React 18, is no longer needed.',
+  },
+  'forward-ref': {
+    term: 'forwardRef',
+    plain: 'The React 18 wrapper that let a function component receive a ref from its parent.',
+    technical:
+      'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead, and forwardRef is deprecated.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
