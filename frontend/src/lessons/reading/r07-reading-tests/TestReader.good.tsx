@@ -81,7 +81,7 @@ export function TestReader() {
             style={outlineStyle(active.part === 'cart-count')}
             data-outlined={active.part === 'cart-count' ? 'true' : undefined}
           >
-            Cart: {items.length === 1 ? 'item' : 'items'}
+            Cart: {items.length} {items.length === 1 ? 'item' : 'items'}
           </p>
           <p
             role="status"

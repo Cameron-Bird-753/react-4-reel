@@ -36,7 +36,7 @@ export function CartPanel() {
           </li>
         ))}
       </ul>
-      <p>Cart: {items.length === 1 ? 'item' : 'items'}</p>
+      <p>Cart: {items.length} {items.length === 1 ? 'item' : 'items'}</p>
       <p role="status">Total: \${total.toFixed(2)}</p>
     </section>
   );
@@ -140,6 +140,8 @@ it('renders the cart panel', () => {
 
 it('shows the total after loading', () => {
   render(<CartPanel />);
+  // The panel beside this fixture has no Load cart control: the async example
+  // is fixture-only, and the assertion below reads the pre-load state.
   fireEvent.click(screen.getByRole('button', { name: 'Load cart' }));
   expect(screen.getByText('Total: $0.00')).toBeDefined();
 });
@@ -168,6 +170,6 @@ export const NOTHING_FINDINGS: readonly TestFinding[] = [
     id: 'await',
     title: 'No await on an async result',
     detail:
-      'The third test clicks "Load cart" and immediately expects the empty total that is already on screen. It never awaits the result, so it passes before any async update and cannot fail when the load is wrong.',
+      'The third test clicks a "Load cart" control that exists only in the fixture; the Bad panel beside it has no async load, so the viewer shows this missing await in the test text rather than in the panel. The test immediately expects the empty total that is already on screen, so it passes before any async update and cannot fail when the load is wrong.',
   },
 ];

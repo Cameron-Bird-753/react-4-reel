@@ -65,6 +65,19 @@ it('the Good mapping outlines and names the part a chosen test line proves', asy
   ).toBeDefined();
 });
 
+it('the Good live panel shows the count the fixture tests assert', async () => {
+  render(<DemoLab Demo={goodTestReaderVariant.Demo} controls={['mount']} />);
+  await screen.findByRole('heading', { name: 'Read the test beside the component' });
+
+  // The fixture tests assert these same two strings, so the text beside the
+  // panel and the screen cannot drift apart.
+  expect(screen.getByText('Cart: 0 items')).toBeDefined();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add Jam to cart' }));
+
+  expect(screen.getByText('Cart: 1 item')).toBeDefined();
+});
+
 it('the Bad fixture shows three findings and "still passes" after the mutation toggle', async () => {
   render(<DemoLab Demo={testThatTestsNothingVariant.Demo} controls={['mount']} />);
   await screen.findByRole('heading', { name: 'A test that tests nothing' });
