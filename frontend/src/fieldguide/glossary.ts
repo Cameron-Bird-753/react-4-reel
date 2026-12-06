@@ -1293,6 +1293,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead, and forwardRef is deprecated.',
   },
+  idempotent: {
+    term: 'Idempotent',
+    plain: 'Doing the same action twice has the same result as doing it once.',
+    technical:
+      'An operation is idempotent when repeating it leaves the same state: an effect that sends a page view under a stable id, or removes the listener it added in cleanup, survives StrictMode running its setup twice.',
+  },
+  migration: {
+    term: 'Migration',
+    plain: 'Moving an app from one version of a library to the next, and changing the code the new version no longer accepts.',
+    technical:
+      'The work of upgrading a React app to React 19: replace removed APIs such as ReactDOM.render and string refs, move ignored props to supported forms (defaultProps to default parameters, propTypes to TypeScript), and test with StrictMode on.',
+  },
+  'legacy-root-api': {
+    term: 'Legacy root API',
+    plain: 'The old way of starting a React app, with ReactDOM.render.',
+    technical:
+      'React 18’s deprecated ReactDOM.render and ReactDOM.hydrate, removed in React 19 in favour of createRoot and hydrateRoot from react-dom/client; unmountComponentAtNode is replaced by root.unmount().',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {

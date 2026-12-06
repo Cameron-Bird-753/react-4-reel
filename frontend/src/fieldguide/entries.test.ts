@@ -23,10 +23,11 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry and the a10 forwardref-everywhere React 19 entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry, the a10 forwardref-everywhere React 19 entry and the a11 analytics, effects-run-twice, proptypes/defaultProps and legacy-root React 19 entries', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
+    'analytics-sent-twice',
     'await-in-useeffect',
     'boundary-does-not-catch',
     'cannot-read-properties-of-undefined',
@@ -40,6 +41,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'effect-for-a-calculation',
     'effect-runs-every-render',
     'effect-uses-old-value',
+    'effects-run-twice-after-upgrade',
     'event-handler-type-errors',
     'everything-rerenders-when-typing',
     'focus-lost-after-close',
@@ -65,9 +67,11 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'optimistic-not-rolled-back',
     'page-reloads-on-submit',
     'props-copied-into-state',
+    'proptypes-defaultprops-ignored',
     'random-values-every-render',
     'ref-current-is-null',
     'removechild-crash',
+    'render-is-not-a-function',
     'renders-twice-in-dev',
     'reset-or-persist-wrong',
     'same-request-many-times',
@@ -97,7 +101,8 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'effects')) {
     expect(
       entry.lessons.some(
-        (lessonId) => lessonId === 'b18' || lessonId === 'b17' || lessonId === 'i02',
+        (lessonId) =>
+          lessonId === 'b18' || lessonId === 'b17' || lessonId === 'i02' || lessonId === 'a11',
       ),
     ).toBe(true);
   }
@@ -543,6 +548,48 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(resetEntry?.lessons).toContain('b16');
   expect(resetEntry?.causes).toHaveLength(2);
   expect(resetEntry?.demo).toBeDefined();
+  const analyticsEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'analytics-sent-twice',
+  );
+  expect(analyticsEntry?.category).toBe('effects');
+  expect(analyticsEntry?.plainSymptom).toBe(
+    'Analytics or a log is sent twice in development',
+  );
+  expect(analyticsEntry?.lessons).toEqual(['a11']);
+  expect(analyticsEntry?.causes).toHaveLength(2);
+  expect(analyticsEntry?.demo).toBeUndefined();
+  expect(analyticsEntry?.concepts).toEqual(['effects-sync']);
+  const effectsTwiceEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'effects-run-twice-after-upgrade',
+  );
+  expect(effectsTwiceEntry?.category).toBe('react-19');
+  expect(effectsTwiceEntry?.plainSymptom).toBe('Effects run twice after upgrading');
+  expect(effectsTwiceEntry?.lessons).toEqual(['a11']);
+  expect(effectsTwiceEntry?.causes).toHaveLength(2);
+  expect(effectsTwiceEntry?.demo?.good.id).toBe('good');
+  expect(effectsTwiceEntry?.demo?.bad.id).toBe('effect-not-idempotent');
+  expect(effectsTwiceEntry?.concepts).toEqual(['effects-sync']);
+  const defaultPropsEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'proptypes-defaultprops-ignored',
+  );
+  expect(defaultPropsEntry?.category).toBe('react-19');
+  expect(defaultPropsEntry?.plainSymptom).toBe(
+    'propTypes and defaultProps on function components ignored',
+  );
+  expect(defaultPropsEntry?.lessons).toEqual(['a11']);
+  expect(defaultPropsEntry?.causes).toHaveLength(2);
+  expect(defaultPropsEntry?.demo).toBeUndefined();
+  expect(defaultPropsEntry?.concepts).toEqual(['data-flow']);
+  const legacyRootEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'render-is-not-a-function',
+  );
+  expect(legacyRootEntry?.category).toBe('react-19');
+  expect(legacyRootEntry?.plainSymptom).toBe('ReactDOM.render is not a function');
+  expect(legacyRootEntry?.lessons).toEqual(['a11']);
+  expect(legacyRootEntry?.causes).toHaveLength(2);
+  expect(legacyRootEntry?.demo).toBeUndefined();
+  expect(legacyRootEntry?.concepts).toEqual(['ownership']);
+  expect(legacyRootEntry?.versions?.newIn19).toBe(true);
 });
 
 it('links the r05 review lesson from the four entries its checklist demonstrates', () => {
