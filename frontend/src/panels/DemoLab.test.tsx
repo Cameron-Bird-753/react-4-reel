@@ -285,6 +285,54 @@ it('shows StrictMode extra events with the dev-only suffix', async () => {
   );
 });
 
+// DemoLab puts StrictMode outside the Profiler, so React 19 runs the dev effect
+// cycle (setup -> cleanup -> setup), not only the extra render (engine-spec
+// sections 7 and 9). Lesson a11's Bad demo needs the two effect runs.
+it('runs the StrictMode effect cycle when StrictMode is on and one run when off', async () => {
+  render(<DemoLab Demo={StateAndEffect} controls={['strict']} />);
+  await screen.findByText('Count: 0');
+
+  type EffectEvent = {
+    kind: 'effect-run' | 'cleanup';
+    effect: number;
+    deps: 'mount' | 'none' | number[] | undefined;
+    devRerun: boolean | undefined;
+  };
+  const effectEvents = (): EffectEvent[] =>
+    labBus.getEvents().flatMap((event): EffectEvent[] => {
+      if (event.kind === 'effect-run') {
+        return [
+          { kind: event.kind, effect: event.effect, deps: event.deps, devRerun: event.devRerun },
+        ];
+      }
+      if (event.kind === 'cleanup') {
+        return [
+          { kind: event.kind, effect: event.effect, deps: undefined, devRerun: event.devRerun },
+        ];
+      }
+      return [];
+    });
+
+  await waitFor(() =>
+    expect(effectEvents()).toEqual([
+      { kind: 'effect-run', effect: 1, deps: 'mount', devRerun: undefined },
+      { kind: 'cleanup', effect: 1, deps: undefined, devRerun: true },
+      { kind: 'effect-run', effect: 1, deps: [], devRerun: true },
+    ]),
+  );
+  expect(labValues.getSnapshot().instances).toHaveLength(1);
+  expect(labBus.getEvents().some((event) => event.kind === 'unmount')).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
+  expect(await screen.findByRole('button', { name: 'StrictMode off' })).toBeTruthy();
+
+  await waitFor(() =>
+    expect(effectEvents()).toEqual([
+      { kind: 'effect-run', effect: 1, deps: 'mount', devRerun: undefined },
+    ]),
+  );
+});
+
 it('step mode queues new events and Next event reveals one at a time', async () => {
   render(<DemoLab Demo={StateAndEffect} controls={['step']} />);
   await screen.findByText('Count: 0');

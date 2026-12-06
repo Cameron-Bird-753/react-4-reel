@@ -397,9 +397,9 @@ it('getCurrentOwner is the instance inside an effect and its cleanup, null outsi
   expect(getCurrentOwner()).toBeNull();
 });
 
-// Order tests (engine-spec section 7). The Profiler is outside StrictMode,
-// exactly as DemoLab mounts a demo. React 19.3.1 calls onRender after the
-// layout effects and before the passive effects.
+// Order tests (engine-spec section 7). The Profiler is the root element here,
+// exactly as DemoLab mounts a demo with StrictMode off. React 19.3.1 calls
+// onRender after the layout effects and before the passive effects.
 it('emits the order React uses for mount, update and unmount (StrictMode off)', async () => {
   const Traced = traceComponent(StateAndEffect);
   const view = renderWithCommit(<Traced />);
@@ -426,9 +426,10 @@ it('emits the order React uses for mount, update and unmount (StrictMode off)', 
 });
 
 // React 19.3.1 deviates from engine-spec section 7 here: when the StrictMode
-// subtree sits below a <Profiler onRender> (DemoLab's shape), React still calls
-// the component twice per render but does NOT run the mount effects a second
-// time (setup -> cleanup -> setup). Following React: only the extra render is
+// subtree sits below a <Profiler onRender>, React still calls the component
+// twice per render but does NOT run the mount effects a second time
+// (setup -> cleanup -> setup). That is not DemoLab's shape: DemoLab puts
+// StrictMode outside the Profiler. Following React: only the extra render is
 // a dev-only re-run, and the simulation never emits `unmount`.
 it('marks only StrictMode’s extra render when the Profiler is outside StrictMode', async () => {
   const Traced = traceComponent(StateAndEffect);
@@ -464,8 +465,8 @@ it('marks only StrictMode’s extra render when the Profiler is outside StrictMo
 
 // Proof that the dev-only marking itself is right: React 19.3.1 does run the
 // StrictMode effect simulation when StrictMode is an ancestor of the
-// Profiler. The cleanup and the re-run are dev-only; the simulation still
-// never emits `unmount`.
+// Profiler - DemoLab's shape with StrictMode on. The cleanup and the re-run
+// are dev-only; the simulation still never emits `unmount`.
 it('marks StrictMode’s simulated cleanup and re-run as dev-only', async () => {
   const Traced = traceComponent(StateAndEffect);
   const view = render(
