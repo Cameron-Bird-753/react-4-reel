@@ -89,7 +89,13 @@ it('the Bad javascript: URL demo shows the href React replaced', async () => {
   mount(javascriptUrlVariant);
 
   // The demo reads the rendered href back; React 19 replaced the javascript: URL.
-  expect(await screen.findByText(/React has blocked a javascript: URL/)).toBeDefined();
+  // StrictMode now runs the effect cycle in the lab, so the effect sets the same
+  // text twice (two Timeline lines); the demo's own <code> line is the one that
+  // shows what the DOM got.
+  const rendered = await screen.findByText(/React has blocked a javascript: URL/, {
+    selector: 'code',
+  });
+  expect(rendered).toBeDefined();
   const link = screen.getByRole('link', { name: 'Open the message link' });
   expect(link.getAttribute('href')).toContain('React has blocked a javascript: URL');
 });
