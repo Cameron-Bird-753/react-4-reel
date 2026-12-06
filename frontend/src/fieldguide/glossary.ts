@@ -1221,6 +1221,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The object a React 19 form action receives; formData.get(name) returns the field value as a string or File, and null when the field is absent, so the handler reads it instead of a submit event.',
   },
+  'external-store': {
+    term: 'External store',
+    plain: 'State that lives outside React, like a live feed or a small module of your own, which tells React when it changes.',
+    technical:
+      'State held outside React that exposes a subscribe function (listener -> unsubscribe) and a snapshot function; useSyncExternalStore connects a component to it, reads the snapshot during render and re-checks it before committing.',
+  },
+  subscribe: {
+    term: 'Subscribe',
+    plain: 'The function that says “tell me when this store changes” and returns the way to stop being told.',
+    technical:
+      'A store function that registers a listener and returns an unsubscribe function; useSyncExternalStore calls it in an effect and calls the returned function in the cleanup, the same cleanup shape as an effect.',
+  },
+  'snapshot-function': {
+    term: 'Snapshot function',
+    plain: 'The function a store gives React to read its current value.',
+    technical:
+      'The getSnapshot argument of useSyncExternalStore; React calls it during render and again before committing, and it must return the same value with Object.is until the store changes.',
+  },
+  tearing: {
+    term: 'Tearing',
+    plain: 'Two parts of one screen showing different values of the same live data at the same moment.',
+    technical:
+      'A commit in which two components show different versions of one external store; useSyncExternalStore prevents it by re-reading the snapshot before committing and re-rendering if the store moved.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
