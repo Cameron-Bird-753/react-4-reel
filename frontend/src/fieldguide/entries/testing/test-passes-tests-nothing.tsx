@@ -69,7 +69,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Read the third test: it clicks "Load cart" and immediately expects the empty total already on screen.',
             'There is no await, findBy or waitFor, so the assertion runs before any async result could arrive.',
-            'The test passes when the load is broken and would fail only if the pre-load state disappeared first, which is the wrong thing to check.',
+            'The test passes because the empty state is already on screen; it never checks the result of the load at all.',
           ],
         },
         {
