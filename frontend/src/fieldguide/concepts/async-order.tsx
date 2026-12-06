@@ -1,6 +1,8 @@
 // Concept card: async order (docs/architecture/lesson-spec.md section 10,
 // curriculum.md "Core mental models" item 7). Lesson b04 is the first lesson
-// that links here; b19 is named as the later effects case without a link.
+// that links here; b19 is named as the later effects case without a link, and
+// a06 links it for a promise read during render (lessons-m15-spec.md section
+// a06 "Concept: link async-order").
 import type { ConceptCard } from '../concepts';
 import { Term } from '../Term';
 
@@ -68,7 +70,7 @@ const asyncOrderCard: ConceptCard = {
   Plain,
   Technical,
   Visual,
-  lessons: ['b04'],
+  lessons: ['b04', 'a06'],
 };
 
 export default asyncOrderCard;

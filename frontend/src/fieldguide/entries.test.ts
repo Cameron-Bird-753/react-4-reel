@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the i10 whole-page blank and boundary-does-not-catch error entries and the i11 layout-flicker rendering entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the i10 whole-page blank and boundary-does-not-catch error entries and the i11 layout-flicker rendering entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -76,6 +76,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'stack-trace-reading',
     'state-leaks-wrong-item',
     'subtree-resets-focus-lost',
+    'suspends-forever',
     'too-many-re-renders',
     'ts-happy-app-crashes',
     'two-displays-disagree',
@@ -129,6 +130,15 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(typingFeelsSlowEntry?.demo?.good.id).toBe('good');
   expect(typingFeelsSlowEntry?.demo?.bad.id).toBe('blocking-filter');
   expect(typingFeelsSlowEntry?.concepts).toEqual([]);
+  const suspendsForeverEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'suspends-forever',
+  );
+  expect(suspendsForeverEntry?.plainSymptom).toBe('Loading never ends with Suspense');
+  expect(suspendsForeverEntry?.category).toBe('async');
+  expect(suspendsForeverEntry?.lessons).toEqual(['a06']);
+  expect(suspendsForeverEntry?.causes).toHaveLength(1);
+  expect(suspendsForeverEntry?.demo).toBeUndefined();
+  expect(suspendsForeverEntry?.concepts).toEqual(['async-order']);
   const handlerEntry = fieldGuideEntries.find((entry) => entry.id === 'handler-fires-many-times');
   expect(handlerEntry?.lessons).toContain('b18');
   expect(handlerEntry?.lessons).toContain('i09');
