@@ -35,7 +35,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['semantic-dom'],
-  lessons: ['b14'],
+  lessons: ['b14', 'a12'],
   learnMore: `I am learning React (beginner level). Explain why a placeholder is not a label. I understand components, props, state, event handlers and JSX.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a placeholder used as the only label, and a label that is not associated with the input), and what goes wrong in each (what the user would see or hear, and why).

@@ -42,7 +42,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodMetricsVariant, bad: effectCopyVariant },
   concepts: ['ownership'],
-  lessons: ['a08'],
+  lessons: ['a08', 'a12'],
   learnMore: `I am learning React (advanced level). Explain why two widgets show different values for a moment during a fast update. I understand state, effects, subscriptions and the commit phase.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (copying a store into state in an effect, and keeping a separate copy per widget), and what goes wrong in each (what the user would see, and why).

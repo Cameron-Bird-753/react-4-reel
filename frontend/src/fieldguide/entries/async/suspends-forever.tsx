@@ -44,7 +44,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['async-order'],
-  lessons: ['a06'],
+  lessons: ['a06', 'a12'],
   learnMore: `I am learning React (advanced level). Explain why a Suspense fallback can stay forever when a component creates a new promise on every render. I understand components, props, state, rendering, Suspense, use and promises.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

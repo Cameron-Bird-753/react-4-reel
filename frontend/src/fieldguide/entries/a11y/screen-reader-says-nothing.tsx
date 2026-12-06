@@ -36,7 +36,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['semantic-dom'],
-  lessons: ['b14'],
+  lessons: ['b14', 'a12'],
   learnMore: `I am learning React (beginner level). Explain why a screen reader says nothing useful about a button. I understand components, props, state, event handlers and JSX.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a div with onClick, and an icon-only button with no accessible name), and what goes wrong in each (what the user would hear, and why).

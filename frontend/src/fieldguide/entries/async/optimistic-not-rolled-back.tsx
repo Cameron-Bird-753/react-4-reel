@@ -66,7 +66,7 @@ async function saveName(previous, formData) {
     source: 'https://react.dev/reference/react/useOptimistic',
   },
   concepts: ['async-order'],
-  lessons: ['a07'],
+  lessons: ['a07', 'a12'],
   learnMore: `I am learning React (advanced level). Explain why an optimistic update is not rolled back when a save fails. I understand state, controlled inputs, promises and async functions.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a missing restore in the catch block, and a failed action that returns no committed value), and what goes wrong in each (what the user would see, and why).

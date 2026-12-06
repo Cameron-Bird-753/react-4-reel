@@ -76,7 +76,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodFilterVariant, bad: blockingFilterVariant },
   concepts: [],
-  lessons: ['a05'],
+  lessons: ['a05', 'a12'],
   learnMore: `I am learning React (advanced level). Explain why typing feels slow in a React filter and how useDeferredValue and useTransition fix it. I understand components, props, state, rendering, the commit phase and keys.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (the heavy list rebuilt on every keystroke, and the input's own state put in a transition), and what goes wrong in each (what the user would see, and why).
