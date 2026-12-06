@@ -4,6 +4,10 @@
 // reaches the browser's window. The demo adds a window error listener in an
 // effect to show that message and to keep the test run quiet
 // (docs/architecture/lessons-m14-spec.md section i10).
+// The effect also sets a "Window listener: ready" marker once the listener is
+// attached: DemoLab mounts the demo in its own root outside the test's `act`,
+// so the button can be on screen before the effect has run. Tests (and
+// learners) must not click Send before that marker says the demo is listening.
 import { Component, useEffect, useState } from '@lab/react';
 import type { ReactNode } from 'react';
 
@@ -56,6 +60,7 @@ function SendWidget() {
 
 export function BoundaryMissesHandler() {
   const [reached, setReached] = useState('');
+  const [listening, setListening] = useState(false);
 
   useEffect(() => {
     function onWindowError(event: ErrorEvent) {
@@ -68,6 +73,9 @@ export function BoundaryMissesHandler() {
     }
 
     window.addEventListener('error', onWindowError);
+    // Set only after the listener is attached: the marker tells tests and
+    // learners that a click on Send now reaches this demo's listener.
+    setListening(true);
     return () => window.removeEventListener('error', onWindowError);
   }, []);
 
@@ -82,6 +90,7 @@ export function BoundaryMissesHandler() {
       <HandlerBoundary>
         <SendWidget />
       </HandlerBoundary>
+      <p>{listening ? 'Window listener: ready' : 'Window listener: starting'}</p>
       <p role="status">
         {reached === ''
           ? 'Reached window, not the boundary: (nothing yet)'
