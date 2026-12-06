@@ -14,3 +14,4 @@ Goal: Lessons a01-a12 from `docs/architecture/curriculum.md`, track `advanced`, 
 
 Decisions made in this phase: lesson designs live in the battle's `docs/architecture/lessons-<battle>-spec.md`.
 Open questions: none.
+Battle r4r-m15-advanced done: PRs #128, #129, #130, #131, #132, #133
