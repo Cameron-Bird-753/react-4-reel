@@ -104,18 +104,12 @@ it('the effect-not-idempotent demo sends two events with StrictMode on (E2E wron
   });
 
   const firstRoot = document.querySelector('.demo-root');
-  // Keep one act open across the variant switch and the new root's first
-  // renders, so the new session settles before the test reads it.
-  await act(async () => {
-    fireEvent.click(
-      screen.getByRole('radio', {
-        name: 'Bad: an analytics effect that is not idempotent',
-      }),
-    );
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 100);
-    });
-  });
+
+  fireEvent.click(
+    screen.getByRole('radio', {
+      name: 'Bad: an analytics effect that is not idempotent',
+    }),
+  );
 
   // A variant switch starts a new DemoLab session; wait for its new root
   // before reading the demo it renders.
@@ -124,7 +118,10 @@ it('the effect-not-idempotent demo sends two events with StrictMode on (E2E wron
     expect(root).not.toBeNull();
     expect(root).not.toBe(firstRoot);
   });
-  const demoRoot = document.querySelector('.demo-root') as HTMLElement;
+  const demoRoot = document.querySelector<HTMLElement>('.demo-root');
+  if (demoRoot === null) {
+    throw new Error('the effect-not-idempotent demo root is missing');
+  }
 
   expect(
     await within(demoRoot).findByRole('heading', {
