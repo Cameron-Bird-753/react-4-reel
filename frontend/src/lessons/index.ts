@@ -43,6 +43,7 @@ import { a03Lesson } from './advanced/a03-react-compiler';
 import { a04Lesson } from './advanced/a04-batching';
 import { a05Lesson } from './advanced/a05-transitions';
 import { a06Lesson } from './advanced/a06-suspense-use';
+import { a07Lesson } from './advanced/a07-actions';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
 // `index.tsx` below and appending it to `lessons`; each lesson folder lives at
@@ -93,6 +94,7 @@ export const lessons: Lesson[] = [
   a04Lesson,
   a05Lesson,
   a06Lesson,
+  a07Lesson,
 ];
 
 export function findLesson(id: string): Lesson | undefined {
