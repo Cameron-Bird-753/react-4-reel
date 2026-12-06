@@ -297,6 +297,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and it noops with a warning during render, in an effect or in a class lifecycle method.',
   },
+  transition: {
+    term: 'Transition',
+    plain: 'An update React is allowed to do after the urgent work, such as the typing that started it.',
+    technical:
+      'An update scheduled inside startTransition or a useTransition startTransition callback; React renders it in the background, may interrupt or discard that render, and keeps the previous UI until it commits.',
+  },
+  'deferred-value': {
+    term: 'Deferred value',
+    plain: 'A copy of a value that React may show a little late while the expensive part of the screen catches up.',
+    technical:
+      'The value returned by useDeferredValue: during an urgent update it is the previous value, and React then re-renders in the background with the new one, so consumers can use the old result without blocking the urgent commit.',
+  },
+  'concurrent-rendering': {
+    term: 'Concurrent rendering',
+    plain: 'React preparing the next screen in the background while the current one stays usable.',
+    technical:
+      'The renderer working on updates that it can interrupt, restart or throw away before commit; transitions and deferred values opt work into it in React 18 and 19, but the JavaScript still runs on the main thread.',
+  },
+  'is-pending': {
+    term: 'isPending',
+    plain: 'A true/false flag that says a non-urgent update is still on its way.',
+    technical:
+      'The boolean returned by useTransition; it is true from the start of its transition until the transition result commits, so the UI can show a pending hint while keeping the previous content.',
+  },
   'single-source-of-truth': {
     term: 'Single source of truth',
     plain: 'One place keeps a value, and every display reads that one place.',
