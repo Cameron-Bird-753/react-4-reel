@@ -285,6 +285,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'React grouping state updates made in the same tick into a single render; event-handler updates are batched in 18 and 19 alike, and automatic batching outside event handlers has applied since React 18.',
   },
+  'automatic-batching': {
+    term: 'Automatic batching',
+    plain: 'React collecting updates from a timer or a promise into one render, without you asking for it.',
+    technical:
+      'Batching that applies to every update queued in a tick, not only updates made in a React event handler; React 18 extended it to timeouts and promise continuations.',
+  },
+  'flush-sync': {
+    term: 'flushSync',
+    plain: 'A call that tells React to render and update the screen right now instead of waiting for the rest of the event.',
+    technical:
+      'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and it noops with a warning during render, in an effect or in a class lifecycle method.',
+  },
   'single-source-of-truth': {
     term: 'Single source of truth',
     plain: 'One place keeps a value, and every display reads that one place.',
