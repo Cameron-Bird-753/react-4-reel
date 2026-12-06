@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries and the i11 layout-flicker rendering entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry and the a10 forwardref-everywhere React 19 entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -44,6 +44,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'everything-rerenders-when-typing',
     'focus-lost-after-close',
     'focus-outline-gone',
+    'forwardref-everywhere',
     'function-shows-old-value',
     'handler-fires-many-times',
     'hooks-count-changed',
@@ -385,8 +386,17 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   const domChangeEntry = fieldGuideEntries.find((entry) => entry.id === 'dom-change-undone');
   expect(domChangeEntry?.category).toBe('dom-refs');
   expect(domChangeEntry?.lessons).toContain('b11');
+  expect(domChangeEntry?.lessons).toContain('a10');
   expect(domChangeEntry?.causes).toHaveLength(2);
   expect(domChangeEntry?.demo).toBeDefined();
+  const forwardRefEntry = fieldGuideEntries.find(
+    (entry) => entry.id === 'forwardref-everywhere',
+  );
+  expect(forwardRefEntry?.category).toBe('react-19');
+  expect(forwardRefEntry?.lessons).toEqual(['a10']);
+  expect(forwardRefEntry?.causes).toHaveLength(2);
+  expect(forwardRefEntry?.demo).toBeUndefined();
+  expect(forwardRefEntry?.concepts).toEqual(['semantic-dom']);
   const removeChildEntry = fieldGuideEntries.find((entry) => entry.id === 'removechild-crash');
   expect(removeChildEntry?.category).toBe('dom-refs');
   expect(removeChildEntry?.lessons).toContain('b11');

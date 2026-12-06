@@ -64,7 +64,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodPanelVariant, bad: reactOverwritesVariant },
   concepts: ['ownership'],
-  lessons: ['b11'],
+  lessons: ['b11', 'a10'],
   learnMore: `I am learning React (beginner level). Explain why a DOM change made by hand disappears on the next render and how to work with React instead. I understand components, props, state and the render/commit split.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (writing text or classes by hand, and a widget that owns a React-rendered node), and what goes wrong in each (what the user would see, and why).
