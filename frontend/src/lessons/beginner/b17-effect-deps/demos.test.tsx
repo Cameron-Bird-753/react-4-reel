@@ -142,7 +142,9 @@ it('the missing-dep clock still adds 1 after choosing 5 s', async () => {
   });
   expect(screen.getByText('Clock: 3 s')).toBeDefined();
   expect(screen.getByText('Effect still adds: 1 s')).toBeDefined();
-  expect(effectRunsOnBus('MissingDepClock')).toBe(1);
+  // StrictMode now runs the effect cycle in the lab (setup -> cleanup -> setup),
+  // so the mount effect runs twice; the missing step is still the bug.
+  expect(effectRunsOnBus('MissingDepClock')).toBe(2);
 });
 
 it('the object-in-deps demo shows the stop message after 50 runs', async () => {

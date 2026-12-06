@@ -132,11 +132,11 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
     // StrictMode simulation) bumps the generation and cancels it.
     //
     // React 19.3.1 note (engine-spec section 7): StrictMode runs the mount
-    // effects twice (setup -> cleanup -> setup) only when StrictMode is an
-    // ancestor of the effects. In DemoLab's shape, where the `<Profiler>` is
-    // outside `<StrictMode>`, React calls the component twice but does not
-    // simulate the effect cycle; the generation check still keeps a cancelled
-    // `unmount` out of the bus in either shape.
+    // effects twice (setup -> cleanup -> setup) when StrictMode is an ancestor
+    // of the effects. DemoLab's shape does that: `<StrictMode>` wraps the
+    // `<Profiler>`, so React both calls the component twice and simulates the
+    // effect cycle. The generation check still keeps a cancelled `unmount` out
+    // of the bus.
     const generationRef = React.useRef(0);
     React.useLayoutEffect(() => {
       pendingRenderRef.current = false;

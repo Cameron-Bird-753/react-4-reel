@@ -19,10 +19,12 @@ function Plain() {
         amount.
       </p>
       <p>
-        An effect is like that standing order. It runs once after the component
+        An effect is like that standing order. It runs after the component
         appears, and then it can keep running on its own: a timer ticking, a
-        listener waiting, a request coming back. The list at the end of the
-        effect, the dependency array, is the part of the order that says what
+        listener waiting, a request coming back. In development, StrictMode runs
+        it twice as a check, with a cleanup in between; the Timeline marks the
+        second run dev-only, and production runs it once. The list at the end of
+        the effect, the dependency array, is the part of the order that says what
         the effect reads. React reads that list to decide when the order has to
         be repeated with new numbers.
       </p>
@@ -46,10 +48,13 @@ function Technical() {
         <Term id="dependency-array">dependency array</Term>, lists every value
         from the component that the effect reads. React compares each entry with
         the previous run using <code>Object.is</code>: the effect runs on mount,
-        and then again only when one of those entries changed. With no second
-        argument, React has no list, so the effect runs after every commit; with
-        an empty array it never re-runs, so it must not read anything that can
-        change.
+        and then again only when one of those entries changed. In development
+        StrictMode also runs the mount pass a second time (setup, cleanup,
+        setup), which the Timeline marks dev-only. With no second argument,
+        React has no list, so the effect runs after every commit; with an empty
+        array it never re-runs on a dependency change (development's simulated
+        second pass is the only extra run), so it must not read anything that
+        can change.
       </p>
       <p>
         Every run sees the values of the render that scheduled it. A missing
@@ -103,8 +108,8 @@ function WhatBreaks() {
         &quot;Tick every&quot; to 5 s. The select and the line &quot;Tick
         every: 5 s&quot; update, but the clock still adds 1 every second and the
         line &quot;Effect still adds: 1 s&quot; does not move. The Timeline shows
-        the effect&apos;s only line as <code>effect run MissingDepClock#1 (first
-        run)</code>: no <code>deps changed</code> line appears after the change.
+        the mount run and its dev-only StrictMode re-run, but no{' '}
+        <code>deps changed</code> line appears after the change.
       </p>
       <p>
         Why: the effect reads <code>step</code>, but the dependency array is
@@ -144,7 +149,7 @@ export const b17Lesson: Lesson = {
   lab: 'clock',
   title: 'useEffect 1: mount and dependencies',
   plainGoal:
-    'Watch when an effect runs: once on mount and again when a value it reads changes. The Bad variants run it on every render, keep an old value, and loop on a new object.',
+    'Watch when an effect runs: on mount (twice in development StrictMode) and again when a value it reads changes. The Bad variants run it on every render, keep an old value, and loop on a new object.',
   variants: b17Variants,
   controls: ['mount', 'strict', 'step'],
   Plain,
@@ -154,10 +159,10 @@ export const b17Lesson: Lesson = {
     {
       tool: 'Timeline: "deps changed" lines (with Pause)',
       steps: [
-        'In the Good variant, open the Timeline and press Pause, then step through the lines: the effect has one "first run" line on mount, and ticking the clock adds only render, commit and setState lines.',
+        'In the Good variant, open the Timeline and press Pause, then step through the lines: the effect has one "first run" line on mount plus StrictMode\'s dev-only re-run and cleanup, and ticking the clock adds only render, commit and setState lines.',
         'Change the step to 5 s: a new "effect run StepClock#1 (deps changed: 0)" line appears after the render that changed the select, plus a cleanup for the old interval.',
         'In the Bad "no dependency array" variant, every tick adds an "effect run ... (no deps array)" line, so the list grows with the clock.',
-        'In the Bad "missing dependency" variant, changing the step adds no effect run line at all: the old line is still the only one.',
+        'In the Bad "missing dependency" variant, changing the step adds no effect run line at all: the only effect-run lines are the mount run and its dev-only StrictMode re-run.',
       ],
     },
     {
@@ -171,8 +176,8 @@ export const b17Lesson: Lesson = {
     {
       tool: 'Console logs in the effect',
       steps: [
-        'Add console.log("effect", step) as the first line inside the Good effect (in your own copy) and open the Console: it prints once on mount, not on every tick, and again only when the step changes.',
-        'In the Bad "missing dependency" variant the same log would print once with 1 and never again, while the select shows 5: the running effect is stuck on the first value.',
+        'Add console.log("effect", step) as the first line inside the Good effect (in your own copy) and open the Console: it prints on mount (twice in development StrictMode), not on every tick, and again only when the step changes.',
+        'In the Bad "missing dependency" variant the same log would print twice with 1 at mount and never again, while the select shows 5: the running effect is stuck on the first value.',
         'In the Bad "no dependency array" variant the log prints after every tick, one line per second.',
       ],
     },

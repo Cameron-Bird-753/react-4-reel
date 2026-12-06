@@ -4,8 +4,11 @@
 // revealed count.
 //
 // The demo never renders inside the app's root: every session appends a fresh
-// child `div` to the container and creates a new React root on it, with a
-// `<Profiler>` above `<StrictMode>` (DemoLab's shape, engine-spec section 7).
+// child `div` to the container and creates a new React root on it. With
+// StrictMode on, `<StrictMode>` is outside `<Profiler id="demo">` (DemoLab's
+// shape, engine-spec section 7), so React 19's dev StrictMode runs the mount
+// effect cycle (setup -> cleanup -> setup) instead of only calling the
+// component twice. With StrictMode off the `<Profiler>` is the root element.
 // The root unmount is deferred to a microtask, so it never runs during a
 // render, and a session's teardown only touches the root and child it owns.
 
@@ -113,15 +116,17 @@ function startSession(
   };
 
   root.render(
-    <Profiler id="demo" onRender={onRender}>
-      {strict ? (
-        <StrictMode>
+    strict ? (
+      <StrictMode>
+        <Profiler id="demo" onRender={onRender}>
           <Traced />
-        </StrictMode>
-      ) : (
+        </Profiler>
+      </StrictMode>
+    ) : (
+      <Profiler id="demo" onRender={onRender}>
         <Traced />
-      )}
-    </Profiler>,
+      </Profiler>
+    ),
   );
 
   sessionRef.current = { child, root, stopTracking };
