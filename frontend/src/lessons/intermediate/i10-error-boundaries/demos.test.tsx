@@ -95,6 +95,10 @@ it('the one-boundary-for-all variant replaces every widget with one fallback', a
 it('the boundary-misses-handler variant leaves the fallback empty and reaches the window', async () => {
   renderDemo(boundaryMissesHandlerVariant.Demo);
   await screen.findByRole('heading', { name: 'Composer' });
+  // DemoLab mounts the demo in its own root outside act, so the heading can be
+  // on screen before the demo's effect attaches the window listener. Wait for
+  // the demo's marker so the click below cannot outrun the listener.
+  await screen.findByText('Window listener: ready');
 
   expect(screen.getByText('Reached window, not the boundary: (nothing yet)')).toBeDefined();
 
