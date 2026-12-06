@@ -479,7 +479,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'focus-lost-after-close',
   );
   expect(focusLostEntry?.category).toBe('a11y');
-  expect(focusLostEntry?.lessons).toEqual(['i04', 'i12']);
+  expect(focusLostEntry?.lessons).toEqual(['i04', 'i12', 'a09']);
   expect(focusLostEntry?.causes).toHaveLength(2);
   expect(focusLostEntry?.demo).toBeUndefined();
   const tabEntry = fieldGuideEntries.find((entry) => entry.id === 'cant-reach-with-tab');

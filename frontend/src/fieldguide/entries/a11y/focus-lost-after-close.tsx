@@ -1,5 +1,5 @@
-// Field Guide entry: focus lost after closing a dialog (lesson i04,
-// docs/architecture/lesson-spec.md section 11 and the seed line "Focus lost
+// Field Guide entry: focus lost after closing a dialog (lessons i04, i12 and
+// a09; docs/architecture/lesson-spec.md section 11 and the seed line "Focus lost
 // after closing a dialog / deleting an item -> no focus management"). No demo:
 // the section lists the entry without one; the i04 demos are named in the
 // how-to-confirm steps.
@@ -57,7 +57,7 @@ const entry: FieldGuideEntry = {
     },
   ],
   concepts: ['semantic-dom'],
-  lessons: ['i04', 'i12'],
+  lessons: ['i04', 'i12', 'a09'],
   learnMore: `I am learning React (intermediate level). Explain focus management for dialogs: moving focus in, trapping Tab, closing on Escape and returning focus to the opener. I understand useRef, DOM refs, effects and the Accessibility pane.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (no focus return at all, and returning focus too early), and what goes wrong in each (what the user would see, and why).

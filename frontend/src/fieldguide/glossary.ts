@@ -591,6 +591,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The bubble phase of event dispatch calls listeners on the target and then on each ancestor; event.target stays the clicked node while event.currentTarget is the node whose listener is running.',
   },
+  portal: {
+    term: 'Portal',
+    plain: 'A way to draw part of a component somewhere else on the page while keeping it part of that component.',
+    technical:
+      'The result of createPortal(children, domNode): the DOM nodes are inserted under domNode, but the elements stay in the React tree of the component that called createPortal, so React events from them bubble to that component\'s React ancestors.',
+  },
+  'event-bubbling': {
+    term: 'Event bubbling',
+    plain: 'A click travels from the thing you clicked up to its parents, and React sends it up its own component tree as well.',
+    technical:
+      'The bubble phase of DOM event dispatch, plus React\'s synthetic events, which propagate from the target up the React tree; a portal renders elsewhere in the DOM but still bubbles to the React parent that rendered it, so the DOM parent chain and the React parent chain can differ.',
+  },
   'event-delegation': {
     term: 'Event delegation',
     plain: 'One listener on a parent handles clicks from many children.',
@@ -806,6 +818,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The name a screen reader reads for a control, such as "Add to cart".',
     technical:
       'The name computed for an element by the accessibility API from its content, an associated label, or aria-label and aria-labelledby.',
+  },
+  'modal-dialog': {
+    term: 'Modal dialog',
+    plain: 'A dialog that takes over the page until the user closes it, so the controls behind it cannot be used.',
+    technical:
+      'A dialog that is modal: role="dialog" with aria-modal="true", a labelled title, focus moved inside it, Tab kept inside it, Escape to close and focus returned to the opener; the ARIA attributes describe the state, and the focus behaviour is application code.',
+  },
+  'aria-modal': {
+    term: 'aria-modal',
+    plain: 'A note to screen readers that the page behind this dialog is inactive while the dialog is open.',
+    technical:
+      'The aria-modal="true" attribute on an element with role="dialog"; it tells assistive technology that content outside the dialog should be treated as inert, but it does not move focus, trap Tab or hide the rest of the page from the keyboard.',
   },
   role: {
     term: 'Role',
