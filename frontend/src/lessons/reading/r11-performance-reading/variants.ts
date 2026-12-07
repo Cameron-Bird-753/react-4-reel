@@ -18,19 +18,19 @@ export const goodCostReaderVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [32, 63],
+      lines: [36, 67],
       note: 'the five cost sources the reader checks before running the fixture',
     },
     {
-      lines: [79, 102],
+      lines: [83, 107],
       note: 'the live copy of the fixture: a render counter, one string prop and the filter run in render',
     },
     {
-      lines: [116, 142],
+      lines: [120, 143],
       note: 'the first keystroke records the base count, and the check compares renders per keystroke with the estimate',
     },
     {
-      lines: [210, 210],
+      lines: [214, 214],
       note: 'the same component runs live beside the worksheet, so the estimate is checked, not guessed',
     },
   ],
@@ -46,23 +46,23 @@ export const hiddenCostsVariant: Variant = {
   source: badSource,
   highlights: [
     {
-      lines: [40, 53],
+      lines: [40, 59],
       note: 'cost 1: the whole list is copied, sorted and filtered while the board renders',
     },
     {
-      lines: [73, 91],
+      lines: [75, 85],
       note: 'cost 3: the row is memoised, but the parent passes a new style object each render',
     },
     {
-      lines: [93, 131],
+      lines: [95, 134],
       note: 'the four hidden costs the viewer reveals, each tied to a counter on screen',
     },
     {
-      lines: [147, 156],
+      lines: [149, 159],
       note: 'cost 4: two effects copy state into state, and cost 2: a new context value object during render',
     },
     {
-      lines: [179, 184],
+      lines: [182, 187],
       note: 'the provider and the inline style prop, the two lines that make the context and the memo row costly',
     },
   ],
