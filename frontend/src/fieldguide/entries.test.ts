@@ -30,6 +30,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'analytics-sent-twice',
     'await-in-useeffect',
     'boundary-does-not-catch',
+    'browser-extension-breaks-page',
     'cannot-read-properties-of-undefined',
     'cant-reach-with-tab',
     'clock-runs-faster',
