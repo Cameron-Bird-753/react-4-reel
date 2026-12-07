@@ -20,6 +20,10 @@ function codeText(): string {
   return document.querySelector('.code-viewer')?.textContent ?? '';
 }
 
+function brokeText(): string {
+  return document.querySelector('.variant-broke')?.textContent ?? '';
+}
+
 beforeEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, '', '#/');
@@ -197,8 +201,42 @@ it('asks a variant prediction before mounting the demo on the lesson page', asyn
   expect(screen.getByRole('status').textContent).toContain('Correct');
 });
 
-it('resets the page state when the hash moves to another lesson', async () => {
-  const secondLesson: Lesson = {
+it('breaks the Good variant, follows it in the URL and fixes it back to Good', async () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+  await screen.findByText('Good demo count: 0');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Break it' }));
+  fireEvent.click(screen.getByRole('button', { name: /no cleanup/ }));
+
+  expect(screen.getByRole('radio', { name: 'Bad: no cleanup' })).toHaveProperty('checked', true);
+  expect(window.location.hash).toBe('#/lesson/b99?v=bad-no-cleanup');
+  expect(brokeText()).toContain('You broke: no cleanup');
+  expect(screen.getByRole('button', { name: 'Diff vs Good' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+  expect(document.querySelectorAll('[data-diff]').length).toBeGreaterThan(0);
+  expect(await screen.findByText('Bad demo count: 0')).toBeTruthy();
+
+  // An outside `?v=` change is not Break it: the state clears with it.
+  goTo('#/lesson/b99?v=bad-index-key');
+  expect(brokeText()).toBe('');
+  expect(screen.getByRole('radio', { name: 'Bad: index keys' })).toHaveProperty('checked', true);
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Good: with cleanup' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Break it' }));
+  fireEvent.click(screen.getByRole('button', { name: /no cleanup/ }));
+  expect(brokeText()).toContain('You broke: no cleanup');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Fix it' }));
+
+  expect(screen.getByRole('radio', { name: 'Good: with cleanup' })).toHaveProperty('checked', true);
+  expect(window.location.hash).toBe('#/lesson/b99?v=good');
+  expect(brokeText()).toBe('');
+  expect(codeText()).toContain('Good demo count');
+});
+
+it('resets the page state when the hash moves to another lesson', async () => {  const secondLesson: Lesson = {
     ...fixtureLesson,
     id: 'b98',
     title: 'Second fixture lesson',

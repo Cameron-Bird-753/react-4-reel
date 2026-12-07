@@ -2,9 +2,13 @@
 // with `predict` on the demo column asks the question first, the demo mounts
 // only after a choice, and the result says correct or incorrect in words. The
 // Field Guide uses VariantView without `predict`, so it never hides its demo.
+// Break it (practice-spec section 4): a Good variant lists the Bad variants as
+// mistakes, choosing one selects it with the diff on and says "You broke".
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { getPredictFirst } from '../app/practiceProgress';
+import { fixtureEntries } from '../fieldguide/__fixtures__/fieldGuideFixtures';
 import type { Variant } from './types';
 import { VariantView } from './VariantView';
 
@@ -140,3 +144,81 @@ it('never asks when the caller does not pass predict (the Field Guide)', async (
   expect(screen.queryByText(QUESTION)).toBeNull();
   expect(await screen.findByText('Bad demo running')).toBeDefined();
 });
+
+const ENTRY_NAME = 'Clock runs faster each time it is reopened';
+
+// The real pages own the selection, so Break it needs the same controlled
+// wrapper: clicking a mistake or Fix it must move `selectedId`.
+function BreakHarness() {
+  const [selectedId, setSelectedId] = useState('good');
+  return (
+    <VariantView
+      variants={variants}
+      selectedId={selectedId}
+      onSelect={setSelectedId}
+      entries={fixtureEntries}
+    />
+  );
+}
+
+function diffMarkCount(): number {
+  return document.querySelectorAll('[data-diff]').length;
+}
+
+// The line lives inside the summary box, next to the Fix it button.
+function brokeText(): string {
+  return document.querySelector('.variant-broke')?.textContent ?? '';
+}
+
+it('lists the Bad variants as mistakes on a Good variant, with the Field Guide entry name', () => {
+  render(<BreakHarness />);
+
+  const toggle = screen.getByRole('button', { name: 'Break it' });
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+  fireEvent.click(toggle);
+
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText('Pick a mistake to apply to the Good variant:')).toBeDefined();
+  const mistake = screen.getByRole('button', { name: /the bad one/ });
+  expect(mistake.textContent).toContain(ENTRY_NAME);
+});
+
+it('applies the chosen mistake with the diff on and says You broke, and Fix it returns to Good', () => {
+  render(<BreakHarness />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Break it' }));
+  fireEvent.click(screen.getByRole('button', { name: /the bad one/ }));
+
+  expect(screen.getByRole('radio', { name: 'Bad: the bad one' })).toHaveProperty('checked', true);
+  expect(brokeText()).toContain('You broke: the bad one');
+  expect(screen.getByRole('button', { name: 'Diff vs Good' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+  expect(diffMarkCount()).toBeGreaterThan(0);
+  expect(
+    document.querySelector('[data-diff="changed"], [data-diff="added"]')?.textContent,
+  ).toMatch(/[+~]/);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Fix it' }));
+
+  expect(screen.getByRole('radio', { name: 'Good: the good one' })).toHaveProperty('checked', true);
+  expect(brokeText()).toBe('');
+  expect(diffMarkCount()).toBe(0);
+  expect(screen.getByRole('button', { name: 'Break it' })).toBeDefined();
+});
+
+it('clears the You broke state when the selection changes another way', () => {
+  render(<BreakHarness />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Break it' }));
+  fireEvent.click(screen.getByRole('button', { name: /the bad one/ }));
+  expect(brokeText()).toContain('You broke: the bad one');
+
+  // The switch is not Break it, so the state must not come back with the variant.
+  fireEvent.click(screen.getByRole('radio', { name: 'Good: the good one' }));
+  expect(brokeText()).toBe('');
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: the bad one' }));
+  expect(brokeText()).toBe('');
+});
+

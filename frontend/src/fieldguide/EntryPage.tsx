@@ -112,7 +112,12 @@ export function EntryPage({ id, entries = fieldGuideEntries, lessons = registryL
       {selectedVariant && (
         <section aria-labelledby="entry-demo">
           <h2 id="entry-demo">Demo</h2>
-          <VariantView variants={variants} selectedId={selectedVariant.id} onSelect={setSelectedId} />
+          <VariantView
+            variants={variants}
+            selectedId={selectedVariant.id}
+            onSelect={setSelectedId}
+            entries={entries}
+          />
         </section>
       )}
     </section>
