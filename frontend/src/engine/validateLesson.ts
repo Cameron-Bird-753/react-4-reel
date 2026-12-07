@@ -22,6 +22,16 @@ export function validateLesson(lesson: Lesson): string[] {
     if (typeof variant.summary !== 'string' || variant.summary.trim() === '') {
       problems.push(`${where} variant "${variant.id}" has an empty summary`);
     }
+    if (variant.prediction) {
+      const { answer, choices } = variant.prediction;
+      const answerIsIndex =
+        Number.isInteger(answer) && answer >= 0 && answer < choices.length;
+      if (!answerIsIndex) {
+        problems.push(
+          `${where} variant "${variant.id}" prediction answer ${answer} is not a valid choice index`,
+        );
+      }
+    }
   }
 
   if (lesson.spotIt.length === 0) {

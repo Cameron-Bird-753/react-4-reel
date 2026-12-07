@@ -24,6 +24,15 @@ export type LabId = keyof typeof LABS;
 
 export type Control = 'mount' | 'strict' | 'slowNetwork' | 'step';
 
+// A "What happens next?" question asked before the demo runs (practice-spec
+// section 3). `answer` is the index of the right choice in `choices`.
+export type Prediction = {
+  question: string;
+  choices: string[];
+  answer: number;
+  explain: string;
+};
+
 export type Variant = {
   id: string;
   label: string;
@@ -35,6 +44,9 @@ export type Variant = {
   // Source via `?raw`; `@lab/react` is shown as `react` by the code viewer.
   source: string;
   highlights?: { lines: [number, number]; note: string }[];
+  // Optional prediction, shown before the demo on the lesson page only
+  // (practice-spec section 3); validated by `validateLesson`.
+  prediction?: Prediction;
 };
 
 export type CodeReview = {
