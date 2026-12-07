@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: feature
 Name: The Glass Frontier
 Plain: Reading & Reviewing track R1-R12: read projects, components, types, tests, diffs and errors; review code and ask good questions
@@ -15,3 +15,4 @@ Goal: Lessons R1-R12 from `docs/architecture/curriculum.md` ("Reading & Reviewin
 Decisions made in this phase: lesson designs live in the battle's `docs/architecture/lessons-<battle>-spec.md`.
 Open questions: none.
 Battle r4r-m8-reading done: PRs #86, #87, #88, #89, #90, #91
+Battle r4r-m19-reading done: PRs #194
