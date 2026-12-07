@@ -1347,6 +1347,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'Introducing a small change that should break a behaviour and running the suite: a test that still passes does not execute or assert that behaviour.',
   },
+  diff: {
+    term: 'Diff',
+    plain: 'A line-by-line list of what changed between two versions of the code.',
+    technical:
+      'A unified diff with file headers and @@ hunks: a line starting with - was removed, a line starting with + was added and a leading space is unchanged context, so one hunk shows the change with the lines around it.',
+  },
+  'pull-request': {
+    term: 'Pull request',
+    plain: 'A request to merge one branch into another, with the diff and a place to discuss it first.',
+    technical:
+      'A pull request (merge request) proposes a branch for review: it shows its commits and the diff against the base branch, collects review comments and checks, and merges only when the change is accepted.',
+  },
+  'review-comment': {
+    term: 'Review comment',
+    plain: 'A short note on a line of a change that says what you expect and what you would check.',
+    technical:
+      'A review comment is attached to a file and line of a diff: it states one finding or question, the evidence in the hunk (an effect, a key, a dependency) and the smallest change that would settle it, so the author can answer it in place.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
