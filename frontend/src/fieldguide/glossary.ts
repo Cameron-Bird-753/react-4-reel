@@ -735,6 +735,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The React DevTools Profiler records commits during an interaction and lists the components that rendered in each commit, with timings and a ranked view of the slowest ones.',
   },
+  'render-cost': {
+    term: 'Render cost',
+    plain: 'The work React does every time it runs a component to work out what the screen should show.',
+    technical:
+      'The work of one render: calling the component function, reading props and state, running the calculations in its body and building the element tree; the cost that matters is that work multiplied by the number of renders an action causes.',
+  },
+  'hot-path': {
+    term: 'Hot path',
+    plain: 'The code that runs again every time someone does the same common action, such as typing a character.',
+    technical:
+      'The part of the code on the path of a frequent action; a cost there is paid once per repetition, so its total is the cost per run times how often the action happens and how large the data can grow.',
+  },
+  profiling: {
+    term: 'Profiling',
+    plain: 'Recording what React did during an interaction, so a guess about the expensive part can be checked instead of trusted.',
+    technical:
+      'Recording an interaction with the React DevTools Profiler and reading the commits, the flamegraph and "Why did this render?"; it confirms a cost read from the code and shows any cost the read missed.',
+  },
   'profiler-flamegraph': {
     term: 'Profiler flamegraph',
     plain: 'The chart of one render pass, where each bar is a component and a wider bar means that component took longer.',
