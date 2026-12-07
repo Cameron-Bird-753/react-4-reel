@@ -44,6 +44,36 @@ const entry: FieldGuideEntry = {
       ],
       fix: 'Reproduce with a clean profile before changing code, then remove the collision: give third-party UI its own empty container that React never fills, keep React-owned elements rendered only from props and state, and let the library own its own children from an effect with a cleanup. For an extension that rewrites your markup, report it and tell the user to disable or allow-list the site; do not patch around it with more direct DOM writes.',
     },
+    {
+      cause:
+        'The browser\'s built-in translator, or a translation extension, replaces the page\'s text nodes with its own markup, usually wrapping each translated run in a <font> element. React still holds the original text node, so an update that writes to or removes it touches a node that is no longer in the tree: the Console shows the removeChild or insertBefore error again, or the text mixes languages and loses parts. The failure can appear only for visitors whose browser language differs from the page, so it is easy to miss during development.',
+      howToConfirm: [
+        {
+          tool: 'the browser\'s translate control and a clean profile',
+          steps: [
+            'Look at the translate icon or banner in the address bar; turn translation off, reload and repeat the action: if the error and the garbled text disappear, the translator caused them.',
+            'Repeat with the browser language set to the page\'s language, so automatic translation does not start, and with a profile whose translation extension is off.',
+            'Check that the failure follows the visitor\'s browser setting, not the app\'s data or the component source.',
+          ],
+        },
+        {
+          tool: 'Elements panel and the DOM panel (this lab)',
+          steps: [
+            'Inspect the broken text: <font> wrappers or other elements the app never renders around text are the translator\'s markup.',
+            'Compare the DOM before and after translating: the text node React rendered has been replaced, so the next update cannot find it.',
+            'Watch a text update in the DOM panel; a node removed with no matching React commit came from the translator.',
+          ],
+        },
+        {
+          tool: 'the page source',
+          steps: [
+            'Check whether the app root or the affected subtree sets translate="no" and whether the page declares its language, so the browser does not auto-translate by mistake.',
+            'Search for innerHTML or direct text writes that the translator can wrap; text React renders is easier to replace whole.',
+          ],
+        },
+      ],
+      fix: 'Keep React-owned text away from the translator: put translate="no" on the app root, or on the subtree whose text must stay exact, and declare the page language so auto-translate is not triggered by a wrong guess. Do not repair translated nodes by hand; keep the text rendered from props and state so React can rebuild the element. If a translator bug removes React\'s nodes, report it.',
+    },
   ],
   concepts: ['ownership'],
   lessons: ['b11'],
