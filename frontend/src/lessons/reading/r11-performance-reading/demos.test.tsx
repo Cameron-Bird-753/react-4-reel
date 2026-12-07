@@ -104,8 +104,10 @@ it('the Bad context badge renders again only because the context value is new', 
   const before = counterValue('Context badge renders');
 
   // The reveal click re-renders the board without changing the text. The badge
-  // is memoised with a stable counter prop, so a stable context value would let
-  // memo skip it; the new value object is the only reason the counter climbs.
+  // is memoised with a stable counter prop, so the test observes that a new
+  // context value still reaches it. The other half - that a stable value would
+  // let memo skip the badge - is argued from memo's prop comparison, not
+  // observed: the demo has only the buggy provider, no stable-value twin.
   fireEvent.click(
     screen.getByRole('button', { name: 'Reveal the four hidden costs' }),
   );
