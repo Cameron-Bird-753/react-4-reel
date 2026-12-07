@@ -11,6 +11,7 @@ Status: accepted (owner, 2026-12-04). Implements `lesson-spec.md` and `docs/deci
 | `panels/` | DemoLab, controls, event text, TimelinePanel (r4r-1005); DomPanel, StatePanel (r4r-1006) | r4r-1005, r4r-1006 |
 | `lessons/` | `index.ts` registry; `<track>/<id>-<short>/` per lesson; `__fixtures__/` test demos | r4r-1001 (registry), r4r-1009 (b18) |
 | `fieldguide/` | entries, concept cards, glossary, troubleshooting card, pages | r4r-1008, r4r-1009 (content) |
+| `practice/` | spot-the-bug drill data and page (practice-spec section 2) | r4r-1070 |
 
 Rules for all tasks: no new packages; no network; plain CSS (one file per area is fine); every interactive control is a real `<button>`, `<input>` or link with a visible label; state shown by colour is also shown as text. Panels and stores update in a microtask: tests wait with `findBy...`/`waitFor` (no `act` warnings in the output).
 
@@ -117,3 +118,9 @@ How the shim knows which component calls a hook (no stack parsing):
 - Concept card: `fieldguide/concepts/<id>.tsx` exporting `{ id, title, Plain, Technical, Visual, lessons }` (ids from `lesson-spec.md` §10); list page and card page. A link to a card that does not exist yet shows the concept name as plain text.
 - Glossary: `fieldguide/glossary.ts` `{ [termId]: { term, plain, technical } }`; page sorted by term. `<Term id="...">text</Term>` renders the text as a `<dfn>` with the plain meaning available on focus and hover and a link to the glossary entry. A test renders every lesson's `Technical` and every concept card's `Technical` and fails if a `<Term>` id has no glossary entry.
 - Troubleshooting card (`fieldguide/TroubleshootingCard.tsx`): the 7 steps with their names and one-line meaning; filled-in notes (`TroubleshootingNotes`) shown under their step, empty steps shown short. "Ask an AI agent" box: turns the notes into one question (pattern of `curriculum.md` "asking well") with a copy button.
+
+## 12. Practice: drills (`practice/`, practice-spec section 2)
+- Route `#/drills` (top-bar link "Drills", page title "Spot the bug"); the breadcrumb is "Spot the bug".
+- Data: `practice/types.ts` `Drill = CodeReview` (engine/types.ts) plus `id` and `entryId`; one file per `ENTRY_CATEGORIES` id at `practice/drills/<category>.ts`, each default-exporting a `Drill[]`. `practice/drills.ts` collects them into `drillsByCategory` and `allDrills`. At least two drills per category that has Field Guide entries (30 now); a test checks unique ids, an answer inside `choices`, and an `entryId` that exists in the same category.
+- Modes: "Daily five" and "By category". `practice/daily.ts` `dailyFive(drills, date)` is a seeded shuffle (FNV-1a of `date:id`) by the local `YYYY-MM-DD` from `todayStamp()`, so the same five drills run all day; "By category" filters the same drills by Field Guide category. A drill shows its snippet in `CodeViewer`, the choices as radio buttons, "Check", then Correct / Incorrect in words with the `why` and a link to the entry; the page shows "N of M solved".
+- Progress: localStorage key `r4r.practice.v1`, value `{ [drillId]: { correct: boolean, date: 'YYYY-MM-DD' } }` (the last result and its day). API (`practiceProgress.ts`): `getPracticeProgress()`, `recordDrillResult(id, correct, date)`, `subscribePracticeProgress(cb)`; the same missing/unparsable/wrong-shaped fallbacks as `app/progress.ts`, and lesson progress is unchanged.
