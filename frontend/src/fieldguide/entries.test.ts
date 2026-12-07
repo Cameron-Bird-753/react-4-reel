@@ -211,7 +211,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(errorEntry?.demo).toBeDefined();
   const blankEntry = fieldGuideEntries.find((entry) => entry.id === 'whole-page-blank');
   expect(blankEntry?.category).toBe('errors');
-  expect(blankEntry?.lessons).toEqual(['i10', 'i12']);
+  expect(blankEntry?.lessons).toEqual(['i10', 'i12', 'r12']);
   expect(blankEntry?.causes).toHaveLength(2);
   expect(blankEntry?.demo).toBeDefined();
   expect(blankEntry?.demo?.bad.id).toBe('bad-one-boundary-for-all');
@@ -335,7 +335,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'script-runs-from-user-text',
   );
   expect(scriptEntry?.category).toBe('security');
-  expect(scriptEntry?.lessons).toEqual(['r04']);
+  expect(scriptEntry?.lessons).toEqual(['r04', 'r12']);
   expect(scriptEntry?.causes).toHaveLength(2);
   expect(scriptEntry?.demo).toBeDefined();
   const secretEntry = fieldGuideEntries.find(
@@ -375,7 +375,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'everything-rerenders-when-typing',
   );
   expect(contextRerenderEntry?.category).toBe('context');
-  expect(contextRerenderEntry?.lessons).toEqual(['i07', 'i12']);
+  expect(contextRerenderEntry?.lessons).toEqual(['i07', 'i12', 'r12']);
   expect(contextRerenderEntry?.causes).toHaveLength(2);
   expect(contextRerenderEntry?.demo).toBeDefined();
   expect(contextRerenderEntry?.concepts).toEqual(['identity']);
@@ -446,7 +446,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     (entry) => entry.id === 'derived-value-out-of-sync',
   );
   expect(derivedEntry?.category).toBe('state');
-  expect(derivedEntry?.lessons).toEqual(['r02', 'i02', 'i12']);
+  expect(derivedEntry?.lessons).toEqual(['r02', 'i02', 'i12', 'r12']);
   expect(derivedEntry?.causes).toHaveLength(1);
   expect(derivedEntry?.demo).toBeDefined();
   expect(derivedEntry?.concepts).toEqual(['pure-render', 'effects-sync']);
@@ -644,6 +644,25 @@ it('lists the r10 hydration-mismatch rendering entry', () => {
   for (const cause of entry?.causes ?? []) {
     expect(cause.howToConfirm.length).toBeGreaterThan(0);
     expect(cause.fix.trim()).not.toBe('');
+  }
+});
+
+it('links the r12 capstone from the ten entries its seeded issues demonstrate', () => {
+  for (const id of [
+    'two-places-different-values',
+    'clock-runs-faster',
+    'old-results-appear',
+    'typed-text-jumps-row',
+    'cant-reach-with-tab',
+    'everything-rerenders-when-typing',
+    'ts-happy-app-crashes',
+    'script-runs-from-user-text',
+    'whole-page-blank',
+    'derived-value-out-of-sync',
+  ]) {
+    const entry = fieldGuideEntries.find((candidate) => candidate.id === id);
+    expect(entry, id).toBeDefined();
+    expect(entry?.lessons, id).toContain('r12');
   }
 });
 
