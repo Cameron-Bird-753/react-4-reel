@@ -429,6 +429,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The call stack printed with an error: each frame names a function and a file:line, and the throwing frame comes first.',
   },
+  'component-stack': {
+    term: 'Component stack',
+    plain: 'The list of React components an error passed through, from the component that failed up to the top of the page.',
+    technical:
+      'The component tree React prints with an error it caught while rendering: entries name a component and its source location, from the failed component up through its parents, and they are separate from the JavaScript call stack.',
+  },
   primitive: {
     term: 'Primitive',
     plain: 'A simple value, like a number, a string or a true/false flag, that a box holds itself.',
@@ -764,6 +770,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A short error code that a production build shows instead of the long message, with a link that explains it.',
     technical:
       'A production build replaces long React error text with a short code (for example "Minified React error #...") and a react.dev link, because the full message is removed to keep the bundle small.',
+  },
+  'source-map': {
+    term: 'Source map',
+    plain: 'A file that tells the browser which original line a minified or compiled line came from.',
+    technical:
+      'A JSON file that maps generated or minified positions back to the original source file, line and column; DevTools uses it in Sources so a production frame can be opened at the code that was written.',
+  },
+  'error-decoder': {
+    term: 'Error decoder',
+    plain: 'The react.dev page that explains a short production error code in full.',
+    technical:
+      'The page at https://react.dev/errors/<code> that expands a minified React error code into the full error message and its cause, since the production build keeps only the code to save bundle size.',
   },
   'controlled-input': {
     term: 'Controlled input',

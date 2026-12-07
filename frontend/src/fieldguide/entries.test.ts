@@ -225,6 +225,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   );
   expect(stackTraceEntry?.category).toBe('errors');
   expect(stackTraceEntry?.lessons).toContain('b06');
+  expect(stackTraceEntry?.lessons).toContain('r09');
   expect(stackTraceEntry?.causes).toHaveLength(1);
   expect(stackTraceEntry?.demo).toBeDefined();
   const copyEntry = fieldGuideEntries.find(
