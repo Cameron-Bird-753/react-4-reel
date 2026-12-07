@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 import { markVisited } from '../app/progress';
+import { fieldGuideEntries } from '../fieldguide/entries';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
 import { LessonJumpList, LessonSections } from './LessonSections';
@@ -77,6 +78,7 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         selectedId={selectedVariant.id}
         onSelect={onVariantChange}
         predict
+        entries={fieldGuideEntries}
       />
 
       <LessonSections lesson={lesson} />
