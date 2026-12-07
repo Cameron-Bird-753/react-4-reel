@@ -15,6 +15,8 @@ export type Route =
   | { name: 'concepts' }
   | { name: 'concept'; id: string }
   | { name: 'glossary' }
+  // Spot-the-bug drills page (practice-spec section 2).
+  | { name: 'drills' }
   | { name: 'not-found' };
 
 function isTrackId(value: string): value is TrackId {
@@ -66,6 +68,9 @@ export function parseRoute(path: string): Route {
     }
     if (segments[0] === 'field-guide') {
       return { name: 'field-guide' };
+    }
+    if (segments[0] === 'drills') {
+      return { name: 'drills' };
     }
   }
 

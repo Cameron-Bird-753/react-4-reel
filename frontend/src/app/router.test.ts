@@ -16,6 +16,7 @@ it.each<[string, Route]>([
   ['#/concepts', { name: 'concepts' }],
   ['#/concepts/pure-render', { name: 'concept', id: 'pure-render' }],
   ['#/glossary', { name: 'glossary' }],
+  ['#/drills', { name: 'drills' }],
 ])('parses %s', (hash, expected) => {
   expect(parseRoute(hash)).toEqual(expected);
 });
