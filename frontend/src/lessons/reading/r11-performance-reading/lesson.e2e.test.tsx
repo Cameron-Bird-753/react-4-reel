@@ -124,6 +124,6 @@ it('Bad hidden costs reveals four costs (E2E wrong result)', async () => {
     expect(within(costs).getByRole('heading', { level: 4, name: title })).toBeDefined();
   }
   expect(
-    within(costs).getByText(/Sorted board renders" climbs on every keystroke/),
+    within(costs).getByText(/Sorted board renders" climbs on every parent render/),
   ).toBeDefined();
 });

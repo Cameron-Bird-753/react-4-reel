@@ -140,8 +140,9 @@ function WhatBreaks() {
         <code>SortedBoard</code> copies all 12 notes, sorts the copy and filters it while
         the component renders. The <code>Sorted board renders</code> counter rises on
         every board render, so the sort runs again for each keystroke and once more for
-        every extra render the effect chain adds. The symptom is not a visible bug; it is
-        the work that grows with the list size.
+        every extra render the effect chain adds. The counter is driven by the board&apos;s
+        parent renders: it shows how often the sort repeats, not an isolated cause. The
+        symptom is not a visible bug; it is the work that grows with the list size.
       </p>
       <p>
         Why: the sort is part of the render calculation. React calls the component again
@@ -154,9 +155,12 @@ function WhatBreaks() {
       <h4>Cost 2: a new context value object</h4>
       <p>
         The provider builds <code>{'{ query }'}</code> during its render, so{' '}
-        <code>Context badge renders</code> climbs on every board render, not only when
-        the query it reads changes. React compares a context value by identity, and a new
-        object literal is a new identity each time.
+        <code>Context badge renders</code> climbs on every board render, including a
+        render where the query did not change. React compares a context value by
+        identity, and a new object literal is a new identity each time. The badge is
+        wrapped in <code>memo</code> with one stable prop, so a stable context value
+        would let memo skip it; the new value object is the only reason the counter
+        moves.
       </p>
       <p>
         Why: every consumer of the context re-renders when the value changes by{' '}
@@ -307,10 +311,12 @@ export const r11Lesson: Lesson = {
     'memo-does-not-help',
     'effect-for-a-calculation',
   ],
-  // The two steps that matter when a single action is more expensive than it looks.
+  // The demo's Timeline tab is labelled "Timeline" (panels/DemoLab.tsx, TABS),
+  // and every lesson's DemoLab renders it, so the order step names a real panel
+  // without needing any change under panels/.
   troubleshooting: {
     order:
-      'Order: open the Timeline, clear it, and type one character in the Bad demo. The lines show one render for the keystroke, then one render for each effect that sets state; the counters on screen name which component took part in each. In the Good demo the same action is one render and one commit.',
+      'Order: open the Timeline tab, clear it, and type one character in the Bad demo. The lines show one render for the keystroke, then one render for each effect that sets state; the counters on screen name which component took part in each. In the Good demo the same action is one render and one commit.',
     hypothesis:
       'Hypothesis: the cost is in render, not in the network or the browser. Find the five sources in the code and pick the one with the largest list or the most repeated work. Change only that one thing (sort outside render, keep the context value stable, move the style out, calculate the derived values during render), then type the same character again and read the counters and the Profiler commit.',
   },

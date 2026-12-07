@@ -58,15 +58,17 @@ function SortedBoard({ query, counter }: { query: string; counter: Counter }) {
   );
 }
 
-// Cost 2: this consumer reads the board context. The provider builds a new
-// value object on every render, so the consumer re-renders even when the text
-// it reads did not change.
-function ContextBadge({ counter }: { counter: Counter }) {
+// Cost 2: this consumer reads the board context. It is wrapped in memo and gets
+// one stable prop (the counter object), so a parent render with a stable
+// context value would skip it. It re-renders anyway because the provider builds
+// a new value object on every render: the context identity is the only reason
+// left, which is what the counter isolates.
+const ContextBadge = memo(function ContextBadge({ counter }: { counter: Counter }) {
   counter.calls += 1;
   const { query } = useBoard();
 
   return <p>{`Context badge renders: ${counter.calls} (query "${query}")`}</p>;
-}
+});
 
 // Cost 3: the row is wrapped in memo, but the parent passes a new style object
 // on every render, so the shallow compare always sees changed props.
@@ -97,9 +99,9 @@ const HIDDEN_COSTS: HiddenCost[] = [
     where:
       'SortedBoard copies all 12 notes, sorts the copy and filters it while the component renders.',
     why:
-      'The sort is render work, so it runs again for every render of the board. A keystroke renders the board, and so does each effect below.',
+      'The sort is render work, so it runs again on every render of the board. A keystroke renders the board, and so does each effect below. SortedBoard is not memoised, so its counter is driven by the parent renders; the counter shows how often the sort repeats, not an isolated cause.',
     counter:
-      '"Sorted board renders" climbs on every keystroke and once more for every extra render the effect chain adds.',
+      '"Sorted board renders" climbs on every parent render that re-renders the board, and once more for every extra render the effect chain adds.',
   },
   {
     id: 'new-context-value',
@@ -107,8 +109,9 @@ const HIDDEN_COSTS: HiddenCost[] = [
     where:
       'The provider builds the value { query } during its render instead of reading a stable value.',
     why:
-      'React compares a context value by identity. A new object literal is a new identity on every render, so every consumer re-renders even when query did not change.',
-    counter: '"Context badge renders" climbs on every board render, not only when the text changes.',
+      'React compares a context value by identity. A new object literal is a new identity on every render, so every consumer re-renders even when query did not change. ContextBadge is memoised with a stable counter prop, so a stable context value would let memo skip it; only the new value object makes it render.',
+    counter:
+      '"Context badge renders" climbs on every board render, including one where the text did not change.',
   },
   {
     id: 'inline-object-prop',

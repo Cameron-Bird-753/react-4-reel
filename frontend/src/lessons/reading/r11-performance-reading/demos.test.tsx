@@ -96,6 +96,24 @@ it('the Bad viewer reveals the four hidden costs', () => {
   }
 });
 
+it('the Bad context badge renders again only because the context value is new', () => {
+  const BadDemo = hiddenCostsVariant.Demo;
+  render(<BadDemo />);
+
+  const input = screen.getByRole('searchbox', { name: 'Filter notes' });
+  const before = counterValue('Context badge renders');
+
+  // The reveal click re-renders the board without changing the text. The badge
+  // is memoised with a stable counter prop, so a stable context value would let
+  // memo skip it; the new value object is the only reason the counter climbs.
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Reveal the four hidden costs' }),
+  );
+
+  expect(input).toHaveProperty('value', '');
+  expect(counterValue('Context badge renders')).toBeGreaterThan(before);
+});
+
 it('the Bad live counters climb when a keystroke is typed', async () => {
   const BadDemo = hiddenCostsVariant.Demo;
   render(<BadDemo />);
