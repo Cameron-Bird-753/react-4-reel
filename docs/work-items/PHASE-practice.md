@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: feature
 Name: The Brass Horizon
 Plain: practice features: complete Field Guide, spot-the-bug drills, predictions, break-it mode
@@ -14,3 +14,4 @@ Goal: The cross-cutting features of `docs/architecture/curriculum.md` ("Extra fe
 
 Decisions made in this phase: practice progress in its own localStorage key `r4r.practice.v1`.
 Open questions: none.
+Battle r4r-m12-practice done: PRs #187, #188, #189, #190, #191
