@@ -1,5 +1,5 @@
-// Field Guide entry: the error points into code you never wrote (lesson b06,
-// docs/architecture/lesson-spec.md section 11). The demo reuses the lesson's
+// Field Guide entry: the error points into code you never wrote (lessons b06
+// and r09, docs/architecture/lesson-spec.md section 11). The demo reuses the lesson's
 // Good order and its typo-in-the-add Bad variant, which catches the TypeError
 // and shows the message and the first stack lines in a box.
 import {
@@ -41,7 +41,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodOrderTotalVariant, bad: typoCrashesAddVariant },
   concepts: [],
-  lessons: ['b06'],
+  lessons: ['b06', 'r09'],
   learnMore: `I am learning React (beginner level). Explain how to read a stack trace and find the line in my own code that caused an error. I understand functions, the DOM, and the idea that a call can happen deep inside other calls.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
