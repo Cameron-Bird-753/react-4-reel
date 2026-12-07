@@ -1,36 +1,169 @@
 // Lesson r09: Reading error messages and stack traces
 // (docs/architecture/curriculum.md, Reading & Reviewing track;
-// docs/architecture/lessons-m11-spec.md section r09). Step 1 registers the demo
-// lesson so the page and the registry build; step 2 fills the lesson text in
-// the sections lesson-spec.md asks for.
+// docs/architecture/lessons-m11-spec.md section r09). The demos live beside
+// this file; the lesson text follows docs/architecture/lesson-spec.md sections
+// 2, 5, 6, 10 and 11. The skill is reading an error for the part that names
+// your own code - the message, the where, the component stack, the first frame
+// in your file - instead of reading a stack from the bottom and landing in a
+// library.
 import type { Lesson } from '../../../engine/types';
+import { Term } from '../../../fieldguide/Term';
 import { r09Variants } from './variants';
 
 function Plain() {
   return (
-    <p>
-      An error message is a set of clues: the message, the file and line, the React
-      components it came through, and the first line that names your own code.
-    </p>
+    <div>
+      <p>
+        A parcel arrives damaged, with a delivery note. The first line says what broke:
+        the box was crushed. The lines under it list every stop the parcel made, newest
+        stop first, from your doorstep back to the depot. Most of those stops are not
+        where the damage happened. You read down from the top until the note names the
+        place where the parcel was actually handled badly.
+      </p>
+      <p>
+        An error message works the same way. The first line is the message: what failed,
+        in one sentence. The lines under it are the stack trace: the calls that led to the
+        failure, newest first. Each line names a function and a place in a file. The first
+        line that names a file you wrote is usually the line to open. The lines above it
+        are how the code was reached; the lines below it are the library that called you.
+      </p>
+      <p>
+        React adds one more clue for errors that happen while it draws the screen: the
+        component stack. It lists the components the failed component sat inside, from the
+        component itself up to the top of the page. A TypeScript compile error is simpler:
+        no program ran, so it gives a file, a line, a column and a code instead of a stack.
+        A network error is split between the Console, which shows the rejection, and the
+        Network tab, which shows the response. A production build hides the long message
+        and leaves a short code and a link to explain it.
+      </p>
+      <p>
+        The Good demo shows five errors: a React render error with its component stack, a
+        TypeScript compile error, a browser TypeError, a network error and a minified
+        production error. Pick one and the viewer splits it into the message, where it
+        happened, the component stack, your first frame and the next step. The Bad demo
+        reads the same errors from the bottom or only from the last line; every reading
+        lands in library code, with the right frame shown beside it.
+      </p>
+    </div>
   );
 }
 
 function Technical() {
   return (
-    <p>
-      Read the message first, then the stack from the top until the first frame that
-      names your file; React adds a component stack for render errors, and a minified
-      production error needs its decoder link or a source map.
-    </p>
+    <div>
+      <p>
+        A <Term id="stack-trace">stack trace</Term> is the call stack printed with an
+        error. The throwing frame comes first; each frame is a function name and a{' '}
+        <code>file:line:column</code>. Read from the top and stop at the first frame that
+        names your own file: that is the call that ran your line, and usually the line to
+        open. The frames below it are the callers, so they show how the code was reached,
+        not where it failed.
+      </p>
+      <p>
+        A React render error adds a <Term id="component-stack">component stack</Term>{' '}
+        after the call stack: the component tree that was rendering, from the failed
+        component up through its parents. It answers &quot;which part of the page was being
+        drawn?&quot;, while the call stack answers &quot;which function threw?&quot;. Read
+        the failed component first, then walk up the tree; a component stack entry is not
+        a file line, so do not confuse its <code>at Component (file:line)</code> notes with
+        the throwing frame.
+      </p>
+      <p>
+        A TypeScript compile error is a diagnostic, not a runtime stack: it names{' '}
+        <code>file:line:column</code> and an error code such as TS18048, and no code runs
+        until it is fixed. A network error can surface in the Console as an unhandled
+        promise rejection, but the status and the response body live in the Network tab;
+        the stack frame tells you where the failure surfaced, not why the server returned
+        it. A <Term id="minified-error">minified error</Term> is a production build that
+        replaced the long React message with a short code and a link. Open the{' '}
+        <Term id="error-decoder">decoder page</Term> for that code to read the full
+        message, then use the app&apos;s <Term id="source-map">source map</Term> in Sources
+        to turn <code>react-dom.production.min.js</code> frames back into your original
+        file and line.
+      </p>
+      <p>
+        React 19 lets a root report errors through <code>onCaughtError</code> and{' '}
+        <code>onUncaughtError</code>; error boundaries and that reporting are{' '}
+        <a href="#/lesson/i10">lesson i10</a>. The reading method does not change: message
+        first, then the first frame in your file, then the component tree.
+      </p>
+      <h3>Checklist: questions to ask of an error</h3>
+      <ul>
+        <li>
+          <strong>What failed?</strong> Read the first line as a sentence: the error type
+          and the detail, such as <code>Cannot read properties of undefined</code>.
+        </li>
+        <li>
+          <strong>Where did it fail?</strong> Find the first frame that names your own
+          file, and open its line and column before changing anything.
+        </li>
+        <li>
+          <strong>Which components were rendering?</strong> If React printed a component
+          stack, name the failed component and walk up its parents.
+        </li>
+        <li>
+          <strong>Is the build minified?</strong> A short code plus a decoder link means
+          open the decoder page and load the source map; do not read the bundle frames.
+        </li>
+        <li>
+          <strong>Where is the real evidence?</strong> A network failure needs the Network
+          tab, a compile error needs the diagnostic line, a runtime error needs the Scope
+          pane at the frame that threw.
+        </li>
+      </ul>
+    </div>
   );
 }
 
 function WhatBreaks() {
   return (
-    <p>
-      The Bad variant reads the stack from the bottom or only its last line, so it
-      lands in react-dom internals instead of the first frame in your own code.
-    </p>
+    <div>
+      <h3>Bad: reading the wrong line</h3>
+      <p>
+        Select &quot;Bad: wrong line&quot;. The viewer shows three of the same errors, each
+        read the quick way: you start at the last line of the stack, or you take only the
+        last line and stop. Every reading ends in a red &quot;Dead end&quot; box that names{' '}
+        <code>react-dom.development.js</code> or <code>react-dom.production.min.js</code>,
+        and beside it a green &quot;Right frame&quot; box names the frame that would have
+        helped. That contrast is the lesson&apos;s wrong result: the bottom of a stack is
+        the oldest call, usually the library that called your code, so it cannot show you
+        the line to fix.
+      </p>
+      <h4>Dead end 1: the React error read from the bottom</h4>
+      <p>
+        The last line is <code>at beginWork (react-dom.development.js:21626:16)</code>.
+        <code>beginWork</code> is React&apos;s own work loop: it renders many components
+        and belongs to installed code, so there is nothing in that frame to change. The
+        useful frame is higher up,{' '}
+        <code>ProductCard at Shop.tsx:18:24</code>, the line that reads{' '}
+        <code>product.name</code> when <code>product</code> is undefined.
+      </p>
+      <h4>Dead end 2: the minified error read as one last line</h4>
+      <p>
+        The last line is <code>at bc (react-dom.production.min.js:1:36210)</code>. A
+        production build has thrown the names away, so the frame says nothing about your
+        file and the stack stays a wall of <code>react-dom.production.min.js</code> lines.
+        The right first step is not a frame at all: open the decoder link{' '}
+        <code>https://react.dev/errors/185</code> for the full message, then load the
+        source map so the production frame maps to your original file.
+      </p>
+      <h4>Dead end 3: the browser TypeError read from the bottom</h4>
+      <p>
+        The last line is{' '}
+        <code>at HTMLButtonElement.dispatch (react-dom.development.js:21680:20)</code>,
+        React&apos;s event dispatch. Reading from there suggests the click system is
+        broken, but the click was fine; the call that threw is{' '}
+        <code>totalItems at cart.js:7:22</code>, the <code>for...of</code> over a value
+        that was undefined.
+      </p>
+      <p>
+        The Good variant reads the same errors top down: message first, then the first
+        frame in your file, then the component stack when React has one, and the decoder
+        page when the build is minified. The lesson is not that the bottom of a stack is
+        never useful; it is that the bottom is the oldest call, so the first useful frame
+        is near the top, and a minified stack needs decoding before it can be read at all.
+      </p>
+    </div>
   );
 }
 
@@ -48,46 +181,63 @@ export const r09Lesson: Lesson = {
   whatBreaks: WhatBreaks,
   spotIt: [
     {
-      tool: 'The Console, starting at the top',
+      tool: 'Console: expand the component stack',
       steps: [
-        'Read the first line as the message, then the frames below it as the call stack, newest first.',
-        'For a React render error, expand the component stack and follow it from the component that failed up to the page.',
-        'Stop at the first frame that names your own file; open that line before changing anything.',
+        'Read the first line as the message, then look at the frames under it. They are newest first, so the throwing frame is the first frame and the callers follow it.',
+        'Stop at the first frame that names your own file. Click it to open the source, and read the line and column before touching anything.',
+        'For a render error, expand the component stack that React prints after the call stack; it lists the failed component and its parents, from the component up to the page.',
       ],
     },
     {
       tool: 'Sources with source maps',
       steps: [
-        'Open the frame in Sources and inspect the values in the Scope pane at the moment it threw.',
-        'With a production build, enable source maps so the minified frame maps back to your original file and line.',
-        'Compare the mapped line with the behaviour you expected; the frame is where it failed, not always why.',
+        'Open the frame in Sources and look at the Scope pane: the values there are what the code actually saw when it threw.',
+        'For a production build, turn source maps on in the Sources settings. The minified frame then maps back to the original file and line, and you can set a breakpoint there.',
+        'Use "Pause on exceptions" to stop at the throwing line before a catch runs, then step once to see the values change.',
       ],
     },
     {
       tool: 'The decoder page for minified errors',
       steps: [
-        'Copy the short code, such as #185, from the minified message and open https://react.dev/errors/185.',
-        'Read the full message and the cause the decoder page names before touching the code.',
-        'Load the app source maps to turn react-dom.production.min.js frames into frames in your own files.',
+        'Copy the short code from the minified message, such as #185, and open https://react.dev/errors/185 in a new tab.',
+        'Read the full message and the cause the decoder page names; the link exists because the production build removed the long text to keep the bundle small.',
+        'Return to the app with the source map loaded, so the production frame now names a file and line of your own. If no source map is published, the decoder message is the evidence to start from.',
       ],
     },
   ],
   versions: {
-    same: 'Reading an error is the same in React 18 and 19: the first line is the message, the frames below are the call stack, and the first frame that names your file is where to look. The decoder page for minified errors is the same for both versions.',
-    source: 'https://react.dev/errors',
+    same: 'Reading an error is the same in React 18 and 19: the first line is the message, the frames below are the call stack, and the first frame that names your file is where to look. React 19 lets a root report errors through onCaughtError and onUncaughtError; lesson i10 covers error boundaries and that reporting. The decoder page and source maps work the same way for both versions.',
+    source: [
+      'https://react.dev/errors',
+      'https://react.dev/reference/react-dom/client/createRoot',
+    ],
   },
   review: [
     {
       snippet: `Uncaught TypeError: Cannot read properties of undefined (reading 'name')
     at ProductCard (Shop.tsx:18:24)
-    at renderWithHooks (react-dom.development.js:15486:18)`,
-      question: 'Which frame do you open first?',
+    at renderWithHooks (react-dom.development.js:15486:18)
+    at beginWork (react-dom.development.js:21626:16)`,
+      question: 'Which frame do you open first, and why?',
       choices: [
-        'ProductCard at Shop.tsx:18:24: the first frame that names your own file',
-        'renderWithHooks in react-dom.development.js: React called the component, so React has the bug',
+        'ProductCard at Shop.tsx:18:24: the first frame that names your own file, so it is the line to read',
+        'beginWork in react-dom.development.js: the call that was running when the error happened',
+        'renderWithHooks in react-dom.development.js: the nearest frame above your file, so React caused it',
       ],
       answer: 0,
-      why: 'The stack is newest first. The first frame that names your code is where to open the file; the React frame below it only says how the code was reached.',
+      why: 'The stack is newest first. The first frame that names your own file is the line that threw in your code; the React frames below it only show how your code was reached, and editing them is not possible.',
+    },
+    {
+      snippet: `Uncaught Error: Minified React error #185; visit https://react.dev/errors/185 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at yc (react-dom.production.min.js:1:38412)`,
+      question: 'What is the first useful step?',
+      choices: [
+        'Open https://react.dev/errors/185 to read the full message, then load the source map to find your own file',
+        'Read the frame at react-dom.production.min.js:1:38412 from the bottom up to find the component that failed',
+        'Disable the production build and keep the minified message; the short code is enough to locate the line',
+      ],
+      answer: 0,
+      why: 'A minified error replaces the message with a code, and its frames name a bundle rather than your files. The decoder page gives the message back; the source map is what turns the bundle frame into a line you can fix.',
     },
   ],
   learnMore: `I am learning React (reading level). Explain how to read an error message and a stack trace in a React project. I understand function components, props, state, effects, the browser Console and TypeScript errors.
@@ -98,4 +248,11 @@ export const r09Lesson: Lesson = {
 5. Give me a short stack trace to read with a hidden wrong first frame, and wait for my answer.`,
   concepts: ['data-flow', 'async-order'],
   pitfalls: ['stack-trace-reading'],
+  // The two steps that matter when an error points into a library.
+  troubleshooting: {
+    describe:
+      'Describe: write the first line of the message as a sentence ("reading name of undefined when the product is missing"), and note the screen, the action and the tool that printed it - Console, the TypeScript output or the Network tab.',
+    locate:
+      'Locate: find the first frame that names your own file and open its line and column. If React printed a component stack, name the failed component there too; if the build is minified, find the decoder code (such as #185) and map the frame with source maps before you name a file.',
+  },
 };
