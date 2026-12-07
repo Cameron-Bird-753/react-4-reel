@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry, the a10 forwardref-everywhere React 19 entry and the a11 analytics, effects-run-twice, proptypes/defaultProps and legacy-root React 19 entries', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry, the a10 forwardref-everywhere React 19 entry, the a11 analytics, effects-run-twice, proptypes/defaultProps and legacy-root React 19 entries and the r07 test-passes-tests-nothing testing entry', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -83,6 +83,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'state-leaks-wrong-item',
     'subtree-resets-focus-lost',
     'suspends-forever',
+    'test-passes-tests-nothing',
     'too-many-re-renders',
     'ts-happy-app-crashes',
     'two-displays-disagree',
@@ -611,6 +612,21 @@ it('lists the Security category for the r04 entries', () => {
   for (const entry of fieldGuideEntries.filter((candidate) => candidate.category === 'security')) {
     expect(Object.values(ENTRY_CATEGORIES)).toContain(ENTRY_CATEGORIES[entry.category]);
   }
+});
+
+it('lists the Testing category for the r07 entry', () => {
+  expect(ENTRY_CATEGORIES.testing).toBe('Testing');
+  expect(Object.values(ENTRY_CATEGORIES)).toContain('Testing');
+
+  const entry = fieldGuideEntries.find(
+    (candidate) => candidate.id === 'test-passes-tests-nothing',
+  );
+  expect(entry?.category).toBe('testing');
+  expect(entry?.lessons).toEqual(['r07']);
+  expect(entry?.concepts).toEqual(['semantic-dom']);
+  expect(entry?.causes).toHaveLength(3);
+  expect(entry?.demo?.good.id).toBe('good');
+  expect(entry?.demo?.bad.id).toBe('bad-tests-nothing');
 });
 
 it('validates every registered entry against the registered lesson ids', () => {

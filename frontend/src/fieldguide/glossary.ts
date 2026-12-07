@@ -1323,6 +1323,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'The priority of a review finding on a small scale such as low, medium and high; it reflects user impact, not the size of the code change, so a wrong number users act on is high while a duplicated id that breaks label focus is medium.',
   },
+  'testing-library': {
+    term: 'Testing Library',
+    plain: 'Helpers that find parts of the screen the way a user does, by role and label, and fire real events at them.',
+    technical:
+      'React Testing Library renders a component into a DOM and exposes queries by accessibility role, name and text; its events go through the DOM, so a test exercises React updates instead of calling component internals.',
+  },
+  'query-by-role': {
+    term: 'Query by role',
+    plain: 'Asking for a part of the screen by what it is, such as a button or a list, and by its name.',
+    technical:
+      'getByRole(name) finds elements by their accessibility role and accessible name, the pair assistive technology and a keyboard user rely on; it fails when the element is not exposed with that role or name.',
+  },
+  assertion: {
+    term: 'Assertion',
+    plain: 'The line in a test that says what must be true, such as "the cart says 1 item".',
+    technical:
+      'An expect(...).to... call that checks an observed value against the expected result; a test that calls code without asserting its visible result cannot fail when that result is wrong.',
+  },
+  'mutation-test': {
+    term: 'Mutation test',
+    plain: 'Deliberately breaking the code to see whether a test notices.',
+    technical:
+      'Introducing a small change that should break a behaviour and running the suite: a test that still passes does not execute or assert that behaviour.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
