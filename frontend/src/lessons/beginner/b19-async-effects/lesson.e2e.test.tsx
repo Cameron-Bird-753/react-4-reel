@@ -93,6 +93,9 @@ it('ends with the sho results under the query shoe for the Bad last-response-win
 
   const firstRoot = document.querySelector('.demo-root');
   fireEvent.click(screen.getByRole('radio', { name: 'Bad: last response wins' }));
+  // The variant asks a prediction first; turn Predict first off so this test
+  // can go straight to the demo it checks.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
 
   // A variant switch starts a new DemoLab session; read the new root only.
   await waitFor(() => {
@@ -128,4 +131,18 @@ it('finds the spinner-never-stops entry by searching the Field Guide', () => {
 
   const link = screen.getByRole('link', { name: 'Spinner never stops' });
   expect(link.getAttribute('href')).toBe('#/field-guide/spinner-never-stops');
+});
+
+it('asks a prediction before the last-response-wins demo and marks the right choice correct', () => {
+  render(<App />);
+  goTo('#/lesson/b19');
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: last response wins' }));
+
+  expect(screen.getByText(/When both answers have arrived/)).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: 'Results for "sho"' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('the older "sho" answer arrive last');
 });

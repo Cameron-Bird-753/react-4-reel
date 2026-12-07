@@ -142,3 +142,39 @@ it.each([-1, 2])('reports review answer index %i out of range', (answer) => {
   expect(problems[0]).toContain('review[0]');
   expect(problems[0]).toContain(`answer ${answer}`);
 });
+
+it('accepts a variant with an in-range prediction', () => {
+  const lesson = makeLesson();
+  lesson.variants[0] = {
+    ...lesson.variants[0],
+    prediction: {
+      question: 'What happens next?',
+      choices: ['One render', 'Three renders'],
+      answer: 0,
+      explain: 'The three calls share one render.',
+    },
+  };
+
+  expect(validateLesson(lesson)).toEqual([]);
+});
+
+it.each([-1, 1.5, 2])('reports prediction answer index %s out of range', (answer) => {
+  const lesson = makeLesson();
+  lesson.variants[0] = {
+    ...lesson.variants[0],
+    prediction: {
+      question: 'What happens next?',
+      choices: ['One render', 'Three renders'],
+      answer,
+      explain: 'The three calls share one render.',
+    },
+  };
+
+  const problems = validateLesson(lesson);
+
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain('t01');
+  expect(problems[0]).toContain('variant "good"');
+  expect(problems[0]).toContain('prediction');
+  expect(problems[0]).toContain(`answer ${answer}`);
+});

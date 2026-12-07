@@ -162,3 +162,19 @@ it('finds the two new b17 effects entries by searching the Field Guide', async (
     screen.getByRole('link', { name: 'Effect uses an old value' }).getAttribute('href'),
   ).toBe('#/field-guide/effect-uses-old-value');
 });
+
+it('asks a prediction before the no-dependency-array demo and marks the right choice correct', async () => {
+  render(<App />);
+  goTo('#/lesson/b17');
+  await flushMicrotasks();
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: no dependency array' }));
+  await flushMicrotasks();
+
+  expect(screen.getByText(/what happens to "Effect runs so far"/)).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: 'It grows by one every second' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('runs the effect again');
+});

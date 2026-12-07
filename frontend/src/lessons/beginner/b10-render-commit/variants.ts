@@ -45,6 +45,14 @@ export const sideEffectInRenderVariant: Variant = {
     'The render pushes a "page viewed" line into a module-level log. Every keystroke renders the desk again and adds another line (two per render with StrictMode on), so the list holds far more events than the number of Send clicks.',
   Demo: SideEffectInRender,
   source: sideEffectInRenderSource,
+  prediction: {
+    question:
+      'With StrictMode on, one keystroke in the Name field adds how many "page viewed" lines to the sent list?',
+    choices: ['None, only Send adds a line', 'One line', 'Two lines'],
+    answer: 2,
+    explain:
+      'The render itself writes a line, and StrictMode renders the component twice in development, so each keystroke adds two lines. Watch the Sent events list grow without anyone clicking Send.',
+  },
   highlights: [
     {
       lines: [23, 29],

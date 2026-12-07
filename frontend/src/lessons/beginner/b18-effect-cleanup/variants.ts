@@ -19,6 +19,13 @@ export const goodClockVariant: Variant = {
     'The clock ticks once per second, and its timer, window resize listener and request are all stopped when Unmount removes the component, because each effect returns the cleanup that stops it.',
   Demo: GoodClock,
   source: goodSource,
+  prediction: {
+    question: "With StrictMode on, which order do the clock's effect lines show when the demo mounts?",
+    choices: ['setup, cleanup, setup', 'setup, setup', 'cleanup, setup'],
+    answer: 0,
+    explain:
+      'In development StrictMode mounts the effects, runs their cleanups and mounts them again: setup, cleanup, setup. The Timeline marks the second run as dev-only.',
+  },
   highlights: [
     {
       lines: [28, 28],
