@@ -136,6 +136,56 @@
   align-self: flex-start;
 }
 
+/* Predictions (practice-spec section 3): the toggle and the question that
+   replaces the demo until the learner chooses. Correct and incorrect are
+   words, never colour only. */
+.variant-predict-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.variant-prediction,
+.variant-prediction-result {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+}
+
+.variant-prediction h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.variant-prediction p {
+  margin: 0 0 0.5rem;
+}
+
+.variant-prediction-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.variant-prediction-choices legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.variant-prediction-result {
+  margin-top: 0.5rem;
+}
+
+.variant-prediction-result p {
+  margin: 0 0 0.5rem;
+}
+
 /* The summary tells the learner what to watch before the code and the demo;
    aria-live on the element announces the new text when the switch changes. */
 .variant-summary {

@@ -162,6 +162,41 @@ it('Diff vs Good marks the lines that differ from the first good variant', async
   expect(document.querySelectorAll('[data-diff]')).toHaveLength(0);
 });
 
+it('asks a variant prediction before mounting the demo on the lesson page', async () => {
+  const predictedLesson: Lesson = {
+    ...fixtureLesson,
+    id: 'b97',
+    variants: fixtureLesson.variants.map((variant) =>
+      variant.id === 'good'
+        ? {
+            ...variant,
+            prediction: {
+              question: 'What does clicking Add one render?',
+              choices: ['Two renders', 'One render'],
+              answer: 1,
+              explain: 'One state update schedules one render.',
+            },
+          }
+        : variant,
+    ),
+  };
+
+  render(<App lessons={[predictedLesson]} />);
+  goTo('#/lesson/b97');
+
+  expect(screen.getByRole('checkbox', { name: 'Predict first' })).toHaveProperty(
+    'checked',
+    true,
+  );
+  expect(screen.getByText('What does clicking Add one render?')).toBeDefined();
+  expect(screen.queryByText('Good demo count: 0')).toBeNull();
+
+  fireEvent.click(screen.getByRole('radio', { name: 'One render' }));
+
+  expect(await screen.findByText('Good demo count: 0')).toBeDefined();
+  expect(screen.getByRole('status').textContent).toContain('Correct');
+});
+
 it('resets the page state when the hash moves to another lesson', async () => {
   const secondLesson: Lesson = {
     ...fixtureLesson,

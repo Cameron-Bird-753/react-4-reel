@@ -76,6 +76,7 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         controls={lesson.controls}
         selectedId={selectedVariant.id}
         onSelect={onVariantChange}
+        predict
       />
 
       <LessonSections lesson={lesson} />
