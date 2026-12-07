@@ -7,6 +7,7 @@ import { EntryPage } from '../fieldguide/EntryPage';
 import { FieldGuidePage } from '../fieldguide/FieldGuidePage';
 import { GlossaryPage } from '../fieldguide/GlossaryPage';
 import type { LabId, Lesson, TrackId } from '../engine/types';
+import { DrillsPage } from '../practice/DrillsPage';
 import { LABS, TRACKS } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
 import { getProgress, subscribeProgress } from './progress';
@@ -64,6 +65,8 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       return <ConceptsListPage />;
     case 'concept':
       return <ConceptPage key={route.id} id={route.id} />;
+    case 'drills':
+      return <DrillsPage />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -110,6 +113,8 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
         { label: 'Concepts', href: '#/concepts' },
         { label: findConcept(route.id)?.title ?? 'Concept not found' },
       ];
+    case 'drills':
+      return [{ label: 'Spot the bug' }];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }
@@ -121,6 +126,7 @@ function TopBar({ crumbs }: { crumbs: Crumb[] }) {
       <a className="home-link" href="#/">
         Home
       </a>
+      <a href="#/drills">Drills</a>
       {crumbs.length > 0 && (
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <ol>

@@ -105,6 +105,7 @@ it('shows the home links to the field guide, concepts and glossary', () => {
   );
   expect(screen.getByRole('link', { name: 'Concepts' }).getAttribute('href')).toBe('#/concepts');
   expect(screen.getByRole('link', { name: 'Glossary' }).getAttribute('href')).toBe('#/glossary');
+  expect(screen.getByRole('link', { name: 'Drills' }).getAttribute('href')).toBe('#/drills');
 });
 
 it('navigates to a track page grouped by lab', () => {
@@ -181,6 +182,16 @@ it('shows the field guide list and says when an entry is missing', () => {
 
   goTo('#/field-guide/nope');
   expect(screen.getByRole('heading', { level: 1, name: 'Entry not found' })).toBeDefined();
+});
+
+it('shows the drills page from the top bar', () => {
+  render(<App />);
+
+  goTo('#/drills');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Spot the bug' })).toBeDefined();
+  expect(screen.getByRole('button', { name: 'Daily five' })).toBeDefined();
+  expect(screen.getByRole('button', { name: 'By category' })).toBeDefined();
 });
 
 it('shows Page not found for an unknown hash', () => {
