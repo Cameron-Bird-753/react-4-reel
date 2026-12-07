@@ -29,6 +29,7 @@ import { r07Lesson } from './reading/r07-reading-tests';
 import { r08Lesson } from './reading/r08-reading-diffs';
 import { r09Lesson } from './reading/r09-reading-errors';
 import { r10Lesson } from './reading/r10-ecosystem-map';
+import { r11Lesson } from './reading/r11-performance-reading';
 import { i01Lesson } from './intermediate/i01-lifting-state';
 import { i02Lesson } from './intermediate/i02-derived-state';
 import { i03Lesson } from './intermediate/i03-fetching-patterns';
@@ -89,6 +90,7 @@ export const lessons: Lesson[] = [
   r08Lesson,
   r09Lesson,
   r10Lesson,
+  r11Lesson,
   i01Lesson,
   i02Lesson,
   i03Lesson,
