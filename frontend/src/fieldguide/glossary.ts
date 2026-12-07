@@ -1401,6 +1401,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A review comment is attached to a file and line of a diff: it states one finding or question, the evidence in the hunk (an effect, a key, a dependency) and the smallest change that would settle it, so the author can answer it in place.',
   },
+  'review-summary': {
+    term: 'Review summary',
+    plain: 'The short verdict at the top of a review: what the code does, what must change and what can wait.',
+    technical:
+      'A review summary states what was reviewed, the blocking findings, the non-blocking ones and what was checked but found sound, each with its evidence; it is not a list of everything looked at, and never “looks fine”.',
+  },
+  finding: {
+    term: 'Finding',
+    plain: 'One problem a reviewer records, with where it is and what would fix it.',
+    technical:
+      'A finding is one review comment: the symptom, the file and line as evidence, the cause, the Field Guide category and the smallest fix; one finding per comment keeps the review actionable.',
+  },
+  category: {
+    term: 'Field Guide category',
+    plain: 'The kind of bug a finding belongs to, such as effects and cleanup or accessibility.',
+    technical:
+      'A category is one id of ENTRY_CATEGORIES (rendering, state, effects, async, lists, dom-refs, forms, a11y, context, performance, errors, typescript, security, testing, react-19); it turns the Field Guide checklist into the question asked of each file.',
+  },
   framework: {
     term: 'Framework',
     plain: 'A package that supplies the routing, server rendering and build setup around React.',

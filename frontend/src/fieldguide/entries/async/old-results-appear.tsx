@@ -46,7 +46,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodColorSearchVariant, bad: lastResponseWinsVariant },
   concepts: ['async-order'],
-  lessons: ['b04', 'b19'],
+  lessons: ['b04', 'b19', 'r12'],
   learnMore: `I am learning React (beginner level). Explain why old search results appear after I type or pick something newer. I understand promises, async functions and await.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

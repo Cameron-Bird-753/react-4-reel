@@ -62,7 +62,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: safeWidgetsVariant, bad: oneBoundaryForAllVariant },
   concepts: [],
-  lessons: ['i10', 'i12'],
+  lessons: ['i10', 'i12', 'r12'],
   learnMore: `I am learning React (intermediate level). Explain why a render error can make the whole page go blank, and how an error boundary limits the damage. I understand components, rendering, state and events.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (no boundary at all, and one boundary around every widget), and what goes wrong in each (what the user would see, and why).

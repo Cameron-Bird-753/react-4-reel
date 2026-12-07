@@ -63,7 +63,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodSafeMessageVariant, bad: innerHtmlVariant },
   concepts: ['data-flow'],
-  lessons: ['r04'],
+  lessons: ['r04', 'r12'],
   learnMore: `I am learning React (reading level). Explain why user text can run as code in a React page: dangerouslySetInnerHTML, XSS and javascript: URLs. I understand function components, props and rendering text or HTML.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

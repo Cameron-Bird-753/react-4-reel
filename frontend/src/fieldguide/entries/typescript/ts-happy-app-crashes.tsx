@@ -84,7 +84,7 @@ const entry: FieldGuideEntry = {
   ],
   demo: { good: goodProductListVariant, bad: stringPriceVariant },
   concepts: ['data-flow'],
-  lessons: ['b08', 'r03', 'r05'],
+  lessons: ['b08', 'r03', 'r05', 'r12'],
   learnMore: `I am learning React (beginner level). Explain why TypeScript can report no error while the app shows wrong values or crashes, and what any, as and ! do to the checker. I understand components, props and basic TypeScript annotations.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
