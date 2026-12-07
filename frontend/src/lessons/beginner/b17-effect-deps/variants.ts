@@ -48,6 +48,17 @@ export const noDepsArrayVariant: Variant = {
     'The effect has no dependency array, so React runs it after every render. Each tick renders the clock again and the effect runs again: the run count grows every second instead of staying at its mount value.',
   Demo: NoDepsArrayClock,
   source: noDepsSource,
+  prediction: {
+    question: 'While the clock ticks once a second, what happens to "Effect runs so far"?',
+    choices: [
+      'It stays at its mount value',
+      'It grows by one every second',
+      'It grows only when the step changes',
+    ],
+    answer: 1,
+    explain:
+      'Without a dependency array the effect runs after every render. Each tick renders the clock and runs the effect again, so the count climbs every second.',
+  },
   highlights: [
     {
       lines: [15, 15],

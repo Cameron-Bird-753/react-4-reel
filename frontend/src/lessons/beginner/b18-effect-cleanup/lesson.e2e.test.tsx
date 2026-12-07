@@ -46,6 +46,8 @@ afterEach(async () => {
 it('shows title, four variants, seven sections and the troubleshooting card at #/lesson/b18', async () => {
   render(<App />);
   goTo('#/lesson/b18');
+  // The Good variant asks a prediction first; turn it off so the clock mounts.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
 
   expect(screen.getByRole('heading', { level: 1, name: 'useEffect 2: cleanup' })).toBeDefined();
   expect(within(screen.getByRole('group', { name: 'Variant' })).getAllByRole('radio')).toHaveLength(4);
@@ -76,6 +78,8 @@ it('shows title, four variants, seven sections and the troubleshooting card at #
 it('shows the interval leak after selecting the Bad variant and Unmount', async () => {
   render(<App />);
   goTo('#/lesson/b18');
+  // The Good variant asks a prediction first; turn it off so the clock mounts.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
   await screen.findByText(/Time: 0 s/);
 
   const firstRoot = document.querySelector('.demo-root');
@@ -113,4 +117,17 @@ it('finds "Clock runs faster" by search on #/field-guide', () => {
 
   const link = screen.getByRole('link', { name: 'Clock runs faster each time' });
   expect(link.getAttribute('href')).toBe('#/field-guide/clock-runs-faster');
+});
+
+it('asks a prediction before the Good clock demo and marks the right choice correct', async () => {
+  render(<App />);
+  goTo('#/lesson/b18');
+
+  expect(screen.getByText(/which order do the clock's effect lines show/)).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: 'setup, cleanup, setup' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('StrictMode mounts the effects');
+  expect(await screen.findByText(/Time: \d+ s/)).toBeTruthy();
 });

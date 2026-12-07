@@ -43,6 +43,13 @@ export const plusThreeIsOneVariant: Variant = {
     'All three calls read the same `count` from this render, so each one queues "0 + 1". React keeps the last queued value and the count goes up by one, not three: state is a snapshot, not a live variable.',
   Demo: PlusThreeIsOne,
   source: plusThreeIsOneSource,
+  prediction: {
+    question: 'Click "+3" once from a count of 0. What does the count show?',
+    choices: ['0', '1', '3'],
+    answer: 1,
+    explain:
+      'All three calls read the same count from this render, so each one queues 0 + 1. React keeps the last queued value: the count goes up by one, not three.',
+  },
   highlights: [
     {
       lines: [10, 10],

@@ -21,6 +21,14 @@ export const goodBatchedVariant: Variant = {
     'Click the first button: clicks, updates and the last source all change, yet the render count rises once. React batches the three updates into one render, and it does the same for updates made in a timeout or a promise. The one flushSync waits for the new row before the click reads the DOM.',
   Demo: BatchedUpdates,
   source: goodSource,
+  prediction: {
+    question:
+      'Turn StrictMode off, then click "Run three updates in a click" once. By how much does "Renders" rise?',
+    choices: ['By 1', 'By 2', 'By 3'],
+    answer: 0,
+    explain:
+      'The click changes three pieces of state, but React batches the three updates into one render. With StrictMode on, the dev-only double render would make the count rise by two.',
+  },
   highlights: [
     {
       lines: [31, 35],

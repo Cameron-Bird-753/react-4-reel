@@ -74,6 +74,14 @@ export const lastResponseWinsVariant: Variant = {
     "With Delays set to 'First request slower', typing 'sho' then 'shoe' lets the older answer arrive last: the list shows the sho results while the search box says shoe, because nothing checks which request is current.",
   Demo: LastResponseWins,
   source: lastResponseWinsSource,
+  prediction: {
+    question:
+      'Set Delays to "First request slower", then type "sho" and then "shoe". When both answers have arrived, which results does the list show?',
+    choices: ['Results for "shoe"', 'Results for "sho"', 'No results, the list stays empty'],
+    answer: 1,
+    explain:
+      'The fixed first-slower delay makes the older "sho" answer arrive last. Nothing checks which request is current, so the late answer overwrites the shoe results.',
+  },
   highlights: [
     {
       lines: [64, 64],

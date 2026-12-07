@@ -72,6 +72,9 @@ it('the side-effect-in-render variant shows more sent events than Send clicks af
 
   const firstRoot = document.querySelector('.demo-root');
   fireEvent.click(screen.getByRole('radio', { name: 'Bad: a side effect in render' }));
+  // The variant asks a prediction first; turn Predict first off so this test
+  // can go straight to the demo it checks.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
 
   // A variant switch starts a new DemoLab session; wait for its new root
   // before reading the demo it renders.
@@ -130,4 +133,18 @@ it('finds the two new b10 entries by searching the Field Guide on #/field-guide'
       .getByRole('link', { name: 'Random values change on every render' })
       .getAttribute('href'),
   ).toBe('#/field-guide/random-values-every-render');
+});
+
+it('asks a prediction before the side-effect demo and marks the right choice correct', () => {
+  render(<App />);
+  goTo('#/lesson/b10');
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: a side effect in render' }));
+
+  expect(screen.getByText(/one keystroke in the Name field adds how many/)).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: 'Two lines' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('StrictMode renders the component twice');
 });

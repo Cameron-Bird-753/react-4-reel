@@ -33,6 +33,8 @@ afterEach(async () => {
 it('shows the title, three variants, the summary box and the seven sections at #/lesson/a04', async () => {
   render(<App />);
   goTo('#/lesson/a04');
+  // The Good variant asks a prediction first; turn it off so the demo mounts.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
 
   expect(
     screen.getByRole('heading', { level: 1, name: 'Batching and flushSync' }),
@@ -90,6 +92,8 @@ it('shows the title, three variants, the summary box and the seven sections at #
 it('the read-dom-before-flush click scrolls to the old last row (E2E wrong result)', async () => {
   render(<App />);
   goTo('#/lesson/a04');
+  // The Good variant asks a prediction first; turn it off so the demo mounts.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
   await screen.findByRole('heading', {
     name: 'Ops Dashboard: one render per batch',
   });
@@ -125,4 +129,19 @@ it('the read-dom-before-flush click scrolls to the old last row (E2E wrong resul
   );
   expect(within(list).getAllByRole('listitem')).toHaveLength(10);
   expect(within(list).getByText('Row 10')).toBeDefined();
+});
+
+it('asks a prediction before the batched Good demo and marks the right choice correct', async () => {
+  render(<App />);
+  goTo('#/lesson/a04');
+
+  expect(screen.getByText(/Turn StrictMode off, then click/)).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: 'By 1' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('React batches the three updates into one render');
+  expect(
+    await screen.findByRole('heading', { name: 'Ops Dashboard: one render per batch' }),
+  ).toBeTruthy();
 });

@@ -80,6 +80,9 @@ it('the plus-three-is-one variant shows 1 after one click on "+3"', async () => 
 
   const firstRoot = document.querySelector('.demo-root');
   fireEvent.click(screen.getByRole('radio', { name: 'Bad: +3 adds only one' }));
+  // The variant asks a prediction first; turn Predict first off so this test
+  // can go straight to the demo it checks.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Predict first' }));
 
   // A variant switch starts a new DemoLab session; wait for its new root
   // before reading the demo it renders.
@@ -133,4 +136,20 @@ it('finds the three new b12 entries by searching the Field Guide on #/field-guid
       .getByRole('link', { name: 'Updating an object loses its other fields' })
       .getAttribute('href'),
   ).toBe('#/field-guide/nested-object-loses-fields');
+});
+
+it('asks a prediction before the plus-three demo and marks the right choice correct', () => {
+  render(<App />);
+  goTo('#/lesson/b12');
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Bad: +3 adds only one' }));
+
+  expect(
+    screen.getByText('Click "+3" once from a count of 0. What does the count show?'),
+  ).toBeDefined();
+  fireEvent.click(screen.getByRole('radio', { name: '1' }));
+
+  const result = document.querySelector('.variant-prediction-result') as HTMLElement;
+  expect(result.textContent).toContain('Correct');
+  expect(result.textContent).toContain('the count goes up by one, not three');
 });
