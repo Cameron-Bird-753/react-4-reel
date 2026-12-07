@@ -1383,6 +1383,36 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     technical:
       'A review comment is attached to a file and line of a diff: it states one finding or question, the evidence in the hunk (an effect, a key, a dependency) and the smallest change that would settle it, so the author can answer it in place.',
   },
+  framework: {
+    term: 'Framework',
+    plain: 'A package that supplies the routing, server rendering and build setup around React.',
+    technical:
+      'A framework builds on React and owns the entry point, the routing, the server rendering and the build: its config file at the root, a pages or app folder whose files become routes, and a server entry are the files that spot it in a code base.',
+  },
+  router: {
+    term: 'Router',
+    plain: 'The part that decides which page shows for a URL and swaps it without a full page reload.',
+    technical:
+      'A router maps a URL to a route and renders that route, intercepting internal links and the history API: a framework supplies its own file-based router, or the app imports a router library and declares a routes array.',
+  },
+  'server-rendering': {
+    term: 'Server rendering',
+    plain: 'Building the page as HTML on a server before the browser gets it.',
+    technical:
+      'Server rendering runs React components in a server environment with react-dom/server and sends the resulting HTML in the response, so the page paints before the JavaScript arrives; the client then hydrates that HTML.',
+  },
+  hydration: {
+    term: 'Hydration',
+    plain: 'React taking over the HTML a server already rendered, so the page becomes interactive without being rebuilt.',
+    technical:
+      'Hydration is hydrateRoot attaching React to server-rendered HTML: React renders the same tree in the browser, reuses the existing DOM nodes and attaches event handlers instead of creating them, so the first client render must match the server output.',
+  },
+  'server-components': {
+    term: 'Server Components',
+    plain: 'Components that run on the server and send their output, not their code, to the browser.',
+    technical:
+      'React Server Components render only on the server or at build time and send a serialised result to the client; they can be async and read server data, cannot use client hooks, and a \u2018use client\u2019 directive at a module boundary marks where browser code starts. Stable in React 19, with a framework or bundler needed to run them.',
+  },
 };
 
 export function glossaryEntry(id: string): GlossaryEntry | undefined {
