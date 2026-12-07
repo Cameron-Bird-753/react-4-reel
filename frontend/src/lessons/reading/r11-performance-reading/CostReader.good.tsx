@@ -4,6 +4,10 @@
 // five cost sources, sets an estimate of renders per keystroke, types, and
 // checks the estimate against the counter. Typed TypeScript: typed props and
 // state, no `any`; no `as` or `!`.
+// Track note: reading lessons normally keep the code being read as strings in
+// fixtures.ts. Section r11 asks for a live counter of the same component, so
+// the fixture runs as the demo instead and the worksheet above it is the
+// reading part.
 import { memo, useEffect, useRef, useState } from '@lab/react';
 
 const NOTES: string[] = [
