@@ -10,6 +10,8 @@ import type { Lesson } from './types';
 // the other direction, so there is no cycle. If this grows into more shared
 // UI, move the card into engine/.
 import { TroubleshootingCard } from '../fieldguide/TroubleshootingCard';
+import { CycleLinks } from './CycleLinks';
+import { LESSON_CYCLE } from './cycle';
 import { CodeReviewQuiz } from './CodeReviewQuiz';
 import { CodeViewer } from './CodeViewer';
 import { jumpToSection } from './jumpToSection';
@@ -69,6 +71,9 @@ export function LessonJumpList() {
 export function LessonSections({ lesson }: { lesson: Lesson }) {
   const versions = lesson.versions;
   const sources = sourcesOf(lesson);
+  // Lessons outside `LESSON_CYCLE` get no "Where this fits" paragraph
+  // (usability-spec section 7).
+  const cycleSteps = LESSON_CYCLE[lesson.id];
 
   return (
     <div className="lesson-sections">
@@ -79,6 +84,9 @@ export function LessonSections({ lesson }: { lesson: Lesson }) {
 
       <section id={sectionId('technical')} aria-labelledby={headingId('technical')}>
         <h2 id={headingId('technical')}>Technical</h2>
+        {cycleSteps && cycleSteps.length > 0 && (
+          <CycleLinks steps={cycleSteps} variant="fits" />
+        )}
         <lesson.Technical />
       </section>
 
