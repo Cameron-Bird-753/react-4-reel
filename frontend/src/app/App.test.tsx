@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { Lesson } from '../engine/types';
@@ -149,6 +149,24 @@ it('opens the guide at the step in the URL and falls back to Trigger for an unkn
 
   goTo('#/react-cycle?step=start');
   expect(screen.getByRole('heading', { level: 2, name: 'Trigger' })).toBeDefined();
+});
+
+it('changes the guide step and the URL from the diagram and Previous / Next', () => {
+  render(<App />);
+  goTo('#/react-cycle');
+
+  // A diagram box selects its step and keeps it in the URL.
+  fireEvent.click(screen.getByRole('button', { name: 'Commit' }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Commit' })).toBeDefined();
+  expect(window.location.hash).toBe('#/react-cycle?step=commit');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Paint' })).toBeDefined();
+  expect(window.location.hash).toBe('#/react-cycle?step=paint');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Commit' })).toBeDefined();
+  expect(window.location.hash).toBe('#/react-cycle?step=commit');
 });
 
 it('navigates to a track page grouped by lab', () => {
