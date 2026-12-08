@@ -32,9 +32,11 @@
 }
 
 /* Long lines wrap inside the content column: the line number stays on the
-   first visual row and the continuation lines line up with the code. */
+   first visual row and the continuation lines line up with the code. A zero
+   flex basis keeps a long line on the number's row; `auto` would give the
+   item its max-content width and push it to a row of its own. */
 .code-line-content {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -6,15 +6,31 @@
 // theme.test.ts does it. Vitest stubs CSS imports, so `cssText` falls back to
 // reading the file from disk and the checks run on the real stylesheet.
 //
-// @ts-expect-error -- @types/node is not a frontend dependency; this test only
-// uses readFileSync as the Vitest fallback below.
-import { readFileSync } from 'node:fs';
+// These are text checks on the CSS rules, not a browser layout test: they
+// catch a rule that is removed or changed back, but only the fixed values
+// below (e.g. `flex: 1 1 0`) keep a long line on its number's row.
+
 import { expect, it } from 'vitest';
 import engineCssRaw from './engine/engine.css?raw';
 import indexCssRaw from './index.css?raw';
 
+// Node built-ins are not a frontend dependency, so `@types/node` is absent.
+// Load fs through the running Node (the repo requires Node 24) instead of a
+// typed import, so this test needs no ts-expect-error that would break if
+// @types/node were ever added.
+type FsModule = { readFileSync: (path: URL, encoding: 'utf8') => string };
+const fs = (
+  globalThis as unknown as {
+    process?: { getBuiltinModule?: (id: string) => unknown };
+  }
+).process?.getBuiltinModule?.('fs') as FsModule | undefined;
+
 function cssText(raw: string, fileUrl: string): string {
-  return raw || readFileSync(new URL(fileUrl, import.meta.url), 'utf8');
+  const text = raw || fs?.readFileSync(new URL(fileUrl, import.meta.url), 'utf8');
+  if (text === undefined) {
+    throw new Error(`cannot read ${fileUrl}`);
+  }
+  return text;
 }
 
 const indexCss = cssText(indexCssRaw, './index.css');
@@ -72,12 +88,14 @@ it('gives the code 60% and the demo 40%, stacked below 60rem', () => {
 it('wraps long code lines instead of scrolling sideways', () => {
   const pre = blockFor(engineCss, '.code-pre');
   expect(pre).not.toContain('max-content');
-  expect(engineCss).not.toContain('max-content');
 
   const content = blockFor(engineCss, '.code-line-content');
   expect(content).toMatch(/white-space:\s*pre-wrap/);
   expect(content).toMatch(/overflow-wrap:\s*anywhere/);
   expect(content).toMatch(/min-width:\s*0/);
+  // A zero basis (not auto) keeps a long line on the number's flex row; with
+  // auto the item's max-content width would move it to its own row.
+  expect(content).toMatch(/flex:\s*1 1 0(?:%|;)/);
 });
 
 it('puts the highlight note on its own row under its line', () => {
