@@ -26,7 +26,8 @@ export const LESSON_SECTIONS = [
   { slug: 'learn-more', title: 'Want to know more?' },
 ] as const;
 
-function sectionId(slug: string): string {
+// Exported for the section rail, which targets the same ids.
+export function sectionId(slug: string): string {
   return `section-${slug}`;
 }
 
