@@ -19,9 +19,14 @@ Status: accepted (owner, 2026-12-03).
 |           React 18 vs 19 | Code review | Want to know more?           |
 +-----------------------------------------------------------------------+
 ```
-The jump list sits directly under the header (above the variant view). The demo
-column is sticky while a taller code column scrolls, and its height is bounded
-with its own scroll; below a 60rem window the columns stack and neither applies.
+The page uses the whole window width with about 1.5rem side padding (prose
+keeps its readable measure). The code column takes 60% of the row and the demo
+40% (`minmax(0, 6fr) minmax(0, 4fr)`); long code lines wrap and a highlight
+note sits on its own row under its line, so neither is pushed off-screen and
+the viewer never scrolls sideways. The jump list sits directly under the header
+(above the variant view). The demo column is sticky while a taller code column
+scrolls, and its height is bounded with its own scroll; below a 60rem window
+the columns stack, the code column is full width, and neither applies.
 
 ## 2. Lesson module
 One folder per lesson: `frontend/src/lessons/<track>/<id>-<short>/` with `index.tsx` exporting a `Lesson`:
@@ -55,8 +60,9 @@ A registry (`lessons/index.ts`) lists lessons in order; a test checks every less
 
 ## 3. Code viewer
 - Shows `variant.source`; replaces the import specifier `@lab/react` with `react` before display.
-- Syntax highlighting via `prism-react-renderer`; highlighted line ranges with a note in the margin.
-- "Diff vs Good" toggle on bad variants: lines that differ from the good variant are marked.
+- Syntax highlighting via `prism-react-renderer`; long lines wrap (`pre-wrap`, `overflow-wrap: anywhere`), so the viewer never scrolls sideways. A wrapped line keeps its number on the first visual row and the continuation lines line up with the code, not with the number.
+- Highlighted line ranges with their note as text on its own row directly under the first line of the range, indented to the code column (no longer pushed to the far right).
+- "Diff vs Good" toggle on bad variants: lines that differ from the good variant are marked; the mark stays on the code row, not below a note.
 
 ## 4. Panels and controls
 - **DomPanel:** MutationObserver on the demo root; tree view of the demo's DOM; changed nodes flash (added green, removed red, changed amber); a log with timestamps; "pause" and "clear".

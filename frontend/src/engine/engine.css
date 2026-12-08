@@ -13,11 +13,11 @@
   padding: 0.75rem 0;
   font-size: 0.95rem;
   line-height: 1.5;
-  min-width: max-content;
 }
 
 .code-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0.75rem;
   padding: 0 0.75rem;
@@ -31,21 +31,33 @@
   user-select: none;
 }
 
+/* Long lines wrap inside the content column: the line number stays on the
+   first visual row and the continuation lines line up with the code. A zero
+   flex basis keeps a long line on the number's row; `auto` would give the
+   item its max-content width and push it to a row of its own. */
 .code-line-content {
-  flex: 1;
-  white-space: pre;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code-line.highlighted {
   background: var(--highlight-bg);
 }
 
+/* The note gets its own row under the line, indented to the code column
+   (line number width plus the line gap). `order: 1` keeps a diff mark on the
+   code row instead of letting it wrap below the note. */
 .code-highlight-note {
-  flex: none;
-  margin-left: auto;
-  padding-left: 1rem;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  order: 1;
+  margin: 0;
+  padding-left: calc(2.5rem + 0.75rem);
   color: var(--warn);
   font-style: italic;
+  white-space: normal;
 }
 
 .code-diff-mark {
@@ -88,12 +100,12 @@
   margin-top: 0.25rem;
 }
 
-/* Code 70%, demo 30%; both columns may shrink, so the code viewer scrolls
-   inside its own column instead of widening the page. Below 60rem the two
-   stack, code first. */
+/* Code 60%, demo 40%; both columns may shrink, so the code viewer wraps
+   long lines inside its own column instead of widening the page. Below
+   60rem the two stack, code first. */
 .variant-view {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
   gap: 1rem;
   align-items: start;
 }
@@ -318,7 +330,7 @@
 }
 
 /* Two equal code columns; the note spans both. `minmax(0, 1fr)` lets each
-   code viewer shrink and scroll sideways instead of widening the page, and a
+   code viewer shrink and wrap long lines instead of widening the page, and a
    fixed two-column track means empty tracks never get a narrow width. Below
    60rem the two blocks stack. */
 .versions-changed {
