@@ -11,8 +11,10 @@
 // MAX_LINES lines and says how many older ones it hides.
 
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { cycleStep, stepForEvent } from '../engine/cycle';
 import type { TraceEvent } from '../lab/bus';
 import { labBus } from '../lab/bus';
+import { CycleStrip } from './CycleStrip';
 import {
   DEV_RERUN_HELP,
   EVENT_KIND_HELP,
@@ -66,6 +68,10 @@ export function TimelinePanel({
   const selectedLine =
     selectedSeq === null ? -1 : visibleEvents.findIndex((event) => event.seq === selectedSeq);
   const selected = selectedLine >= 0 ? visibleEvents[selectedLine] : undefined;
+  // The strip follows the selected line; with no selection it follows the newest
+  // line shown (while paused, the last one "Next event" revealed).
+  const current = selected ?? visibleEvents[visibleEvents.length - 1] ?? null;
+  const selectedStep = selected ? stepForEvent(selected) : null;
 
   // Follow the newest line only while the reader has not scrolled away.
   useEffect(() => {
@@ -121,6 +127,13 @@ export function TimelinePanel({
         )}
       </div>
 
+      <CycleStrip
+        events={visibleEvents}
+        current={current}
+        paused={paused}
+        selected={selected !== undefined}
+      />
+
       {paused && (
         <p className="timeline-paused">Timeline paused: the demo keeps running</p>
       )}
@@ -128,6 +141,7 @@ export function TimelinePanel({
       {selected && (
         <p className="timeline-selected-help">
           Line {selectedLine + 1}: {eventText(selected, events)} - means: {lineHelp(selected)}
+          {selectedStep && ` Step: ${cycleStep(selectedStep).title}.`}
         </p>
       )}
 
