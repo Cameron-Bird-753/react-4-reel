@@ -8,16 +8,27 @@ function emitRender(comp = 'Clock', instance = 1) {
   labBus.emit({ kind: 'render', comp, instance });
 }
 
-function renderPanel() {
-  return render(
+function panel(paused = false, revealed = 0) {
+  return (
     <TimelinePanel
-      paused={false}
-      revealed={0}
+      paused={paused}
+      revealed={revealed}
       onTogglePause={() => {}}
       onNext={() => {}}
       onClear={() => labBus.clear()}
-    />,
+    />
   );
+}
+
+function renderPanel(overrides: { paused?: boolean; revealed?: number } = {}) {
+  return render(panel(overrides.paused, overrides.revealed));
+}
+
+function markedStep(): HTMLElement | null {
+  const row = screen.getByRole('group', {
+    name: 'Where this line sits in the update cycle',
+  });
+  return row.querySelector('a[aria-current="step"]');
 }
 
 // jsdom has no layout, so scrollHeight/clientHeight are 0 and scrollTop has no
@@ -151,4 +162,57 @@ it('shows the plain-words help for a selected line', () => {
       /^Line 1: setState Clock hook 1 \(1 -> 2\) - means: A state setter asked React to change/,
     ),
   ).toBeTruthy();
+});
+
+it('moves the marked step with the line Next event reveals while paused', () => {
+  labBus.emit({ kind: 'set-state', hook: 1, from: 0, to: 1, comp: 'Clock', instance: 1 });
+  labBus.emit({ kind: 'render', comp: 'Clock', instance: 1 });
+  const { rerender } = renderPanel({ paused: true, revealed: 1 });
+
+  expect(markedStep()?.textContent).toBe('Trigger (now) (opens the guide)');
+
+  // DemoLab's "Next event" raises the revealed count by one.
+  rerender(panel(true, 2));
+  expect(markedStep()?.textContent).toBe('Render (now) (opens the guide)');
+});
+
+it("marks the selected line's step and names it in the help", () => {
+  labBus.emit({ kind: 'set-state', hook: 1, from: 1, to: 2, comp: 'Clock', instance: 1 });
+  labBus.emit({ kind: 'render', comp: 'Clock', instance: 1 });
+  renderPanel();
+
+  // With no selection, the strip follows the newest shown line.
+  expect(markedStep()?.textContent).toBe('Render (now) (opens the guide)');
+
+  fireEvent.click(screen.getByRole('button', { name: 'setState Clock hook 1 (1 -> 2)' }));
+
+  expect(markedStep()?.textContent).toBe('Trigger (now) (opens the guide)');
+  expect(
+    screen.getByText(
+      (text) =>
+        text.startsWith('Line 1: setState Clock hook 1 (1 -> 2) - means:') &&
+        text.endsWith('Step: Trigger.'),
+    ),
+  ).toBeTruthy();
+});
+
+it('adds no step to the help for a line outside the cycle', () => {
+  labBus.emit({ kind: 'render', comp: 'Clock', instance: 1 });
+  labBus.emit({
+    kind: 'resource-start',
+    id: 1,
+    type: 'timeout',
+    label: 'setTimeout 1000 ms',
+    owner: { comp: 'Clock', instance: 1 },
+  });
+  renderPanel();
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'start timeout "setTimeout 1000 ms" by Clock' }),
+  );
+
+  const help = screen.getByText(
+    (text) => text.startsWith('Line 2:') && text.includes('- means:'),
+  );
+  expect(help.textContent).not.toContain('Step:');
 });
