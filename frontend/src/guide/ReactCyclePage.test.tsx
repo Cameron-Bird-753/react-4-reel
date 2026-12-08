@@ -2,13 +2,20 @@
 // step diagram, the step panel, Previous / Next and the lesson links. The URL
 // side of step selection is covered by the App test; this file uses a spy so
 // the page stays a controlled component.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CYCLE_STEPS, LESSON_CYCLE, cycleStep } from '../engine/cycle';
+import { labBus } from '../lab/bus';
+import { labValues } from '../lab/values';
 import { lessons } from '../lessons';
 import { ReactCyclePage } from './ReactCyclePage';
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  labBus.clear();
+  // The demo root unmounts in a microtask; wait so the next test starts clean.
+  await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+});
 
 function panelSection(heading: string): HTMLElement {
   const title = screen.getByRole('heading', { name: heading });
@@ -98,4 +105,27 @@ it('links to every lesson whose LESSON_CYCLE entry has the step', () => {
   expect(links.map((link) => link.getAttribute('href'))).toEqual(
     expected.map((lesson) => `#/lesson/${lesson.id}`),
   );
+});
+
+it('adds a setState line, then a render line, when +1 is clicked in the demo', async () => {
+  render(<ReactCyclePage step="trigger" />);
+
+  // The demo lives in its own root, so wait for its first render.
+  const plus = await screen.findByRole('button', { name: '+1' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Timeline' }));
+  labBus.clear();
+
+  fireEvent.click(plus);
+
+  await waitFor(() => {
+    const kinds = labBus.getEvents().map((event) => event.kind);
+    expect(kinds).toContain('set-state');
+    expect(kinds).toContain('render');
+  });
+  const kinds = labBus.getEvents().map((event) => event.kind);
+  expect(kinds.indexOf('render')).toBeGreaterThan(kinds.indexOf('set-state'));
+
+  // The Timeline shows the same two lines.
+  expect(await screen.findByText(/setState CycleCounter hook 1/)).toBeDefined();
+  expect(screen.getByText(/^render CycleCounter$/)).toBeDefined();
 });

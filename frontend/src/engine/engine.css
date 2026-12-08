@@ -814,3 +814,20 @@
   cursor: default;
   opacity: 0.6;
 }
+
+/* "Try it" on the guide page: the four instructions above the 60/40 code and
+   demo grid (usability-spec section 5.2). */
+.react-cycle-try {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cycle-try-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 80ch;
+  margin: 0;
+  padding-left: 1.25rem;
+}

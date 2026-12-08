@@ -4,7 +4,11 @@
 // shell owns the URL, the page only reports the choice.
 import type { CycleStepId } from '../engine/cycle';
 import { CYCLE_STEPS, LESSON_CYCLE, cycleStep } from '../engine/cycle';
+import { CodeViewer } from '../engine/CodeViewer';
+import { CycleCounter } from '../lessons/guide/CycleCounter.demo';
+import cycleCounterSource from '../lessons/guide/CycleCounter.demo.tsx?raw';
 import { lessons } from '../lessons';
+import { DemoLab } from '../panels/DemoLab';
 import '../engine/engine.css';
 
 export type ReactCyclePageProps = {
@@ -108,6 +112,27 @@ export function ReactCyclePage({ step = 'trigger', onStepChange }: ReactCyclePag
           <button type="button" disabled={!next} onClick={() => next && select(next.id)}>
             Next
           </button>
+        </div>
+      </section>
+
+      <section className="react-cycle-try">
+        <h2>Try it</h2>
+        <ol className="cycle-try-steps">
+          <li>Open the Timeline tab and press Pause timeline.</li>
+          <li>Click +1 in the demo.</li>
+          <li>
+            Press Next event and read each line: setState (Trigger), render (Render), commit
+            (Commit), cleanup and effect run (Effects); the timer lines are outside the cycle.
+          </li>
+          <li>Open the DOM tab: only the changed text was touched.</li>
+        </ol>
+        <div className="variant-view">
+          <div className="variant-code">
+            <CodeViewer code={cycleCounterSource} label="Code for the cycle counter demo" />
+          </div>
+          <div className="variant-demo">
+            <DemoLab Demo={CycleCounter} controls={['mount', 'step']} />
+          </div>
         </div>
       </section>
     </section>
