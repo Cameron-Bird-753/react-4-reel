@@ -43,6 +43,7 @@ export const seededBugsVariant: Variant = {
   kind: 'bad',
   summary:
     'The dashboard before the review, with eight seeded bugs on screen: memo rows with new props, a blocking filter, a promise created in render, an optimistic name with no rollback, feed widgets copying the store in an effect, a dialog-shaped div, two fields sharing one id, and an effect that sends twice under StrictMode.',
+  needsStrictMode: true,
   Demo: SeededDashboardBugs,
   source: seededBugsSource,
   highlights: [

@@ -18,6 +18,7 @@ export const goodAnalyticsVariant: Variant = {
   kind: 'good',
   summary:
     'The analytics effect reports the page view under a fixed id and records that id only once, and its cleanup removes the visibility listener it added. With StrictMode on, the effect runs setup, cleanup and setup again, yet the analytics log still holds one event; the checklist box lists the React 19 removals and their replacements.',
+  needsStrictMode: true,
   Demo: Analytics,
   source: goodSource,
   highlights: [
@@ -42,6 +43,7 @@ export const effectNotIdempotentVariant: Variant = {
   kind: 'bad',
   summary:
     'The effect sends the page-view event on every setup and keeps no record of what it already sent. StrictMode runs setup, cleanup and setup again in development, so the log shows two sends of one page view; with StrictMode off the demo hides the bug instead of fixing it.',
+  needsStrictMode: true,
   Demo: EffectNotIdempotent,
   source: notIdempotentSource,
   highlights: [
