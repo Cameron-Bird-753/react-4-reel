@@ -9,6 +9,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../../../app/App';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import { labResources } from '../../../lab/resources';
 import { labValues } from '../../../lab/values';
@@ -65,6 +66,8 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 it('shows the title, two variants, the summary box, the seven sections and the Bug hunt at #/lesson/i12', async () => {
@@ -139,11 +142,7 @@ it('the Bad variant shows a message twice after a room switch (E2E wrong result)
     within(badRoot).getByRole('heading', { name: 'Team Chat with six seeded bugs' }),
   ).toBeDefined();
 
-  // StrictMode runs the mount effect setup, cleanup and setup once, which would
-  // add a subscription on mount; turn it off so one switch starts one more.
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await flushMicrotasks();
-
+  // StrictMode is off by default, so one switch starts one more subscription.
   const root = demoRoot();
   expect(within(root).getByText('Subscriptions started: 1')).toBeDefined();
 

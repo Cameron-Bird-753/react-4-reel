@@ -23,7 +23,7 @@ export const goodBatchedVariant: Variant = {
   source: goodSource,
   prediction: {
     question:
-      'Turn StrictMode off, then click "Run three updates in a click" once. By how much does "Renders" rise?',
+      'With StrictMode off (the default), click "Run three updates in a click" once. By how much does "Renders" rise?',
     choices: ['By 1', 'By 2', 'By 3'],
     answer: 0,
     explain:

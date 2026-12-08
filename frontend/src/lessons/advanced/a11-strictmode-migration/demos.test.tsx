@@ -5,10 +5,11 @@
 // live defaultProps result the lesson claims: React 19 ignores defaultProps on
 // a function component, so the fallback text is missing. StrictMode is
 // explicit in the two effect tests so the double setup is part of the test,
-// and every variant also mounts through DemoLab (StrictMode on by default).
+// and every variant also mounts through DemoLab (StrictMode off by default).
 import { StrictMode } from 'react';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labValues } from '../../../lab/values';
 import { DemoLab } from '../../../panels/DemoLab';
 import {
@@ -24,6 +25,10 @@ afterEach(async () => {
   cleanup();
   // DemoLab unmounts in a microtask; wait for it so the next test starts clean.
   await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  // No global test setup: this file renders DemoLabs and relies on the
+  // StrictMode default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 function eventLog(): HTMLElement {

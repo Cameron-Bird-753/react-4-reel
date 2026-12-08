@@ -8,6 +8,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../../../app/App';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import { labResources } from '../../../lab/resources';
 import { labValues } from '../../../lab/values';
@@ -60,6 +61,8 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 it('shows the title, three variants, the summary box and the seven sections at #/lesson/i09', async () => {
@@ -145,11 +148,7 @@ it('the no-unsubscribe variant shows a message three times after two switches (E
     within(badRoot).getByRole('heading', { name: 'Three rooms, three sockets' }),
   ).toBeDefined();
 
-  // StrictMode runs the mount effect setup, cleanup and setup once, which would
-  // add a second subscription; turn it off so the count matches the section.
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await flushMicrotasks();
-
+  // StrictMode is off by default, so the mount opens one subscription.
   const root = demoRoot();
   expect(within(root).getByRole('heading', { name: 'Three rooms, three sockets' })).toBeDefined();
   expect(within(root).getByText('Subscriptions started: 1')).toBeDefined();

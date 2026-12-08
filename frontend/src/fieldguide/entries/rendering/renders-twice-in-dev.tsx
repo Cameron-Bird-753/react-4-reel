@@ -18,8 +18,8 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Timeline (lesson b10 demos)',
           steps: [
-            'Open lesson b10, press Reset and read the first render lines: the component renders twice and the second line ends with "(dev-only re-run)".',
-            'Turn StrictMode off in the demo controls and press Reset: one render line appears for the same change.',
+            'Open lesson b10, turn StrictMode on, press Reset and read the first render lines: the component renders twice and the second line ends with "(dev-only re-run)".',
+            'With StrictMode off (the default), press Reset: one render line appears for the same change.',
             'Compare with the built app: the duplicate line is gone, which is why the check is called development-only.',
           ],
         },

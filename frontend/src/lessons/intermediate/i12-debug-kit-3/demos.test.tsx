@@ -9,6 +9,7 @@
 // (i08).
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import type { Resource } from '../../../lab/resources';
 import { labResources } from '../../../lab/resources';
@@ -45,6 +46,10 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  // No global test setup: this file renders DemoLabs and relies on the
+  // StrictMode default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 async function flushMicrotasks(): Promise<void> {
@@ -147,10 +152,8 @@ it('the Bad room switch leaves two sockets and two message copies (i09)', async 
   renderDemo(seededChatBugsVariant.Demo);
   await flushMicrotasks();
 
-  // Turn StrictMode off so the count is the section's: one mount, one switch,
-  // two subscriptions.
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await flushMicrotasks();
+  // StrictMode is off by default, so the count is the section's: one mount,
+  // one switch, two subscriptions.
   expect(screen.getByText('Subscriptions started: 1')).toBeDefined();
 
   chooseRoom('the gatehouse');

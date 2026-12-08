@@ -120,7 +120,7 @@ function WhatBreaks() {
         count another render; send a feed burst and read two different values at
         once; open the settings overlay and Tab behind it; click the second
         &quot;Name&quot; label and watch focus jump to the first field; and
-        leave StrictMode on to see the analytics count reach two. The Timeline
+        turn StrictMode on to see the analytics count reach two. The Timeline
         marks the repeated effect run as dev-only, the DOM panel shows the
         duplicated id, and the Network panel shows the revenue request starting
         over and over until the guard stops it.
