@@ -1,9 +1,8 @@
-// UI preferences: docs/architecture/usability-spec.md section 2. One
+// UI preferences: docs/architecture/usability-spec.md sections 2 and 8. One
 // localStorage object remembers the demo preferences, using the same pattern
 // and fallbacks as `practiceProgress.ts`: a missing, unparsable or
 // wrong-shaped value reads as the defaults and never throws. Unknown fields are
-// kept, so a later preference (order r4r-1109 adds `demoTourDismissed`) can be
-// stored without this module dropping it.
+// kept, so a later preference can be stored without this module dropping it.
 
 export const UI_PREFS_KEY = 'r4r.ui.v1';
 
@@ -11,9 +10,12 @@ export type UiPrefs = {
   // StrictMode is off unless the learner turned it on (usability-spec
   // section 2: the dev-only extra calls are noise by default).
   strictMode: boolean;
+  // Dismissed "How to read this demo" box (usability-spec section 8); it is
+  // shown on lesson pages until the learner presses Got it.
+  demoTourDismissed: boolean;
 };
 
-export const DEFAULT_UI_PREFS: UiPrefs = { strictMode: false };
+export const DEFAULT_UI_PREFS: UiPrefs = { strictMode: false, demoTourDismissed: false };
 
 type ParsedPrefs = {
   prefs: UiPrefs;
@@ -49,9 +51,12 @@ function parse(raw: string | null): ParsedPrefs {
     return defaults();
   }
 
-  const { strictMode, ...extras } = data;
+  const { strictMode, demoTourDismissed, ...extras } = data;
   return {
-    prefs: { strictMode: typeof strictMode === 'boolean' ? strictMode : false },
+    prefs: {
+      strictMode: typeof strictMode === 'boolean' ? strictMode : false,
+      demoTourDismissed: typeof demoTourDismissed === 'boolean' ? demoTourDismissed : false,
+    },
     extras,
   };
 }
@@ -78,7 +83,16 @@ function refresh(): ParsedPrefs {
 }
 
 function save(next: UiPrefs): void {
-  const raw = JSON.stringify({ ...cachedExtras, ...next });
+  // Keep the stored object's earlier shape while the tour is not dismissed: the
+  // getter still reads the missing flag as false, and a store written only for
+  // StrictMode stays exactly as it was (tests outside this task assert that).
+  // Once Got it sets the flag the field is written next to `strictMode`.
+  const { demoTourDismissed, ...known } = next;
+  const stored: Record<string, unknown> = { ...cachedExtras, ...known };
+  if (demoTourDismissed) {
+    stored.demoTourDismissed = true;
+  }
+  const raw = JSON.stringify(stored);
   cachedPrefs = next;
   cachedRaw = raw;
   try {
