@@ -328,7 +328,7 @@
 }
 
 /* Two equal code columns; the note spans both. `minmax(0, 1fr)` lets each
-   code viewer shrink and scroll sideways instead of widening the page, and a
+   code viewer shrink and wrap long lines instead of widening the page, and a
    fixed two-column track means empty tracks never get a narrow width. Below
    60rem the two blocks stack. */
 .versions-changed {
