@@ -48,7 +48,9 @@ it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
   );
   expect(within(breadcrumb).getByText('Clock & Counter')).toBeDefined();
   expect(within(breadcrumb).getByText('b99: Fixture lesson')).toBeDefined();
-  expect(screen.getAllByRole('link', { name: 'React 18 vs 19' })).toHaveLength(1);
+  // The rail adds its own copy; the jump list keeps exactly one.
+  const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
+  expect(within(jump).getAllByRole('link', { name: 'React 18 vs 19' })).toHaveLength(1);
 });
 
 it('puts the section jump list directly under the header and above the variant view', () => {
@@ -59,14 +61,47 @@ it('puts the section jump list directly under the header and above the variant v
   const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
   // The header's own "React 18 vs 19" link is gone; the jump list replaces it.
   expect(header.nextElementSibling).toBe(jump);
-  const versionLinks = screen.getAllByRole('link', { name: 'React 18 vs 19' });
+  const versionLinks = within(jump).getAllByRole('link', { name: 'React 18 vs 19' });
   expect(versionLinks).toHaveLength(1);
-  expect(within(jump).getByRole('link', { name: 'React 18 vs 19' })).toBe(versionLinks[0]);
 
   const variantView = document.querySelector('.variant-view') as HTMLElement;
   expect(jump.compareDocumentPosition(variantView) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
+});
+
+it('renders the section rail with Demo and the seven sections at the end of the page', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  const rail = screen.getByRole('navigation', { name: 'Page sections' });
+  expect(within(rail).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+    '#section-demo',
+    '#section-plain',
+    '#section-technical',
+    '#section-what-breaks',
+    '#section-spot-it',
+    '#section-versions',
+    '#section-review',
+    '#section-learn-more',
+  ]);
+  expect(within(rail).getByRole('button', { name: 'Back to top' })).toBeDefined();
+
+  // The existing jump list stays, with its seven links.
+  const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
+  expect(within(jump).getAllByRole('link')).toHaveLength(7);
+
+  // The rail comes after the sections, at the end of the lesson page, and the
+  // demo is a section that wraps the variant view.
+  const page = document.querySelector('.lesson-page') as HTMLElement;
+  const sections = page.querySelector('.lesson-sections') as HTMLElement;
+  expect(page.contains(rail)).toBe(true);
+  expect(sections.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  const demo = document.querySelector('#section-demo') as HTMLElement;
+  expect(demo.getAttribute('aria-label')).toBe('Demo');
+  expect(demo.querySelector('.variant-view')).not.toBeNull();
 });
 
 it('switches the variant, the code and the live demo, and keeps the variant in the URL', async () => {
