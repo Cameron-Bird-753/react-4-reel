@@ -37,7 +37,11 @@ it('shows highlight ranges with their note as text', () => {
   expect(lines[2].classList.contains('highlighted')).toBe(true);
   expect(lines[3].classList.contains('highlighted')).toBe(true);
   expect(lines[1].classList.contains('highlighted')).toBe(false);
-  expect(screen.getByText('the effect runs after every render')).toBeDefined();
+
+  // The note is shown once, on the first line of its range.
+  const note = screen.getByText('the effect runs after every render');
+  expect(note.closest('.code-line')).toBe(lines[2]);
+  expect(lines[3].textContent).not.toContain('the effect runs after every render');
 });
 
 it('shows added and changed diff lines with a text mark', () => {

@@ -13,11 +13,11 @@
   padding: 0.75rem 0;
   font-size: 0.95rem;
   line-height: 1.5;
-  min-width: max-content;
 }
 
 .code-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0.75rem;
   padding: 0 0.75rem;
@@ -31,21 +31,31 @@
   user-select: none;
 }
 
+/* Long lines wrap inside the content column: the line number stays on the
+   first visual row and the continuation lines line up with the code. */
 .code-line-content {
-  flex: 1;
-  white-space: pre;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code-line.highlighted {
   background: var(--highlight-bg);
 }
 
+/* The note gets its own row under the line, indented to the code column
+   (line number width plus the line gap). `order: 1` keeps a diff mark on the
+   code row instead of letting it wrap below the note. */
 .code-highlight-note {
-  flex: none;
-  margin-left: auto;
-  padding-left: 1rem;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  order: 1;
+  margin: 0;
+  padding-left: calc(2.5rem + 0.75rem);
   color: var(--warn);
   font-style: italic;
+  white-space: normal;
 }
 
 .code-diff-mark {

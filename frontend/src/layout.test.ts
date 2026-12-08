@@ -68,3 +68,24 @@ it('gives the code 60% and the demo 40%, stacked below 60rem', () => {
   const narrow = mediaBlockFor(engineCss, '@media (max-width: 60rem)');
   expect(blockFor(narrow, '.variant-view')).toContain('minmax(0, 1fr)');
 });
+
+it('wraps long code lines instead of scrolling sideways', () => {
+  const pre = blockFor(engineCss, '.code-pre');
+  expect(pre).not.toContain('max-content');
+  expect(engineCss).not.toContain('max-content');
+
+  const content = blockFor(engineCss, '.code-line-content');
+  expect(content).toMatch(/white-space:\s*pre-wrap/);
+  expect(content).toMatch(/overflow-wrap:\s*anywhere/);
+  expect(content).toMatch(/min-width:\s*0/);
+});
+
+it('puts the highlight note on its own row under its line', () => {
+  expect(blockFor(engineCss, '.code-line')).toMatch(/flex-wrap:\s*wrap/);
+
+  const note = blockFor(engineCss, '.code-highlight-note');
+  expect(note).not.toContain('margin-left: auto');
+  expect(note).toMatch(/order:\s*1/);
+  expect(note).toMatch(/flex:\s*0 0 100%/);
+  expect(note).toMatch(/padding-left:\s*calc\(2\.5rem \+ 0\.75rem\)/);
+});
