@@ -6,6 +6,8 @@
 import { useEffect } from 'react';
 import { markVisited } from '../app/progress';
 import { fieldGuideEntries } from '../fieldguide/entries';
+import { CycleLinks } from './CycleLinks';
+import { LESSON_CYCLE } from './cycle';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
 import { LessonJumpList, LessonSections } from './LessonSections';
@@ -60,6 +62,9 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
   // the switch can never disagree for one render.
   const selectedId = resolveVariantId(lesson, variantId);
   const selectedVariant = lesson.variants.find((variant) => variant.id === selectedId) ?? lesson.variants[0];
+  // Lessons outside `LESSON_CYCLE` show no cycle line at all (usability-spec
+  // section 7).
+  const cycleSteps = LESSON_CYCLE[lesson.id];
 
   return (
     <section className="lesson-page">
@@ -70,6 +75,12 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         {/* Focusable target for the rail's Back to top button. */}
         <h1 tabIndex={-1}>{lesson.title}</h1>
         <p className="lesson-goal">{lesson.plainGoal}</p>
+        {cycleSteps && cycleSteps.length > 0 && (
+          <p className="lesson-cycle">
+            In the React update cycle, this lesson is about:{' '}
+            <CycleLinks steps={cycleSteps} />
+          </p>
+        )}
       </header>
 
       <LessonJumpList />

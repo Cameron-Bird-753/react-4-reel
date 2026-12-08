@@ -53,6 +53,36 @@ it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
   expect(within(jump).getAllByRole('link', { name: 'React 18 vs 19' })).toHaveLength(1);
 });
 
+it('links a lesson in LESSON_CYCLE to its steps under the plain goal', () => {
+  const mappedLesson: Lesson = { ...fixtureLesson, id: 'b09', title: 'Mapped fixture lesson' };
+  render(<App lessons={[mappedLesson]} />);
+  goTo('#/lesson/b09');
+
+  const header = document.querySelector('.lesson-header') as HTMLElement;
+  const goal = within(header).getByText('A fixture goal for the lesson page tests.');
+  const cycleLine = within(header).getByText(
+    /In the React update cycle, this lesson is about:/,
+  );
+  expect(goal.compareDocumentPosition(cycleLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+
+  const links = within(header).getAllByRole('link');
+  expect(links.map((link) => link.textContent)).toEqual(['Trigger', 'Render']);
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '#/react-cycle?step=trigger',
+    '#/react-cycle?step=render',
+  ]);
+});
+
+it('shows no cycle line for a lesson outside LESSON_CYCLE', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  expect(screen.queryByText(/In the React update cycle, this lesson is about:/)).toBeNull();
+  expect(document.querySelector('.lesson-cycle')).toBeNull();
+});
+
 it('puts the section jump list directly under the header and above the variant view', () => {
   render(<App lessons={[fixtureLesson]} />);
   goTo('#/lesson/b99');
