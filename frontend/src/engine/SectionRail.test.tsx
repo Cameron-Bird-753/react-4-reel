@@ -20,12 +20,16 @@ function placeTargets(nextTops: Record<string, number>) {
   tops = nextTops;
 }
 
-function renderRail() {
+function appendTargets() {
   for (const target of RAIL_TARGETS) {
     const element = document.createElement('section');
     element.id = target.id;
     document.body.appendChild(element);
   }
+}
+
+function renderRail() {
+  appendTargets();
   return render(<SectionRail />);
 }
 
@@ -181,4 +185,45 @@ it('adds a passive scroll listener and removes it on unmount', () => {
   view.unmount();
 
   expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
+});
+
+it('Back to top scrolls to the top and focuses the lesson h1', () => {
+  placeTargets({});
+  appendTargets();
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  render(
+    <div className="lesson-page">
+      <h1 tabIndex={-1}>Fixture lesson</h1>
+      <SectionRail />
+    </div>,
+  );
+  const title = screen.getByRole('heading', { level: 1, name: 'Fixture lesson' });
+
+  expect(title.getAttribute('tabindex')).toBe('-1');
+  fireEvent.click(within(railNav()).getByRole('button', { name: 'Back to top' }));
+
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  expect(document.activeElement).toBe(title);
+});
+
+it('shows the small-screen Back to top only after more than one window height', () => {
+  setViewport(800, 0);
+  placeTargets({});
+  renderRail();
+
+  const smallButton = document.querySelector('.section-rail-back-small') as HTMLButtonElement;
+  expect(smallButton.hidden).toBe(true);
+
+  // Exactly one window height is not enough.
+  setViewport(800, 800);
+  scroll();
+  expect(smallButton.hidden).toBe(true);
+
+  setViewport(800, 801);
+  scroll();
+  expect(smallButton.hidden).toBe(false);
+
+  setViewport(800, 0);
+  scroll();
+  expect(smallButton.hidden).toBe(true);
 });

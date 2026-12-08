@@ -48,9 +48,24 @@ function scrollProgress(): number {
   return Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100));
 }
 
+// Back to top: the lesson `h1` is focusable (`tabIndex={-1}` in LessonPage), so
+// focus moves there and the reader can carry on with the keyboard. `scrollTo`
+// is guarded because jsdom does not implement it.
+function backToTop() {
+  const title =
+    document.querySelector<HTMLElement>('.lesson-page h1') ?? document.querySelector<HTMLElement>('h1');
+  title?.focus();
+  if (typeof window.scrollTo === 'function') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 export function SectionRail() {
   const [currentId, setCurrentId] = useState(RAIL_TARGETS[0].id);
   const [progress, setProgress] = useState(0);
+  // Below 60rem the rail is hidden and only this button shows, once the reader
+  // is more than one window height down. The width itself is CSS-only.
+  const [showSmallBackToTop, setShowSmallBackToTop] = useState(false);
 
   useEffect(() => {
     let scheduled = false;
@@ -58,6 +73,7 @@ export function SectionRail() {
     const update = () => {
       setCurrentId(currentTargetId());
       setProgress(scrollProgress());
+      setShowSmallBackToTop(window.scrollY > window.innerHeight);
     };
     const onScroll = () => {
       // At most one update per frame: extra scroll events in the same frame
@@ -84,33 +100,46 @@ export function SectionRail() {
   }, []);
 
   return (
-    <nav className="section-rail" aria-label="Page sections">
-      <div className="section-rail-track" aria-hidden="true">
-        <div className="section-rail-fill" style={{ height: `${progress}%` }} />
-      </div>
-      <ol className="section-rail-list">
-        {RAIL_TARGETS.map((target) => {
-          const current = target.id === currentId;
-          return (
-            <li key={target.id}>
-              <a
-                className={current ? 'section-rail-link is-current' : 'section-rail-link'}
-                href={`#${target.id}`}
-                onClick={jumpToSection(target.id)}
-                {...(current ? { 'aria-current': 'location' } : {})}
-              >
-                <span className="section-rail-marker" aria-hidden="true" />
-                <span className="section-rail-label">{target.title}</span>
-                {current && (
-                  <span className="section-rail-here" aria-hidden="true">
-                    &gt;
-                  </span>
-                )}
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+    <>
+      <nav className="section-rail" aria-label="Page sections">
+        <div className="section-rail-track" aria-hidden="true">
+          <div className="section-rail-fill" style={{ height: `${progress}%` }} />
+        </div>
+        <ol className="section-rail-list">
+          {RAIL_TARGETS.map((target) => {
+            const current = target.id === currentId;
+            return (
+              <li key={target.id}>
+                <a
+                  className={current ? 'section-rail-link is-current' : 'section-rail-link'}
+                  href={`#${target.id}`}
+                  onClick={jumpToSection(target.id)}
+                  {...(current ? { 'aria-current': 'location' } : {})}
+                >
+                  <span className="section-rail-marker" aria-hidden="true" />
+                  <span className="section-rail-label">{target.title}</span>
+                  {current && (
+                    <span className="section-rail-here" aria-hidden="true">
+                      &gt;
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <button type="button" className="section-rail-back" onClick={backToTop}>
+          Back to top
+        </button>
+      </nav>
+      <button
+        type="button"
+        className="section-rail-back-small"
+        onClick={backToTop}
+        hidden={!showSmallBackToTop}
+      >
+        Back to top
+      </button>
+    </>
   );
 }

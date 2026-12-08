@@ -66,7 +66,8 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         <p className="lesson-track">
           {TRACKS[lesson.track]} · {LABS[lesson.lab]}
         </p>
-        <h1>{lesson.title}</h1>
+        {/* Focusable target for the rail's Back to top button. */}
+        <h1 tabIndex={-1}>{lesson.title}</h1>
         <p className="lesson-goal">{lesson.plainGoal}</p>
       </header>
 
