@@ -27,6 +27,15 @@ the viewer never scrolls sideways. The jump list sits directly under the header
 (above the variant view). The demo column is sticky while a taller code column
 scrolls, and its height is bounded with its own scroll; below a 60rem window
 the columns stack, the code column is full width, and neither applies.
+A section rail sits fixed at the right edge, vertically centred: it lists Demo
+and the seven sections, marks the current one (`aria-current`, bold text and a
+`>` marker) and shows a decorative progress track. It is full (about 10rem,
+section names) at 100rem and wider, compact (about 2.5rem, one marker per
+section with the name as a hover/focus tooltip) from 60rem to 100rem, and
+absent below 60rem. The page reserves the rail's width so content is never
+covered. Back to top (in the rail, or fixed at the bottom right below 60rem
+after one window height of scroll) scrolls to the top and moves focus to the
+lesson `h1`.
 
 ## 2. Lesson module
 One folder per lesson: `frontend/src/lessons/<track>/<id>-<short>/` with `index.tsx` exporting a `Lesson`:

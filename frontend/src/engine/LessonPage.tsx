@@ -9,6 +9,7 @@ import { fieldGuideEntries } from '../fieldguide/entries';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
 import { LessonJumpList, LessonSections } from './LessonSections';
+import { SectionRail } from './SectionRail';
 import { VariantView } from './VariantView';
 import './engine.css';
 
@@ -66,22 +67,28 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         <p className="lesson-track">
           {TRACKS[lesson.track]} · {LABS[lesson.lab]}
         </p>
-        <h1>{lesson.title}</h1>
+        {/* Focusable target for the rail's Back to top button. */}
+        <h1 tabIndex={-1}>{lesson.title}</h1>
         <p className="lesson-goal">{lesson.plainGoal}</p>
       </header>
 
       <LessonJumpList />
 
-      <VariantView
-        variants={lesson.variants}
-        controls={lesson.controls}
-        selectedId={selectedVariant.id}
-        onSelect={onVariantChange}
-        predict
-        entries={fieldGuideEntries}
-      />
+      {/* The rail targets the demo section first, then LESSON_SECTIONS. */}
+      <section id="section-demo" className="lesson-demo" aria-label="Demo">
+        <VariantView
+          variants={lesson.variants}
+          controls={lesson.controls}
+          selectedId={selectedVariant.id}
+          onSelect={onVariantChange}
+          predict
+          entries={fieldGuideEntries}
+        />
+      </section>
 
       <LessonSections lesson={lesson} />
+
+      <SectionRail />
     </section>
   );
 }

@@ -323,6 +323,248 @@
   list-style: none;
 }
 
+/* Section rail and Back to top (usability-spec section 4, engine-spec section
+   10). The rail is fixed at the right edge and vertically centred; the lesson
+   page reserves its width so content is never covered. Widths are decided only
+   here, in media queries: jsdom has no matchMedia and no layout. */
+.lesson-demo {
+  min-width: 0;
+}
+
+.section-rail {
+  display: none;
+  position: fixed;
+  top: 50%;
+  right: 1rem;
+  z-index: 5;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.section-rail-track {
+  position: absolute;
+  left: 0.25rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 0.15rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.section-rail-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+}
+
+.section-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-rail-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.section-rail-link.is-current {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.section-rail-here {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.section-rail-marker {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.section-rail-link.is-current .section-rail-marker {
+  background: var(--accent);
+}
+
+.section-rail-back-glyph {
+  display: none;
+}
+
+.section-rail-back,
+.section-rail-back-small {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.section-rail-link:focus-visible,
+.section-rail-back:focus-visible,
+.section-rail-back-small:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Compact rail, 60rem to 100rem: the progress track, one marker per section
+   and Back to top. The label is the link's accessible name and doubles as the
+   hover/focus tooltip. The page reserves the compact width. */
+@media (min-width: 60rem) {
+  .section-rail {
+    display: flex;
+    flex-direction: column;
+    width: 2.5rem;
+    padding: 0.5rem 0.35rem;
+  }
+
+  /* `.app` already has 1.5rem side padding, so 2.5rem here keeps the content
+     right edge 0.5rem clear of the compact rail (right: 1rem, width: 2.5rem). */
+  .lesson-page {
+    padding-right: 2.5rem;
+  }
+
+  .section-rail-list {
+    padding-left: 0.55rem;
+  }
+
+  .section-rail-link {
+    justify-content: center;
+    padding: 0.2rem 0;
+  }
+
+  .section-rail-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 12rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--fg);
+    font-weight: 400;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .section-rail-link:hover .section-rail-label,
+  .section-rail-link:focus .section-rail-label {
+    opacity: 1;
+  }
+
+  /* The compact rail is 2.5rem wide: the words would wrap, so the button
+     shows a glyph and keeps its accessible name from aria-label. */
+  .section-rail-back {
+    margin-top: 0.5rem;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .section-rail-back-label {
+    display: none;
+  }
+
+  .section-rail-back-glyph {
+    display: inline;
+    font-size: 1rem;
+    line-height: 1;
+  }
+}
+
+/* Full rail, 100rem and wider: about 10rem with the full section names; the
+   page reserves that room on the right. */
+@media (min-width: 100rem) {
+  .section-rail {
+    width: 10rem;
+    padding: 0.75rem;
+  }
+
+  /* 11rem clears the full rail's left edge (right: 1rem, width: 10rem) with
+     1.5rem to spare, plus the app's own 1.5rem side padding. */
+  .lesson-page {
+    padding-right: 11rem;
+  }
+
+  .section-rail-list {
+    padding-left: 0.6rem;
+  }
+
+  .section-rail-link {
+    justify-content: flex-start;
+    padding: 0.15rem 0.25rem;
+  }
+
+  .section-rail-label {
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    white-space: normal;
+  }
+
+  .section-rail-marker {
+    display: none;
+  }
+
+  .section-rail-back {
+    padding: 0.25rem 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .section-rail-back-label {
+    display: inline;
+  }
+
+  .section-rail-back-glyph {
+    display: none;
+  }
+}
+
+/* Below 60rem there is no rail: only the fixed Back to top button at the
+   bottom right, shown once the component says the reader is past one window
+   height. */
+.section-rail-back-small {
+  display: none;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 6;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 59.99rem) {
+  .section-rail-back-small:not([hidden]) {
+    display: block;
+  }
+}
+
 .lesson-sections {
   display: flex;
   flex-direction: column;
