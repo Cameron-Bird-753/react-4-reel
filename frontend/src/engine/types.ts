@@ -50,6 +50,10 @@ export type Variant = {
   // Optional prediction, shown before the demo on the lesson page only
   // (practice-spec section 3); validated by `validateLesson`.
   prediction?: Prediction;
+  // The variant's point (a double render, a double effect run, a double send)
+  // only shows with StrictMode on. `VariantView` then shows the usability-spec
+  // section 3 callout and a button that turns StrictMode on.
+  needsStrictMode?: true;
 };
 
 export type CodeReview = {
