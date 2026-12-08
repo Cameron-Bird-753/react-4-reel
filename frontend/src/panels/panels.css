@@ -261,6 +261,80 @@
   color: var(--muted);
 }
 
+/* Cycle strip (usability-spec section 6): one compact row of the five cycle
+   steps between the Timeline actions and the list. The current step is marked
+   by aria-current="step", a bold border and the word "(now)" (or "(last)" when
+   the current line is outside the cycle), never by colour alone; the row only
+   wraps on a very narrow column. The sentence under it explains the line. */
+.cycle-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cycle-strip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.cycle-strip-step {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--surface-2);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.cycle-strip-step:hover {
+  border-color: var(--border-strong);
+}
+
+.cycle-strip-step[aria-current='step'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-bg);
+  font-weight: 600;
+}
+
+.cycle-strip-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cycle-strip-arrow {
+  color: var(--muted);
+}
+
+/* Words for the marked step; the border stays the primary mark, so these keep
+   the chip's weight. */
+.cycle-strip-now,
+.cycle-strip-last {
+  color: var(--fg);
+  font-weight: 400;
+}
+
+.cycle-strip-sentence {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* The guide-link hint is for screen readers only; the link text stays short. */
+.cycle-strip-guide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* DOM panel (engine-spec section 9). Added green, removed red, changed amber;
    the log line always says the word too. The actions stay above the scrolled
    tree and log. */
