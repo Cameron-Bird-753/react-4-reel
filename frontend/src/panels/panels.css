@@ -48,6 +48,14 @@
   min-width: 4.5rem;
 }
 
+/* Shown only while StrictMode is on (usability-spec section 2); the button
+   label already says the off state, so off needs no extra line. */
+.demo-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .demo-stage {
   min-height: 4rem;
   padding: 0.75rem;

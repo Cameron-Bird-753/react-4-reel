@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { UI_PREFS_KEY, getUiPrefs, resetUiPrefs, setUiPrefs } from '../app/uiPrefs';
 import { labBus } from '../lab/bus';
 import { labResources } from '../lab/resources';
 import { DEFAULT_NETWORK_DELAY_MS, labSettings } from '../lab/settings';
@@ -30,6 +31,10 @@ afterEach(async () => {
   labValues.clear();
   labResources.clear();
   labSettings.set({ networkDelayMs: DEFAULT_NETWORK_DELAY_MS });
+  // There is no global test setup: this file renders DemoLabs and reads or
+  // writes the StrictMode preference, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -156,24 +161,62 @@ it('Unmount removes the demo but keeps the logs, and Mount starts it again', asy
   expect(labBus.getEvents()[0]).toMatchObject({ kind: 'render', seq: 1 });
 });
 
-it('StrictMode toggles the demo mode and restarts the session', async () => {
-  render(<DemoLab Demo={Counter} controls={['strict']} />);
+it('StrictMode starts off, and toggling it writes the store and restarts the session', async () => {
+  render(<DemoLab Demo={Counter} />);
   await screen.findByText('Count: 0');
-  const on = screen.getByRole('button', { name: 'StrictMode on' });
-  expect(on.getAttribute('aria-pressed')).toBe('true');
+  const off = screen.getByRole('button', { name: 'StrictMode off' });
+  expect(off.getAttribute('aria-pressed')).toBe('false');
+  expect(getUiPrefs().strictMode).toBe(false);
+  // StrictMode off: one render per mount.
+  await waitFor(() =>
+    expect(labBus.getEvents().filter((event) => event.kind === 'render')).toHaveLength(1),
+  );
+
+  fireEvent.click(off);
+
+  expect(await screen.findByRole('button', { name: 'StrictMode on' })).toBeTruthy();
+  expect(getUiPrefs().strictMode).toBe(true);
+  expect(JSON.parse(window.localStorage.getItem(UI_PREFS_KEY) ?? 'null')).toEqual({
+    strictMode: true,
+  });
   // React 19's StrictMode calls the demo twice per render (React's extra call).
+  await waitFor(() => {
+    const renders = labBus.getEvents().filter((event) => event.kind === 'render');
+    expect(renders).toHaveLength(2);
+    expect(renders[1].devRerun).toBe(true);
+  });
+});
+
+it('remembers the StrictMode choice in a new DemoLab', async () => {
+  const first = render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode off' }));
+  await screen.findByRole('button', { name: 'StrictMode on' });
+  expect(getUiPrefs().strictMode).toBe(true);
+
+  first.unmount();
+  await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
+
+  render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+  expect(screen.getByRole('button', { name: 'StrictMode on' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
   await waitFor(() =>
     expect(labBus.getEvents().filter((event) => event.kind === 'render')).toHaveLength(2),
   );
+});
 
-  fireEvent.click(on);
+it('shows the StrictMode hint only while StrictMode is on', async () => {
+  render(<DemoLab Demo={Counter} />);
+  await screen.findByText('Count: 0');
+  expect(screen.queryByText(/StrictMode is on: lines marked/)).toBeNull();
 
-  expect(await screen.findByRole('button', { name: 'StrictMode off' })).toBeTruthy();
-  await waitFor(() => {
-    const renders = labBus.getEvents().filter((event) => event.kind === 'render');
-    expect(renders).toHaveLength(1);
-    expect(renders[0].devRerun).toBeUndefined();
-  });
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode off' }));
+  expect(await screen.findByText(/StrictMode is on: lines marked/)).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
+  await waitFor(() => expect(screen.queryByText(/StrictMode is on: lines marked/)).toBeNull());
 });
 
 it('the slow network slider sets labSettings.networkDelayMs', async () => {
@@ -188,26 +231,29 @@ it('the slow network slider sets labSettings.networkDelayMs', async () => {
   expect(await screen.findByText('1200 ms')).toBeTruthy();
 });
 
-it('shows only the controls the lesson lists, plus Reset', async () => {
+it('shows the listed controls, plus Reset and always StrictMode', async () => {
   render(<DemoLab Demo={Counter} controls={['mount', 'step']} />);
   await screen.findByText('Count: 0');
 
   expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Unmount' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Step' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /StrictMode/ })).toBeNull();
+  // StrictMode is shown even though `strict` is not listed (usability-spec
+  // section 2).
+  expect(screen.getByRole('button', { name: 'StrictMode off' })).toBeTruthy();
   expect(screen.queryByRole('slider')).toBeNull();
   const bar = screen.getByRole('group', { name: 'Demo controls' });
-  expect(within(bar).getAllByRole('button')).toHaveLength(3);
+  expect(within(bar).getAllByRole('button')).toHaveLength(4);
 });
 
-it('shows only Reset when the lesson lists no controls', async () => {
+it('shows Reset and StrictMode when the lesson lists no controls', async () => {
   render(<DemoLab Demo={Counter} />);
   await screen.findByText('Count: 0');
 
   expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'StrictMode off' })).toBeTruthy();
   const bar = screen.getByRole('group', { name: 'Demo controls' });
-  expect(within(bar).getAllByRole('button')).toHaveLength(1);
+  expect(within(bar).getAllByRole('button')).toHaveLength(2);
 });
 
 it('uses an aria tablist and moves between tabs with the arrow keys', async () => {
@@ -258,15 +304,11 @@ function timelineLines(): string[] {
   );
 }
 
-it('shows the mount events in React order in the Timeline', async () => {
-  render(<DemoLab Demo={StateAndEffect} controls={['strict']} />);
+it('shows the mount events in React order with StrictMode off by default', async () => {
+  render(<DemoLab Demo={StateAndEffect} />);
   await screen.findByText('Count: 0');
 
-  // Start from a fresh, non-StrictMode session so the lines are the plain
-  // order of engine-spec section 7.
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await screen.findByRole('button', { name: 'StrictMode off' });
-
+  expect(getUiPrefs().strictMode).toBe(false);
   await waitFor(() =>
     expect(timelineLines()).toEqual([
       'render StateAndEffect',
@@ -277,6 +319,7 @@ it('shows the mount events in React order in the Timeline', async () => {
 });
 
 it('shows StrictMode extra events with the dev-only suffix', async () => {
+  setUiPrefs({ strictMode: true });
   render(<DemoLab Demo={StateAndEffect} />);
   await screen.findByText('Count: 0');
 
@@ -288,8 +331,8 @@ it('shows StrictMode extra events with the dev-only suffix', async () => {
 // DemoLab puts StrictMode outside the Profiler, so React 19 runs the dev effect
 // cycle (setup -> cleanup -> setup), not only the extra render (engine-spec
 // sections 7 and 9). Lesson a11's Bad demo needs the two effect runs.
-it('runs the StrictMode effect cycle when StrictMode is on and one run when off', async () => {
-  render(<DemoLab Demo={StateAndEffect} controls={['strict']} />);
+it('runs one effect when StrictMode is off and the StrictMode effect cycle when on', async () => {
+  render(<DemoLab Demo={StateAndEffect} />);
   await screen.findByText('Count: 0');
 
   type EffectEvent = {
@@ -316,19 +359,19 @@ it('runs the StrictMode effect cycle when StrictMode is on and one run when off'
   await waitFor(() =>
     expect(effectEvents()).toEqual([
       { kind: 'effect-run', effect: 1, deps: 'mount', devRerun: undefined },
-      { kind: 'cleanup', effect: 1, deps: undefined, devRerun: true },
-      { kind: 'effect-run', effect: 1, deps: [], devRerun: true },
     ]),
   );
   expect(labValues.getSnapshot().instances).toHaveLength(1);
   expect(labBus.getEvents().some((event) => event.kind === 'unmount')).toBe(false);
 
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  expect(await screen.findByRole('button', { name: 'StrictMode off' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'StrictMode off' }));
+  expect(await screen.findByRole('button', { name: 'StrictMode on' })).toBeTruthy();
 
   await waitFor(() =>
     expect(effectEvents()).toEqual([
       { kind: 'effect-run', effect: 1, deps: 'mount', devRerun: undefined },
+      { kind: 'cleanup', effect: 1, deps: undefined, devRerun: true },
+      { kind: 'effect-run', effect: 1, deps: [], devRerun: true },
     ]),
   );
 });
