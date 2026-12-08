@@ -349,6 +349,46 @@
   list-style: none;
 }
 
+/* "How to read this demo" box (usability-spec section 8, engine-spec section
+   10): full width between the jump list and the variant view, outside the
+   demo column. The title is an h2 because the box sits under the lesson h1;
+   colour is never the only signal, and the reopen button stays one line. */
+.demo-tour {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+}
+
+.demo-tour h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.demo-tour p {
+  margin: 0.5rem 0;
+}
+
+.demo-tour-tabs {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.demo-tour-tabs li + li {
+  margin-top: 0.25rem;
+}
+
+.demo-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.demo-tour-open {
+  align-self: flex-start;
+}
+
 /* Section rail and Back to top (usability-spec section 4, engine-spec section
    10). The rail is fixed at the right edge and vertically centred; the lesson
    page reserves its width so content is never covered. Widths are decided only

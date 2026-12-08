@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { App } from '../app/App';
 import { getProgress } from '../app/progress';
+import { getUiPrefs, resetUiPrefs } from '../app/uiPrefs';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
 import type { Lesson } from './types';
 
@@ -33,6 +34,8 @@ afterEach(async () => {
   cleanup();
   // The demo teardown is a microtask; wait until the patched globals are back.
   await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 it('shows the lesson title and the Track > Lab > Lesson breadcrumb', () => {
@@ -98,6 +101,75 @@ it('puts the section jump list directly under the header and above the variant v
   expect(jump.compareDocumentPosition(variantView) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
+});
+
+it('shows the "How to read this demo" box between the jump list and the variant view', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  const jump = screen.getByRole('navigation', { name: 'Lesson sections' });
+  const tour = screen.getByRole('region', { name: 'How to read this demo' });
+  const variantView = document.querySelector('.variant-view') as HTMLElement;
+  // Full width, outside the demo column, after the jump list.
+  expect(jump.nextElementSibling).toBe(tour);
+  expect(tour.querySelector('.variant-view')).toBeNull();
+  expect(tour.compareDocumentPosition(variantView) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+
+  expect(
+    within(tour).getByRole('heading', { level: 2, name: 'How to read this demo' }),
+  ).toBeDefined();
+  expect(tour.textContent).toContain("Three steps: 1. Read 'What you are looking at'.");
+  expect(within(tour).getByRole('link', { name: 'How React updates' }).getAttribute('href')).toBe(
+    '#/react-cycle',
+  );
+});
+
+it('Got it hides the demo tour, stores the flag and leaves the reopen button', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+
+  expect(screen.queryByRole('region', { name: 'How to read this demo' })).toBeNull();
+  expect(getUiPrefs().demoTourDismissed).toBe(true);
+  expect(screen.getByRole('button', { name: 'How to read this demo' })).toBeDefined();
+});
+
+it('the reopen button shows the demo tour again and keeps the stored value', () => {
+  render(<App lessons={[fixtureLesson]} />);
+  goTo('#/lesson/b99');
+  fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'How to read this demo' }));
+
+  const tour = screen.getByRole('region', { name: 'How to read this demo' });
+  expect(within(tour).getByRole('button', { name: 'Got it' })).toBeDefined();
+  expect(getUiPrefs().demoTourDismissed).toBe(true);
+});
+
+it('a new lesson after dismissal shows only the reopen button', () => {
+  const secondLesson: Lesson = { ...fixtureLesson, id: 'b98', title: 'Second fixture lesson' };
+  render(<App lessons={[fixtureLesson, secondLesson]} />);
+  goTo('#/lesson/b99');
+  fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+
+  goTo('#/lesson/b98');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Second fixture lesson' })).toBeDefined();
+  expect(screen.queryByRole('region', { name: 'How to read this demo' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'How to read this demo' })).toBeDefined();
+});
+
+it('shows neither the demo tour nor its reopen button on a Field Guide entry page', () => {
+  render(<App />);
+
+  goTo('#/field-guide/renders-twice-in-dev');
+
+  expect(screen.getByRole('heading', { level: 1 })).toBeDefined();
+  expect(screen.queryByRole('region', { name: 'How to read this demo' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'How to read this demo' })).toBeNull();
 });
 
 it('renders the section rail with Demo and the seven sections at the end of the page', () => {
