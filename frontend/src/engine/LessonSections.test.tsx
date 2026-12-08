@@ -83,6 +83,29 @@ it('renders each How to spot it tool with numbered steps', () => {
   ]);
 });
 
+it('opens a mapped lesson\'s Technical section with where it fits in the cycle', () => {
+  // i11 is in LESSON_CYCLE as Commit, Paint, Effects.
+  render(<LessonSections lesson={{ ...fixtureLesson, id: 'i11' }} />);
+
+  const technicalHeading = screen.getByRole('heading', { level: 2, name: 'Technical' });
+  const technical = technicalHeading.closest('section') as HTMLElement;
+  const fits = screen.getByText(/Where this fits:/);
+  expect(fits.textContent).toBe(
+    'Where this fits: Commit -> Paint -> Effects. See How React updates for each step.',
+  );
+  expect(screen.getByRole('link', { name: 'How React updates' }).getAttribute('href')).toBe(
+    '#/react-cycle',
+  );
+  // The paragraph is the first thing after the heading, above the lesson text.
+  expect(technical.children[1]).toBe(fits);
+});
+
+it('shows no where-this-fits line for a lesson outside the cycle map', () => {
+  render(<LessonSections lesson={fixtureLesson} />);
+
+  expect(screen.queryByText(/Where this fits:/)).toBeNull();
+});
+
 it('shows same, both sides of changed with their own code viewer, the note, the New in 19 badge and every source (list)', () => {
   render(<LessonSections lesson={fixtureLesson} />);
   const versions = fixtureLesson.versions;

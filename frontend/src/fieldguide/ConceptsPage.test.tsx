@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, expect, it } from 'vitest';
 import { fixtureLesson } from '../lessons/__fixtures__/lessonFixture';
@@ -52,6 +52,30 @@ it('shows Plain, Technical, Visual and lesson links on a card page', () => {
   expect(screen.getByRole('link', { name: 'b99: Fixture lesson' }).getAttribute('href')).toBe(
     '#/lesson/b99',
   );
+});
+
+it('links a card in CONCEPT_CYCLE to its steps under the title', () => {
+  render(<ConceptPage id="snapshot" cards={[snapshotCard]} lessons={[fixtureLesson]} />);
+
+  const title = screen.getByRole('heading', { level: 1, name: 'Snapshot fixture' });
+  const line = screen.getByText(/In the React update cycle:/);
+  expect(title.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+
+  const links = within(line.closest('.concept-cycle') as HTMLElement).getAllByRole('link');
+  expect(links.map((link) => link.textContent)).toEqual(['Trigger', 'Render']);
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '#/react-cycle?step=trigger',
+    '#/react-cycle?step=render',
+  ]);
+});
+
+it('shows no cycle line for a card outside CONCEPT_CYCLE', () => {
+  render(<ConceptPage id="ownership" cards={[fixtureCard]} lessons={[fixtureLesson]} />);
+
+  expect(screen.queryByText(/In the React update cycle:/)).toBeNull();
+  expect(document.querySelector('.concept-cycle')).toBeNull();
 });
 
 it('shows Concept not found for an id without a card', () => {

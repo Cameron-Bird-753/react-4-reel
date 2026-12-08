@@ -3,6 +3,8 @@
 // Technical, Visual and links to the lessons that teach the concept.
 
 import type { Lesson } from '../engine/types';
+import { CONCEPT_CYCLE } from '../engine/cycle';
+import { CycleLinks } from '../engine/CycleLinks';
 import { lessons as registryLessons } from '../lessons';
 import type { ConceptCard } from './concepts';
 import { conceptCards, sortConcepts } from './concepts';
@@ -57,6 +59,8 @@ export function ConceptPage({ id, cards = conceptCards, lessons = registryLesson
   const CardPlain = card.Plain;
   const CardTechnical = card.Technical;
   const CardVisual = card.Visual;
+  // Cards outside `CONCEPT_CYCLE` show no cycle line (usability-spec section 7).
+  const cycleSteps = CONCEPT_CYCLE[card.id];
 
   return (
     <section className="concept-page">
@@ -64,6 +68,11 @@ export function ConceptPage({ id, cards = conceptCards, lessons = registryLesson
         <a href="#/concepts">All concepts</a>
       </p>
       <h1>{card.title}</h1>
+      {cycleSteps && cycleSteps.length > 0 && (
+        <p className="concept-cycle">
+          In the React update cycle: <CycleLinks steps={cycleSteps} />
+        </p>
+      )}
 
       <section aria-labelledby="concept-plain">
         <h2 id="concept-plain">Plain</h2>
