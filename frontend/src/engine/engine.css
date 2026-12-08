@@ -88,12 +88,12 @@
   margin-top: 0.25rem;
 }
 
-/* Code 70%, demo 30%; both columns may shrink, so the code viewer scrolls
-   inside its own column instead of widening the page. Below 60rem the two
-   stack, code first. */
+/* Code 60%, demo 40%; both columns may shrink, so the code viewer wraps
+   long lines inside its own column instead of widening the page. Below
+   60rem the two stack, code first. */
 .variant-view {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
   gap: 1rem;
   align-items: start;
 }
