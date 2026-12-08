@@ -36,6 +36,7 @@ Hash routes (`#/...`); unknown route shows "Page not found" with a link home.
 | `#/track/<track>` | lessons of the track in registry order, grouped by lab; each shows id, title, plainGoal and "visited" / "not started" as text |
 | `#/lesson/<id>` | the lesson page (r4r-1007; until then the lesson title and "Lesson page coming soon") |
 | `#/field-guide`, `#/field-guide/<id>`, `#/concepts`, `#/concepts/<id>`, `#/glossary` | r4r-1008 (until then "coming soon") |
+| `#/react-cycle`, `#/react-cycle?step=<id>` | the update-cycle guide "How React updates the page" (r4r-1106; usability-spec section 5.2); an unknown step falls back to Trigger |
 Every page has a top bar with "Home" and the breadcrumb (Track > Lab > Lesson where it applies).
 
 Progress: localStorage key `r4r.progress.v1`, value `{ [lessonId]: { visited: boolean, reviewCorrect: number } }`. API (`app/progress.ts`): `getProgress()`, `markVisited(id)`, `recordReview(id, correctCount)`, `subscribeProgress(cb)`. Missing, unparsable or wrong-shaped data reads as `{}` and is never thrown; nothing else is persisted.

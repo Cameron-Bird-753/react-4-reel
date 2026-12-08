@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { Lesson } from '../engine/types';
@@ -106,6 +106,49 @@ it('shows the home links to the field guide, concepts and glossary', () => {
   expect(screen.getByRole('link', { name: 'Concepts' }).getAttribute('href')).toBe('#/concepts');
   expect(screen.getByRole('link', { name: 'Glossary' }).getAttribute('href')).toBe('#/glossary');
   expect(screen.getByRole('link', { name: 'Drills' }).getAttribute('href')).toBe('#/drills');
+});
+
+it('links to the update-cycle guide from the top bar (after Drills) and the home page', () => {
+  render(<App />);
+
+  const header = screen.getByRole('banner');
+  const headerLinks = within(header)
+    .getAllByRole('link')
+    .map((link) => [link.textContent, link.getAttribute('href')]);
+  expect(headerLinks.slice(0, 3)).toEqual([
+    ['Home', '#/'],
+    ['Drills', '#/drills'],
+    ['How React updates', '#/react-cycle'],
+  ]);
+
+  // The Reference list repeats the link on the home page.
+  const guideLinks = screen
+    .getAllByRole('link', { name: 'How React updates' })
+    .map((link) => link.getAttribute('href'));
+  expect(guideLinks).toEqual(['#/react-cycle', '#/react-cycle']);
+});
+
+it('shows the update-cycle guide with its breadcrumb', () => {
+  render(<App />);
+
+  goTo('#/react-cycle');
+
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'How React updates the page' }),
+  ).toBeDefined();
+  const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(within(breadcrumb).getByText('How React updates')).toBeDefined();
+  expect(screen.getByRole('heading', { level: 2, name: 'Trigger' })).toBeDefined();
+});
+
+it('opens the guide at the step in the URL and falls back to Trigger for an unknown step', () => {
+  render(<App />);
+
+  goTo('#/react-cycle?step=commit');
+  expect(screen.getByRole('heading', { level: 2, name: 'Commit' })).toBeDefined();
+
+  goTo('#/react-cycle?step=start');
+  expect(screen.getByRole('heading', { level: 2, name: 'Trigger' })).toBeDefined();
 });
 
 it('navigates to a track page grouped by lab', () => {

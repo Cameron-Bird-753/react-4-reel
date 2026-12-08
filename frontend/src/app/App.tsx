@@ -6,6 +6,8 @@ import { findEntry } from '../fieldguide/entries';
 import { EntryPage } from '../fieldguide/EntryPage';
 import { FieldGuidePage } from '../fieldguide/FieldGuidePage';
 import { GlossaryPage } from '../fieldguide/GlossaryPage';
+import { ReactCyclePage } from '../guide/ReactCyclePage';
+import type { CycleStepId } from '../engine/cycle';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { DrillsPage } from '../practice/DrillsPage';
 import { LABS, TRACKS } from '../engine/types';
@@ -67,6 +69,8 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       return <ConceptPage key={route.id} id={route.id} />;
     case 'drills':
       return <DrillsPage />;
+    case 'react-cycle':
+      return <ReactCyclePage step={route.step} onStepChange={showCycleStep} />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -77,6 +81,12 @@ function showLessonVariant(lessonId: string, variantId: string): void {
   window.history.replaceState(null, '', hash);
   // replaceState does not fire hashchange, but the router snapshot must change
   // so the URL and the rendered route stay in step.
+  window.dispatchEvent(new Event('hashchange'));
+}
+
+function showCycleStep(step: CycleStepId): void {
+  const hash = `#/react-cycle?step=${encodeURIComponent(step)}`;
+  window.history.replaceState(null, '', hash);
   window.dispatchEvent(new Event('hashchange'));
 }
 
@@ -115,6 +125,8 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
       ];
     case 'drills':
       return [{ label: 'Spot the bug' }];
+    case 'react-cycle':
+      return [{ label: 'How React updates' }];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }
@@ -127,6 +139,7 @@ function TopBar({ crumbs }: { crumbs: Crumb[] }) {
         Home
       </a>
       <a href="#/drills">Drills</a>
+      <a href="#/react-cycle">How React updates</a>
       {crumbs.length > 0 && (
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <ol>
@@ -175,6 +188,9 @@ function HomePage({ lessons, progress }: { lessons: Lesson[]; progress: Progress
         </li>
         <li>
           <a href="#/glossary">Glossary</a>
+        </li>
+        <li>
+          <a href="#/react-cycle">How React updates</a>
         </li>
       </ul>
     </section>
