@@ -698,3 +698,136 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* Update-cycle guide (usability-spec section 5.2). The five steps sit in one
+   wrapping row; the selected one is marked by aria-current="step", a bold
+   border and the words "(you are here)", never by colour alone. */
+.react-cycle {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.react-cycle-intro {
+  max-width: 80ch;
+  margin: 0;
+}
+
+.cycle-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cycle-diagram li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cycle-diagram li + li::before {
+  content: '→';
+  color: var(--muted);
+}
+
+.cycle-diagram-step {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cycle-diagram-step:hover {
+  border-color: var(--border-strong);
+}
+
+.cycle-diagram-step[aria-current='step'] {
+  border: 2px solid var(--accent);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.cycle-diagram-here {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cycle-diagram-note {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.cycle-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.cycle-panel h2 {
+  margin: 0;
+}
+
+.cycle-panel-part h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.cycle-panel-part p {
+  max-width: 80ch;
+  margin: 0;
+}
+
+.cycle-lessons {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.cycle-nav {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.cycle-nav button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cycle-nav button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* "Try it" on the guide page: the four instructions above the 60/40 code and
+   demo grid (usability-spec section 5.2). */
+.react-cycle-try {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cycle-try-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 80ch;
+  margin: 0;
+  padding-left: 1.25rem;
+}

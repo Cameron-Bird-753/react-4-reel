@@ -17,6 +17,12 @@ it.each<[string, Route]>([
   ['#/concepts/pure-render', { name: 'concept', id: 'pure-render' }],
   ['#/glossary', { name: 'glossary' }],
   ['#/drills', { name: 'drills' }],
+  ['#/react-cycle', { name: 'react-cycle' }],
+  ['#/react-cycle?step=commit', { name: 'react-cycle', step: 'commit' }],
+  ['#/react-cycle?step=effects', { name: 'react-cycle', step: 'effects' }],
+  // An unknown or empty step is left out, so the page falls back to Trigger.
+  ['#/react-cycle?step=start', { name: 'react-cycle' }],
+  ['#/react-cycle?step=', { name: 'react-cycle' }],
 ])('parses %s', (hash, expected) => {
   expect(parseRoute(hash)).toEqual(expected);
 });

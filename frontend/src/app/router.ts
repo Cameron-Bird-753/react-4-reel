@@ -1,6 +1,8 @@
 // Hash router: docs/architecture/engine-spec.md section 3. The URL holds the
 // whole route (`#/...`), so a tab restore or a copied link opens the same page.
 import { useSyncExternalStore } from 'react';
+import type { CycleStepId } from '../engine/cycle';
+import { isCycleStepId } from '../engine/cycle';
 import type { TrackId } from '../engine/types';
 import { TRACKS } from '../engine/types';
 
@@ -17,6 +19,10 @@ export type Route =
   | { name: 'glossary' }
   // Spot-the-bug drills page (practice-spec section 2).
   | { name: 'drills' }
+  // The guide to the React update cycle; `step` is the selected step from
+  // `?step=` (usability-spec section 5.2). An unknown step is left out so the
+  // page falls back to the first step.
+  | { name: 'react-cycle'; step?: CycleStepId }
   | { name: 'not-found' };
 
 function isTrackId(value: string): value is TrackId {
@@ -71,6 +77,12 @@ export function parseRoute(path: string): Route {
     }
     if (segments[0] === 'drills') {
       return { name: 'drills' };
+    }
+    if (segments[0] === 'react-cycle') {
+      const step = new URLSearchParams(query).get('step');
+      return step !== null && isCycleStepId(step)
+        ? { name: 'react-cycle', step }
+        : { name: 'react-cycle' };
     }
   }
 
