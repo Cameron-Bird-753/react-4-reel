@@ -73,7 +73,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
     expect(screen.getByRole('heading', { level: 2, name: section })).toBeDefined();
   }
 
-  // The Good demo mounts with StrictMode on and records one analytics event.
+  // The Good demo mounts with StrictMode off by default and records one analytics event.
   expect(
     await screen.findByRole('heading', {
       name: 'Ops Dashboard: a dashboard with no known bugs',

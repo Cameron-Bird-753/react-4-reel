@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { resetUiPrefs } from '../app/uiPrefs';
 import { labBus } from '../lab/bus';
 import { labResources } from '../lab/resources';
 import { labValues } from '../lab/values';
@@ -28,6 +29,10 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  // No global test setup: this file renders DemoLabs and relies on the
+  // StrictMode default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 async function openStateTab(): Promise<void> {
@@ -35,11 +40,9 @@ async function openStateTab(): Promise<void> {
   await screen.findByRole('heading', { name: 'Hook values' });
 }
 
-// A session with StrictMode off has exactly one render per mount, so the leak
-// tests see one interval and one instance.
-async function startWithoutStrictMode(): Promise<void> {
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await screen.findByRole('button', { name: 'StrictMode off' });
+// StrictMode is off by default, so a session has exactly one render per mount
+// and the leak tests see one interval and one instance.
+async function expectOneRenderPerMount(): Promise<void> {
   await waitFor(() =>
     expect(labBus.getEvents().filter((event) => event.kind === 'render')).toHaveLength(1),
   );
@@ -89,7 +92,7 @@ it('lists every traced hook kind for an instance', async () => {
 it('lists a leaked interval with LEAK: owner unmounted after Unmount', async () => {
   render(<DemoLab Demo={LeakyClock} controls={['mount', 'strict']} />);
   await screen.findByText('Tick: 0');
-  await startWithoutStrictMode();
+  await expectOneRenderPerMount();
   await openStateTab();
 
   await waitFor(() => expect(screen.getByText('"setInterval 1000 ms"')).toBeTruthy());
@@ -105,7 +108,7 @@ it('lists a leaked interval with LEAK: owner unmounted after Unmount', async () 
 it('shows no alive interval after a clock with cleanup unmounts', async () => {
   render(<DemoLab Demo={CleanClock} controls={['mount', 'strict']} />);
   await screen.findByText('Tick: 0');
-  await startWithoutStrictMode();
+  await expectOneRenderPerMount();
   await openStateTab();
 
   await waitFor(() => expect(screen.getByText('"setInterval 1000 ms"')).toBeTruthy());

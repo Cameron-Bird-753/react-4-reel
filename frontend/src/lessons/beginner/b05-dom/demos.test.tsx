@@ -5,6 +5,7 @@
 // await beyond the DemoLab session starting.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labValues } from '../../../lab/values';
 import { DemoLab } from '../../../panels/DemoLab';
 import { b05Variants, goodVanillaCounterVariant, twoPlacesDriftVariant } from './variants';
@@ -21,6 +22,10 @@ afterEach(async () => {
   cleanup();
   // DemoLab unmounts in a microtask; wait for it so the next test starts clean.
   await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  // No global test setup: this file renders DemoLabs and reads the StrictMode
+  // default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 it('renders every b05 variant in DemoLab', async () => {
@@ -28,7 +33,8 @@ it('renders every b05 variant in DemoLab', async () => {
     const view = render(<DemoLab Demo={variant.Demo} controls={['mount', 'strict']} />);
 
     expect(await screen.findByText('Count: 0')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'StrictMode on' })).toBeDefined();
+    // StrictMode is off by default and its button is shown in every demo.
+    expect(screen.getByRole('button', { name: 'StrictMode off' })).toBeDefined();
 
     view.unmount();
     await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));

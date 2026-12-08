@@ -23,6 +23,7 @@ import {
 import type { ComponentType, KeyboardEvent, ProfilerOnRenderCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
+import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import type { Control } from '../engine/types';
 import { labBus } from '../lab/bus';
 import { traceComponent } from '../lab/jsx-runtime';
@@ -36,8 +37,9 @@ import './panels.css';
 
 export type DemoLabProps = {
   Demo: ComponentType;
-  // Only the controls a lesson lists are shown; Reset is always shown
-  // (engine-spec section 9).
+  // The listed controls are shown, except StrictMode, which is shown in every
+  // demo (usability-spec section 2). Reset is always shown (engine-spec
+  // section 9).
   controls?: Control[];
 };
 
@@ -149,8 +151,10 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
   const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [demoMounted, setDemoMounted] = useState(true);
-  const [strict, setStrict] = useState(true);
   const [resetToken, setResetToken] = useState(0);
+  // StrictMode lives in the shared UI-preferences store, so the choice is the
+  // same in every demo and survives a reload (usability-spec section 2).
+  const strict = useSyncExternalStore(subscribeUiPrefs, getUiPrefs, getUiPrefs).strictMode;
   // Pause owns the Timeline queue for every lesson, whether or not the lesson
   // lists the `step` control (engine-spec section 9). Keeping the state here
   // means a tab switch does not lose the paused lines or the revealed count.
@@ -210,9 +214,10 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
     setDemoMounted((mounted) => !mounted);
   }
 
-  // Changing the mode restarts the session, exactly like Reset.
+  // Changing the mode writes the store and restarts the session, exactly like
+  // Reset (usability-spec section 2).
   function toggleStrict() {
-    setStrict((on) => !on);
+    setUiPrefs({ strictMode: !strict });
     setDemoMounted(true);
   }
 
@@ -274,11 +279,9 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
             {demoMounted ? 'Unmount' : 'Mount'}
           </button>
         )}
-        {shows('strict') && (
-          <button type="button" aria-pressed={strict} onClick={toggleStrict}>
-            StrictMode {strict ? 'on' : 'off'}
-          </button>
-        )}
+        <button type="button" aria-pressed={strict} onClick={toggleStrict}>
+          StrictMode {strict ? 'on' : 'off'}
+        </button>
         {shows('slowNetwork') && (
           <label className="demo-delay">
             Slow network
@@ -299,6 +302,13 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
           </button>
         )}
       </div>
+
+      {strict && (
+        <p className="demo-hint">
+          StrictMode is on: lines marked (dev-only re-run) are React&apos;s extra development
+          calls and do not happen in production.
+        </p>
+      )}
 
       <div className="demo-stage">
         <div className="demo-canvas" ref={containerRef} />

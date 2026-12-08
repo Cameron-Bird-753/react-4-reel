@@ -135,7 +135,7 @@ it('asks a prediction before the batched Good demo and marks the right choice co
   render(<App />);
   goTo('#/lesson/a04');
 
-  expect(screen.getByText(/Turn StrictMode off, then click/)).toBeDefined();
+  expect(screen.getByText(/With StrictMode off \(the default\), click/)).toBeDefined();
   fireEvent.click(screen.getByRole('radio', { name: 'By 1' }));
 
   const result = document.querySelector('.variant-prediction-result') as HTMLElement;

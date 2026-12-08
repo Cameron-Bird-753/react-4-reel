@@ -86,7 +86,7 @@ function WhatBreaks() {
       <p>
         Select &quot;Bad: no cleanup: sockets pile up&quot; and switch the room
         twice. The demo has started three subscriptions, one per room you chose;
-        turn StrictMode off first if you want the count to start at one. Wait
+        with StrictMode off (the default) the count starts at one. Wait
         for the next message: the feed adds a copy for every open subscription,
         so one message now appears three times, and the State &amp; leaks panel
         lists three alive sockets for the same component.

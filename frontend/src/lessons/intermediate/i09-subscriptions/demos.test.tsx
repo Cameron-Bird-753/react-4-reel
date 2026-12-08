@@ -5,6 +5,7 @@
 // subscribe-in-render variant stops itself after 20 subscriptions.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import type { Resource } from '../../../lab/resources';
 import { labResources } from '../../../lab/resources';
@@ -43,6 +44,10 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  // No global test setup: this file renders DemoLabs and relies on the
+  // StrictMode default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 async function flushMicrotasks(): Promise<void> {
@@ -119,10 +124,8 @@ it('the no-unsubscribe variant shows the extra subscriptions and duplicate messa
   renderDemo(noUnsubscribeVariant.Demo);
   await flushMicrotasks();
 
-  // Turn StrictMode off so the count is the section's: one mount, two switches,
-  // three subscriptions. DemoLab restarts the session for the new mode.
-  fireEvent.click(screen.getByRole('button', { name: 'StrictMode on' }));
-  await flushMicrotasks();
+  // StrictMode is off by default, so the count is the section's: one mount,
+  // two switches, three subscriptions.
   expect(screen.getByText('Subscriptions started: 1')).toBeDefined();
   expect(aliveSubscriptions()).toHaveLength(1);
 

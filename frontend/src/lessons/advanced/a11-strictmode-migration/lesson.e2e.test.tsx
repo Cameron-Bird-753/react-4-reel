@@ -4,9 +4,10 @@
 // variants, the summary box and the seven sections; with the Bad
 // effect-not-idempotent variant the analytics log holds two sends (the
 // section's "E2E wrong result"); and the new Field Guide entries are found by
-// a search. The demo runs with StrictMode on (DemoLab's default and r4r-1098's
-// StrictMode-outside-the-Profiler shape), so the dev setup -> cleanup -> setup
-// cycle is what the Good and Bad demos show.
+// a search. DemoLab starts with StrictMode off (usability-spec section 2), so
+// the wrong-result test turns it on first: r4r-1098 keeps StrictMode outside
+// the Profiler, and that shape is what makes the dev setup -> cleanup -> setup
+// cycle give the Bad demo its second send.
 import {
   act,
   cleanup,
@@ -18,6 +19,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { App } from '../../../app/App';
+import { resetUiPrefs, setUiPrefs } from '../../../app/uiPrefs';
 import { labValues } from '../../../lab/values';
 
 // Goes through the hash router without jsdom's own asynchronous hashchange.
@@ -38,6 +40,8 @@ afterEach(async () => {
   // A lesson page mounts DemoLab; wait for its teardown microtask before the
   // next test starts a new session.
   await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 it('shows the title, three variants, the summary box and the seven sections at #/lesson/a11', async () => {
@@ -86,7 +90,7 @@ it('shows the title, three variants, the summary box and the seven sections at #
     expect(screen.getByRole('heading', { level: 2, name: section })).toBeDefined();
   }
 
-  // The Good demo mounts with StrictMode on and records one event.
+  // The Good demo mounts with StrictMode off by default and records one event.
   expect(
     await screen.findByRole('heading', {
       name: 'Ops Dashboard: one analytics event under StrictMode',
@@ -97,6 +101,8 @@ it('shows the title, three variants, the summary box and the seven sections at #
 });
 
 it('the effect-not-idempotent demo sends two events with StrictMode on (E2E wrong result)', async () => {
+  // The extra send needs StrictMode on; the lab starts it off.
+  setUiPrefs({ strictMode: true });
   render(<App />);
   goTo('#/lesson/a11');
   await screen.findByRole('heading', {

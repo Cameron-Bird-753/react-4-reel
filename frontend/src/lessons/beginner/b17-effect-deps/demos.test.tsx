@@ -6,6 +6,7 @@
 // after 50 runs.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { resetUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import { labResources } from '../../../lab/resources';
 import { labValues } from '../../../lab/values';
@@ -41,6 +42,10 @@ afterEach(async () => {
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  // No global test setup: this file renders DemoLabs and relies on the
+  // StrictMode default, so reset the store and storage here.
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 async function flushMicrotasks(): Promise<void> {
@@ -142,9 +147,9 @@ it('the missing-dep clock still adds 1 after choosing 5 s', async () => {
   });
   expect(screen.getByText('Clock: 3 s')).toBeDefined();
   expect(screen.getByText('Effect still adds: 1 s')).toBeDefined();
-  // StrictMode now runs the effect cycle in the lab (setup -> cleanup -> setup),
-  // so the mount effect runs twice; the missing step is still the bug.
-  expect(effectRunsOnBus('MissingDepClock')).toBe(2);
+  // StrictMode is off by default, so the effect runs once on mount; the
+  // missing step is still the bug.
+  expect(effectRunsOnBus('MissingDepClock')).toBe(1);
 });
 
 it('the object-in-deps demo shows the stop message after 50 runs', async () => {

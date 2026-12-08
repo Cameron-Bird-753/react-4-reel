@@ -22,6 +22,9 @@ export const LABS = {
 } as const;
 export type LabId = keyof typeof LABS;
 
+// `'strict'` stays a valid value so lesson files do not change; since order
+// r4r-1103 the StrictMode button is shown in every demo and the mode is
+// remembered in `app/uiPrefs.ts`, so listing this control changes nothing.
 export type Control = 'mount' | 'strict' | 'slowNetwork' | 'step';
 
 // A "What happens next?" question asked before the demo runs (practice-spec
