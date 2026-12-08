@@ -404,6 +404,10 @@
   background: var(--accent);
 }
 
+.section-rail-back-glyph {
+  display: none;
+}
+
 .section-rail-back,
 .section-rail-back-small {
   border: 1px solid var(--border);
@@ -432,6 +436,8 @@
     padding: 0.5rem 0.35rem;
   }
 
+  /* `.app` already has 1.5rem side padding, so 2.5rem here keeps the content
+     right edge 0.5rem clear of the compact rail (right: 1rem, width: 2.5rem). */
   .lesson-page {
     padding-right: 2.5rem;
   }
@@ -468,11 +474,23 @@
     opacity: 1;
   }
 
+  /* The compact rail is 2.5rem wide: the words would wrap, so the button
+     shows a glyph and keeps its accessible name from aria-label. */
   .section-rail-back {
     margin-top: 0.5rem;
-    padding: 0.2rem 0.25rem;
+    padding: 0.35rem 0.25rem;
     font-size: 0.7rem;
     line-height: 1.2;
+  }
+
+  .section-rail-back-label {
+    display: none;
+  }
+
+  .section-rail-back-glyph {
+    display: inline;
+    font-size: 1rem;
+    line-height: 1;
   }
 }
 
@@ -484,6 +502,8 @@
     padding: 0.75rem;
   }
 
+  /* 11rem clears the full rail's left edge (right: 1rem, width: 10rem) with
+     1.5rem to spare, plus the app's own 1.5rem side padding. */
   .lesson-page {
     padding-right: 11rem;
   }
@@ -515,6 +535,14 @@
   .section-rail-back {
     padding: 0.25rem 0.35rem;
     font-size: 0.85rem;
+  }
+
+  .section-rail-back-label {
+    display: inline;
+  }
+
+  .section-rail-back-glyph {
+    display: none;
   }
 }
 

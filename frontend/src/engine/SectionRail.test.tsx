@@ -3,8 +3,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RAIL_TARGETS, SectionRail } from './SectionRail';
 
 // jsdom has no layout and no matchMedia: the tests place the targets by id and
-// mock the metrics, and run animation frames at once so one scroll is one
-// update. Widths are CSS-only and therefore not asserted here.
+// mock the metrics. Most tests run animation frames at once so one scroll is
+// one update; the coalescing test queues them to show that several scroll
+// events in one frame schedule only one update. Widths are CSS-only and
+// therefore not asserted here.
 let tops: Record<string, number> = {};
 
 function setViewport(innerHeight: number, scrollY: number, scrollHeight = 3000) {
@@ -187,6 +189,64 @@ it('adds a passive scroll listener and removes it on unmount', () => {
   expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
 });
 
+it('coalesces several scroll events in one frame into one update', () => {
+  const pending: FrameRequestCallback[] = [];
+  vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
+    pending.push(callback);
+    return pending.length;
+  });
+  placeTargets({});
+  renderRail();
+  expect(within(railNav()).getByRole('link', { name: 'Demo' }).getAttribute('aria-current')).toBe(
+    'location',
+  );
+
+  // Three scroll events in the same frame: one queued callback, no update yet.
+  placeTargets({ 'section-plain': 100 });
+  act(() => {
+    fireEvent.scroll(window);
+    fireEvent.scroll(window);
+    fireEvent.scroll(window);
+  });
+  expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+  expect(pending).toHaveLength(1);
+  expect(within(railNav()).getByRole('link', { name: 'Demo' }).getAttribute('aria-current')).toBe(
+    'location',
+  );
+
+  act(() => {
+    pending[0](0);
+  });
+  expect(within(railNav()).getByRole('link', { name: 'Plain' }).getAttribute('aria-current')).toBe(
+    'location',
+  );
+
+  // Only after a frame has run may the next scroll schedule another one.
+  act(() => {
+    fireEvent.scroll(window);
+  });
+  expect(window.requestAnimationFrame).toHaveBeenCalledTimes(2);
+});
+
+it('cancels a pending frame when unmounted', () => {
+  const pending: FrameRequestCallback[] = [];
+  vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
+    pending.push(callback);
+    return 7;
+  });
+  placeTargets({});
+  const view = renderRail();
+
+  act(() => {
+    fireEvent.scroll(window);
+  });
+  expect(pending).toHaveLength(1);
+
+  view.unmount();
+
+  expect(window.cancelAnimationFrame).toHaveBeenCalledWith(7);
+});
+
 it('Back to top scrolls to the top and focuses the lesson h1', () => {
   placeTargets({});
   appendTargets();
@@ -198,11 +258,14 @@ it('Back to top scrolls to the top and focuses the lesson h1', () => {
     </div>,
   );
   const title = screen.getByRole('heading', { level: 1, name: 'Fixture lesson' });
+  const focus = vi.spyOn(title, 'focus');
 
   expect(title.getAttribute('tabindex')).toBe('-1');
   fireEvent.click(within(railNav()).getByRole('button', { name: 'Back to top' }));
 
   expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  // Without preventScroll the focus change could cancel the smooth scroll.
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   expect(document.activeElement).toBe(title);
 });
 

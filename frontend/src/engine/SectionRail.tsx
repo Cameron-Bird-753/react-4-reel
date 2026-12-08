@@ -54,7 +54,9 @@ function scrollProgress(): number {
 function backToTop() {
   const title =
     document.querySelector<HTMLElement>('.lesson-page h1') ?? document.querySelector<HTMLElement>('h1');
-  title?.focus();
+  // `preventScroll` keeps the focus change from jumping the page before the
+  // smooth scroll runs (focusing a far-away element would scroll it into view).
+  title?.focus({ preventScroll: true });
   if (typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -128,8 +130,18 @@ export function SectionRail() {
             );
           })}
         </ol>
-        <button type="button" className="section-rail-back" onClick={backToTop}>
-          Back to top
+        <button
+          type="button"
+          className="section-rail-back"
+          onClick={backToTop}
+          aria-label="Back to top"
+        >
+          <span className="section-rail-back-label" aria-hidden="true">
+            Back to top
+          </span>
+          <span className="section-rail-back-glyph" aria-hidden="true">
+            ↑
+          </span>
         </button>
       </nav>
       <button
