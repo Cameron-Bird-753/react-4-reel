@@ -137,6 +137,12 @@
   margin: 0;
 }
 
+/* Links from the card to its steps of the React update cycle (usability-spec
+   section 7); the shared CycleLinks markup brings its own layout. */
+.concept-cycle {
+  margin: 0;
+}
+
 .concept-page {
   display: flex;
   flex-direction: column;
