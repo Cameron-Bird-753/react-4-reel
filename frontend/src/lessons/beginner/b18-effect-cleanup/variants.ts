@@ -17,6 +17,7 @@ export const goodClockVariant: Variant = {
   kind: 'good',
   summary:
     'The clock ticks once per second, and its timer, window resize listener and request are all stopped when Unmount removes the component, because each effect returns the cleanup that stops it.',
+  needsStrictMode: true,
   Demo: GoodClock,
   source: goodSource,
   prediction: {

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { getPredictFirst } from '../app/practiceProgress';
+import { getUiPrefs, resetUiPrefs, setUiPrefs } from '../app/uiPrefs';
 import { fixtureEntries } from '../fieldguide/__fixtures__/fieldGuideFixtures';
 import type { Variant } from './types';
 import { VariantView } from './VariantView';
@@ -52,11 +53,14 @@ const variants: Variant[] = [
 ];
 
 beforeEach(() => {
+  resetUiPrefs();
   window.localStorage.clear();
 });
 
 afterEach(async () => {
   cleanup();
+  resetUiPrefs();
+  window.localStorage.clear();
   // The demo teardown is a microtask; wait until the patched globals are back.
   await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
 });
@@ -222,3 +226,64 @@ it('clears the You broke state when the selection changes another way', () => {
   expect(brokeText()).toBe('');
 });
 
+
+// A fixture with a variant that needs StrictMode and no prediction, so the
+// demo mounts straight away, and one without the flag (usability-spec
+// section 3).
+const strictVariants: Variant[] = [
+  {
+    id: 'plain',
+    label: 'the plain one',
+    kind: 'good',
+    summary: 'The plain fixture does not need StrictMode.',
+    Demo: GoodDemo,
+    source: 'export const plain = true;',
+  },
+  {
+    id: 'flagged',
+    label: 'the StrictMode one',
+    kind: 'bad',
+    summary: 'The flagged fixture only shows its point with StrictMode on.',
+    Demo: BadDemo,
+    source: 'export const flagged = true;',
+    needsStrictMode: true,
+  },
+];
+
+it('shows the needs-StrictMode callout when StrictMode is off', async () => {
+  render(<VariantView variants={strictVariants} selectedId="flagged" onSelect={() => {}} />);
+
+  const callout = screen.getByRole('note');
+  expect(callout.textContent).toContain(
+    "This example is meant to be watched with StrictMode on (React's extra development calls).",
+  );
+  expect(screen.getByRole('button', { name: 'Turn StrictMode on' })).toBeDefined();
+  expect(await screen.findByText('Bad demo running')).toBeDefined();
+});
+
+it('hides the needs-StrictMode callout when StrictMode is on', () => {
+  setUiPrefs({ strictMode: true });
+
+  render(<VariantView variants={strictVariants} selectedId="flagged" onSelect={() => {}} />);
+
+  expect(screen.queryByRole('note')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Turn StrictMode on' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'StrictMode on' })).toBeDefined();
+});
+
+it('Turn StrictMode on sets the store and the demo restarts with StrictMode on', async () => {
+  render(<VariantView variants={strictVariants} selectedId="flagged" onSelect={() => {}} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Turn StrictMode on' }));
+
+  expect(await screen.findByRole('button', { name: 'StrictMode on' })).toBeDefined();
+  expect(getUiPrefs().strictMode).toBe(true);
+  expect(screen.queryByRole('note')).toBeNull();
+});
+
+it('does not show the callout for a variant without the flag', () => {
+  render(<VariantView variants={strictVariants} selectedId="plain" onSelect={() => {}} />);
+
+  expect(screen.queryByRole('note')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Turn StrictMode on' })).toBeNull();
+});

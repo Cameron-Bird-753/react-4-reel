@@ -148,6 +148,26 @@
   align-self: flex-start;
 }
 
+/* "Needs StrictMode" callout (usability-spec section 3): the variant's point
+   only shows with StrictMode on, so the demo column says so and offers a real
+   button that turns it on. The text names the state; colour is not the only
+   signal. */
+.variant-strict-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+}
+
+.variant-strict-callout p {
+  margin: 0;
+}
+
 /* Predictions (practice-spec section 3): the toggle and the question that
    replaces the demo until the learner chooses. Correct and incorrect are
    words, never colour only. */

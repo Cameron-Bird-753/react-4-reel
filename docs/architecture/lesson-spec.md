@@ -35,7 +35,9 @@ type Variant = { id: string; label: string; kind: 'good' | 'bad';
   summary: string;                                   // what the demo shows and why, 1-2 plain sentences
   Demo: React.ComponentType; source: string;          // source via `?raw`
   highlights?: { lines: [number, number]; note: string }[];
-  prediction?: { question: string; choices: string[]; answer: number; explain: string } };
+  prediction?: { question: string; choices: string[]; answer: number; explain: string };
+  needsStrictMode?: true;                            // its point only shows with StrictMode on
+};
 type Lesson = {
   id: string;             // e.g. 'b14'
   track: 'beginner' | 'intermediate' | 'advanced';
@@ -56,7 +58,7 @@ type CodeReview = { snippet: string; question: string; choices: string[]; answer
 ```
 A registry (`lessons/index.ts`) lists lessons in order; a test checks every lesson has a good and a bad variant, a `spotIt`, a `review` and a `learnMore`.
 
-`prediction` is optional (practice-spec section 3). When present, `validateLesson` checks that `answer` is a choice index. Only the lesson page asks it: it passes `predict` to `VariantView`, which shows the question in the demo column until the learner chooses, then mounts the demo and shows the result. The "Predict first" toggle is on by default and remembered in `r4r.practice.v1`; the Field Guide reuses `VariantView` without `predict`, so an entry page never hides its demo.
+`prediction` is optional (practice-spec section 3). When present, `validateLesson` checks that `answer` is a choice index. Only the lesson page asks it: it passes `predict` to `VariantView`, which shows the question in the demo column until the learner chooses, then mounts the demo and shows the result. The "Predict first" toggle is on by default and remembered in `r4r.practice.v1`; the Field Guide reuses `VariantView` without `predict`, so an entry page never hides its demo. `needsStrictMode: true` is optional (usability-spec section 3): it marks a variant whose point (a double render, a double effect run or a double send) only shows with StrictMode on. `VariantView` reads the flag together with the `uiPrefs` store and shows the "Turn StrictMode on" callout while StrictMode is off.
 
 ## 3. Code viewer
 - Shows `variant.source`; replaces the import specifier `@lab/react` with `react` before display.

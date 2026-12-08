@@ -43,6 +43,7 @@ export const sideEffectInRenderVariant: Variant = {
   kind: 'bad',
   summary:
     'The render pushes a "page viewed" line into a module-level log. Every keystroke renders the desk again and adds another line (two per render with StrictMode on), so the list holds far more events than the number of Send clicks.',
+  needsStrictMode: true,
   Demo: SideEffectInRender,
   source: sideEffectInRenderSource,
   prediction: {

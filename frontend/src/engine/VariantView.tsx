@@ -6,6 +6,7 @@
 
 import { useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { getPredictFirst, setPredictFirst, subscribePracticeProgress } from '../app/practiceProgress';
+import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import type { FieldGuideEntry } from '../fieldguide/entries';
 import { DemoLab } from '../panels/DemoLab';
 import type { Control, Prediction, Variant } from './types';
@@ -101,6 +102,9 @@ export function VariantView({
   const [breakListOpen, setBreakListOpen] = useState(false);
   const [broke, setBroke] = useState<{ id: string; label: string } | null>(null);
   const predictFirst = useSyncExternalStore(subscribePracticeProgress, getPredictFirst);
+  // StrictMode is remembered in the shared UI-preferences store, so the callout
+  // below and the DemoLab button always agree (usability-spec section 3).
+  const strictMode = useSyncExternalStore(subscribeUiPrefs, getUiPrefs, getUiPrefs).strictMode;
 
   const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
   const good = firstGood(variants);
@@ -266,6 +270,18 @@ export function VariantView({
       </div>
 
       <div className="variant-demo">
+        {selected.needsStrictMode && !strictMode && (
+          <div className="variant-strict-callout" role="note">
+            <p>
+              This example is meant to be watched with StrictMode on (React&apos;s extra
+              development calls).
+            </p>
+            <button type="button" onClick={() => setUiPrefs({ strictMode: true })}>
+              Turn StrictMode on
+            </button>
+          </div>
+        )}
+
         {prediction && (
           <label className="variant-predict-toggle">
             <input
