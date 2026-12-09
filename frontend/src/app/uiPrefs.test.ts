@@ -17,9 +17,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('defaults StrictMode to off when nothing is stored', () => {
+it('defaults StrictMode off and the demo tour not dismissed when nothing is stored', () => {
   expect(getUiPrefs()).toEqual(DEFAULT_UI_PREFS);
   expect(getUiPrefs().strictMode).toBe(false);
+  expect(getUiPrefs().demoTourDismissed).toBe(false);
 });
 
 it.each([
@@ -29,6 +30,7 @@ it.each([
   ['an array', '[]'],
   ['a string value', '"on"'],
   ['a wrong-shaped strictMode', '{"strictMode":"yes"}'],
+  ['a wrong-shaped demoTourDismissed', '{"demoTourDismissed":"yes"}'],
 ])('reads %s as the default without throwing', (_label, raw) => {
   window.localStorage.setItem(UI_PREFS_KEY, raw);
 
@@ -49,7 +51,25 @@ it('reads a stored value back and remembers it under one key', () => {
   expect(window.localStorage.length).toBe(1);
 });
 
-it('keeps unknown fields when it writes the known one', () => {
+it('stores the demo tour flag next to StrictMode and keeps the other field', () => {
+  setUiPrefs({ strictMode: true, demoTourDismissed: true });
+
+  expect(getUiPrefs()).toEqual({ strictMode: true, demoTourDismissed: true });
+  expect(JSON.parse(window.localStorage.getItem(UI_PREFS_KEY) ?? 'null')).toEqual({
+    strictMode: true,
+    demoTourDismissed: true,
+  });
+
+  setUiPrefs({ demoTourDismissed: false });
+
+  expect(getUiPrefs()).toEqual({ strictMode: true, demoTourDismissed: false });
+  // A not-dismissed tour keeps the pre-r4r-1109 shape; the getter defaults it.
+  expect(JSON.parse(window.localStorage.getItem(UI_PREFS_KEY) ?? 'null')).toEqual({
+    strictMode: true,
+  });
+});
+
+it('keeps unknown fields when it writes a known one', () => {
   window.localStorage.setItem(
     UI_PREFS_KEY,
     JSON.stringify({ strictMode: true, demoTourDismissed: true, future: 'kept' }),
@@ -58,6 +78,7 @@ it('keeps unknown fields when it writes the known one', () => {
   setUiPrefs({ strictMode: false });
 
   expect(getUiPrefs().strictMode).toBe(false);
+  expect(getUiPrefs().demoTourDismissed).toBe(true);
   expect(JSON.parse(window.localStorage.getItem(UI_PREFS_KEY) ?? 'null')).toEqual({
     demoTourDismissed: true,
     future: 'kept',

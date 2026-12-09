@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { markVisited } from '../app/progress';
 import { fieldGuideEntries } from '../fieldguide/entries';
 import { CycleLinks } from './CycleLinks';
+import { DemoTour } from './DemoTour';
 import { LESSON_CYCLE } from './cycle';
 import type { Lesson } from './types';
 import { LABS, TRACKS } from './types';
@@ -84,6 +85,9 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
       </header>
 
       <LessonJumpList />
+
+      {/* Full width, outside the demo column (usability-spec section 8). */}
+      <DemoTour />
 
       {/* The rail targets the demo section first, then LESSON_SECTIONS. */}
       <section id="section-demo" className="lesson-demo" aria-label="Demo">
