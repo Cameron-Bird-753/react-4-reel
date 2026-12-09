@@ -2,7 +2,7 @@
 
 Owner: developer. Agents: read only.
 
-Status: active
+Status: done
 Kind: feature
 Name: The Lantern Road
 Plain: a roomier lesson page that is easy to move around, and a step-by-step view of how React updates the page
@@ -25,3 +25,4 @@ Battles:
 
 Decisions made in this phase (owner, 2026-12-08): full width and 60/40; code wraps; StrictMode off by default, button on every demo, choice remembered; all four teaching aids (live cycle strip, guide page, links back, demo box).
 Open questions: none.
+Battle r4r-m20-usability done: PRs #205, #206, #207, #208, #209, #210, #211, #212
