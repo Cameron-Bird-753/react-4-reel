@@ -24,7 +24,12 @@ keeps its readable measure). The code column takes 60% of the row and the demo
 40% (`minmax(0, 6fr) minmax(0, 4fr)`); long code lines wrap and a highlight
 note sits on its own row under its line, so neither is pushed off-screen and
 the viewer never scrolls sideways. The jump list sits directly under the header
-(above the variant view). The demo column is sticky while a taller code column
+(above the variant view). Between the jump list and the variant view a
+full-width "How to read this demo" box (usability-spec section 8) introduces
+the three tabs and a three-step way to use them, links to How React updates and
+has **Got it**; dismissing it is remembered (`demoTourDismissed` in
+`r4r.ui.v1`) and a later lesson shows only a one-line reopen button. The demo
+column is sticky while a taller code column
 scrolls, and its height is bounded with its own scroll; below a 60rem window
 the columns stack, the code column is full width, and neither applies.
 A section rail sits fixed at the right edge, vertically centred: it lists Demo
