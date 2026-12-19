@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
@@ -32,8 +35,55 @@ function labJsxRuntime(): Plugin {
   };
 }
 
+// The sandbox frame needs React as text, with no CDN (docs/decisions/
+// editor-sandbox.md, sandbox-spec section 2). This inline plugin serves the
+// virtual module `virtual:r4r-sandbox-react` and resolves no other id. The
+// `cjs/` files are not in the packages' `exports`, so they are read from disk
+// beside each resolved `package.json`, in `load`.
+const SANDBOX_REACT_ID = 'virtual:r4r-sandbox-react';
+const SANDBOX_REACT_RESOLVED = '\0' + SANDBOX_REACT_ID;
+
+function sandboxReact(): Plugin {
+  return {
+    name: 'react-4-reel:sandbox-react',
+    resolveId(source) {
+      return source === SANDBOX_REACT_ID ? SANDBOX_REACT_RESOLVED : null;
+    },
+    load(id) {
+      if (id !== SANDBOX_REACT_RESOLVED) {
+        return null;
+      }
+      const req = createRequire(import.meta.url);
+      const reactPkg = req.resolve('react/package.json');
+      const reactDomPkg = req.resolve('react-dom/package.json');
+      const schedulerPkg = createRequire(reactDomPkg).resolve('scheduler/package.json');
+      const files: Record<string, string> = {
+        react: path.join(path.dirname(reactPkg), 'cjs/react.development.js'),
+        'react/jsx-runtime': path.join(path.dirname(reactPkg), 'cjs/react-jsx-runtime.development.js'),
+        'react/jsx-dev-runtime': path.join(
+          path.dirname(reactPkg),
+          'cjs/react-jsx-dev-runtime.development.js',
+        ),
+        'react-dom': path.join(path.dirname(reactDomPkg), 'cjs/react-dom.development.js'),
+        'react-dom/client': path.join(path.dirname(reactDomPkg), 'cjs/react-dom-client.development.js'),
+        scheduler: path.join(path.dirname(schedulerPkg), 'cjs/scheduler.development.js'),
+      };
+      const sources: Record<string, string> = {};
+      for (const [moduleId, file] of Object.entries(files)) {
+        this.addWatchFile(file);
+        sources[moduleId] = readFileSync(file, 'utf8');
+      }
+      const version = (JSON.parse(readFileSync(reactPkg, 'utf8')) as { version: string }).version;
+      return (
+        `export const reactSources = ${JSON.stringify(sources)};\n` +
+        `export const reactVersion = ${JSON.stringify(version)};\n`
+      );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [labJsxRuntime(), react()],
+  plugins: [labJsxRuntime(), sandboxReact(), react()],
   cacheDir: '.vite',
   build: {
     // Names of the traced components must survive a production build.

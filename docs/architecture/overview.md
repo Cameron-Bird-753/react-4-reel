@@ -30,12 +30,13 @@ frontend/
     lab/          trace shim (`@lab/react`), resource tracker, event bus
     lessons/      beginner/ intermediate/ advanced/ reading/ ; one folder per lesson
     fieldguide/   entries/<category>/<id>.tsx, concept cards, glossary
+    sandbox/      editor sandbox: TypeScript compiler, locked frame, Sandbox page
 ```
 - Demo code is real source: the code viewer shows the demo file itself (`?raw` import), with the trace import shown as plain `react` (lesson-spec §3).
 - Runs locally (`npm run dev` or a static build on the LAN). No accounts, no server, no network calls; "fetch" demos use a simulated API with controllable delay.
 
 ## Decisions
-`docs/decisions/stack.md`, `react-versions.md`, `instrumentation.md`.
+`docs/decisions/stack.md`, `react-versions.md`, `instrumentation.md`, `editor-sandbox.md`.
 
 ## Phases
 foundation (engine, panels, field guide, pilot lesson b18) -> beginner -> intermediate -> advanced (incl. code editor sandbox); field-guide batches and the reading track run alongside. See `docs/work-items/PHASE-*.md`.
