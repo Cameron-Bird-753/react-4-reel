@@ -959,3 +959,96 @@
 .sandbox-console-error {
   color: var(--bad);
 }
+
+/* Sandbox page (sandbox-spec section 6): editor 60 %, preview and console
+   40 %, stacked below 60rem like .variant-view. */
+.sandbox-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sandbox-starter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sandbox-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .sandbox-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sandbox-editor,
+.sandbox-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sandbox-editor-box {
+  display: flex;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sandbox-gutter,
+.sandbox-textarea {
+  box-sizing: border-box;
+  height: 24rem;
+  margin: 0;
+  padding: 0.5rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.sandbox-gutter {
+  min-width: 2.5rem;
+  overflow: hidden;
+  text-align: right;
+  white-space: pre;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+
+.sandbox-textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  overflow: auto;
+  color: var(--fg);
+  background: var(--bg);
+  border: 0;
+  white-space: pre;
+}
+
+.sandbox-help {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sandbox-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sandbox-errors ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.sandbox-status {
+  margin: 0;
+}

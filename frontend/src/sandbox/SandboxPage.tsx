@@ -1,10 +1,259 @@
-// Placeholder so the route and the shell can be built first; the real page
-// replaces it in the next step of the task.
+// The Sandbox page, `#/sandbox` (docs/architecture/sandbox-spec.md section 6):
+// pick a starter, edit the code, press Run. The code is compiled here with
+// `compile()` and runs only inside the locked `SandboxFrame`; nothing the
+// learner writes runs in this page.
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import type { KeyboardEvent } from 'react';
+import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
+import { compile } from './compile';
+import type { CompileError } from './compile';
+import { clearDraft, getDraft, setDraft } from './drafts';
+import { loadReactSources } from './reactSources';
+import { buildRunScript } from './runScript';
+import { SandboxConsole } from './SandboxConsole';
+import type { ConsoleLine } from './SandboxConsole';
+import { SandboxFrame } from './SandboxFrame';
+import type { SandboxEvent } from './SandboxFrame';
+import { STARTERS, findStarter } from './starters';
+import type { Starter } from './starters';
+
+const TIMEOUT_STATUS = 'The sandbox did not answer in 5 seconds (an endless loop?). Press Reset frame.';
+const LEFT_STATUS = 'The code tried to open another page; the frame was stopped. Press Reset frame.';
+
+let fallbackRunCounter = 0;
+
+function newRunId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  fallbackRunCounter += 1;
+  return `run-${fallbackRunCounter}`;
+}
+
+function showStarter(id: string): void {
+  window.history.replaceState(null, '', `#/sandbox?starter=${encodeURIComponent(id)}`);
+  // replaceState does not fire hashchange; the router snapshot must change.
+  window.dispatchEvent(new Event('hashchange'));
+}
+
+function readStrictMode(): boolean {
+  return getUiPrefs().strictMode;
+}
+
+type Frame = { id: string; script: string };
+
 export function SandboxPage({ starterId }: { starterId?: string }) {
+  const starter = findStarter(starterId);
   return (
-    <section>
+    <section className="sandbox-page">
       <h1>Sandbox</h1>
-      <p>{starterId}</p>
+      <p>
+        Write a small React component and run it. Your code runs in a locked frame on this computer: no
+        network, no storage, no pop-ups (use console.log). The live panels of the lessons do not watch
+        the sandbox.
+      </p>
+      <div className="sandbox-starter">
+        <label htmlFor="sandbox-starter-select">Starter</label>
+        <select
+          id="sandbox-starter-select"
+          value={starter.id}
+          onChange={(event) => showStarter(event.target.value)}
+        >
+          {STARTERS.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.title}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="sandbox-starter-intro">{starter.intro}</p>
+      {starter.lessonId && (
+        <p>
+          <a href={`#/lesson/${starter.lessonId}`}>From lesson {starter.lessonId}</a>
+        </p>
+      )}
+      {/* Keyed by starter: switching starters loads that starter's draft. */}
+      <SandboxWorkshop key={starter.id} starter={starter} />
     </section>
+  );
+}
+
+function SandboxWorkshop({ starter }: { starter: Starter }) {
+  const strictMode = useSyncExternalStore(subscribeUiPrefs, readStrictMode);
+  const [code, setCode] = useState(() => getDraft(starter.id) ?? starter.code);
+  const [status, setStatus] = useState('Not run yet');
+  const [errors, setErrors] = useState<CompileError[]>([]);
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [lines, setLines] = useState<ConsoleLine[]>([]);
+  const [needsReset, setNeedsReset] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
+  // A newer Run makes an older, still compiling one stop.
+  const token = useRef(0);
+  const hasRun = useRef(false);
+
+  async function run(strict: boolean) {
+    hasRun.current = true;
+    const mine = ++token.current;
+    setStatus('Compiling...');
+    setErrors([]);
+    setNeedsReset(false);
+    const result = await compile(code);
+    if (mine !== token.current) {
+      return;
+    }
+    if (!result.ok) {
+      setErrors(result.errors);
+      setFrame(null);
+      setStatus(`Compile errors: ${result.errors.length}`);
+      return;
+    }
+    const { sources } = await loadReactSources();
+    if (mine !== token.current) {
+      return;
+    }
+    const script = buildRunScript({ sources, code: result.code, strict });
+    setLines([]);
+    setStatus('Running...');
+    setFrame({ id: newRunId(), script });
+  }
+
+  const handleEvent = useCallback((event: SandboxEvent) => {
+    if (event.type === 'console') {
+      setLines((previous) => [...previous, { level: event.level, text: event.text }]);
+    } else if (event.type === 'ran') {
+      setStatus('Ran without errors');
+    } else if (event.type === 'error') {
+      setStatus(`Error: ${event.message}`);
+      setLines((previous) => [...previous, { level: 'error', text: event.message }]);
+    } else if (event.type === 'timeout') {
+      setStatus(TIMEOUT_STATUS);
+      setNeedsReset(true);
+    } else {
+      setStatus(LEFT_STATUS);
+      setNeedsReset(true);
+      setFrame(null);
+    }
+  }, []);
+
+  function resetFrame() {
+    token.current += 1;
+    setFrame(null);
+    setNeedsReset(false);
+    setStatus('Stopped');
+  }
+
+  function changeCode(next: string) {
+    setCode(next);
+    setDraft(starter.id, next);
+  }
+
+  function resetToStarter() {
+    setCode(starter.code);
+    clearDraft(starter.id);
+  }
+
+  function toggleStrict() {
+    const next = !strictMode;
+    setUiPrefs({ strictMode: next });
+    if (hasRun.current) {
+      void run(next);
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void run(strictMode);
+    }
+  }
+
+  function selectLine(line: number) {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+    textarea.focus();
+    if (line < 1) {
+      return;
+    }
+    const all = code.split('\n');
+    const index = Math.min(line, all.length) - 1;
+    const start = all.slice(0, index).reduce((sum, text) => sum + text.length + 1, 0);
+    textarea.setSelectionRange(start, start + all[index].length);
+  }
+
+  const lineCount = code.split('\n').length;
+  const gutter = Array.from({ length: lineCount }, (_, index) => index + 1).join('\n');
+
+  return (
+    <div className="sandbox-layout">
+      <div className="sandbox-editor">
+        <label htmlFor="sandbox-code">Code (TypeScript and JSX)</label>
+        <div className="sandbox-editor-box">
+          <div className="sandbox-gutter" ref={gutterRef} aria-hidden="true">
+            {gutter}
+          </div>
+          <textarea
+            id="sandbox-code"
+            ref={textareaRef}
+            className="sandbox-textarea"
+            value={code}
+            spellCheck={false}
+            wrap="off"
+            aria-describedby="sandbox-code-help"
+            onChange={(event) => changeCode(event.target.value)}
+            onKeyDown={onKeyDown}
+            onScroll={(event) => {
+              if (gutterRef.current) {
+                gutterRef.current.scrollTop = event.currentTarget.scrollTop;
+              }
+            }}
+          />
+        </div>
+        <p id="sandbox-code-help" className="sandbox-help">
+          Tab moves focus; indent with spaces. Run with the button or Ctrl+Enter (Cmd+Enter on a Mac).
+        </p>
+        <div className="sandbox-buttons">
+          <button type="button" onClick={() => void run(strictMode)}>
+            Run
+          </button>
+          <button type="button" onClick={resetToStarter}>
+            Reset to starter
+          </button>
+          <button type="button" aria-pressed={strictMode} onClick={toggleStrict}>
+            {strictMode ? 'StrictMode on' : 'StrictMode off'}
+          </button>
+        </div>
+        {errors.length > 0 && (
+          <section className="sandbox-errors" aria-label="Compile errors">
+            <h2>Compile errors</h2>
+            <ul>
+              {errors.map((error, index) => (
+                <li key={index}>
+                  <button type="button" onClick={() => selectLine(error.line)}>
+                    {error.line === 0 && error.column === 0
+                      ? `Compiler: ${error.message}`
+                      : `Line ${error.line}, column ${error.column}: ${error.message}`}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div className="sandbox-preview">
+        <p role="status" className="sandbox-status">
+          {status}
+        </p>
+        {needsReset && (
+          <button type="button" onClick={resetFrame}>
+            Reset frame
+          </button>
+        )}
+        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} onEvent={handleEvent} />}
+        <SandboxConsole lines={lines} onClear={() => setLines([])} />
+      </div>
+    </div>
   );
 }
