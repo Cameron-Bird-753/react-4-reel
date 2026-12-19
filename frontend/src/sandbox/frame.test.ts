@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 // @ts-expect-error -- same reason: no @types/node.
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexCssRaw from '../index.css?raw';
 import { FRAME_CSP, frameDocument } from './frame';
 
@@ -53,5 +53,88 @@ describe('frameDocument', () => {
       expect(expected).toBeTruthy();
       expect(token(style, name)).toBe(expected);
     }
+  });
+});
+
+// Runs the boot script in jsdom (tests only). In jsdom `window.parent` is the
+// window itself, so `parent.postMessage` is spied and the run message is sent
+// as a MessageEvent whose source is this window.
+describe('boot script behaviour', () => {
+  const originalConsole = { ...console };
+  let reports: Array<Record<string, unknown>>;
+  let added: Array<[string, EventListenerOrEventListenerObject, unknown]>;
+
+  function boot() {
+    const doc = new DOMParser().parseFromString(frameDocument(), 'text/html');
+    const text = doc.querySelector('script')?.textContent ?? '';
+    reports = [];
+    vi.spyOn(window, 'postMessage').mockImplementation(((message: unknown) => {
+      reports.push(message as Record<string, unknown>);
+    }) as typeof window.postMessage);
+    // Remember each listener the boot adds, so afterEach can remove it.
+    added = [];
+    const add = window.addEventListener.bind(window);
+    vi.spyOn(window, 'addEventListener').mockImplementation(((type: string, fn: EventListenerOrEventListenerObject, opts?: unknown) => {
+      added.push([type, fn, opts]);
+      add(type, fn, opts as boolean);
+    }) as typeof window.addEventListener);
+    new Function(text)();
+  }
+
+  function run(script: string, runId = 'r1') {
+    window.dispatchEvent(
+      new MessageEvent('message', { data: { source: 'r4r-sandbox', type: 'run', runId, script }, source: window }),
+    );
+  }
+
+  afterEach(() => {
+    for (const [type, fn, opts] of added) {
+      window.removeEventListener(type, fn, opts as boolean);
+      document.removeEventListener(type, fn, opts as boolean);
+    }
+    Object.assign(console, originalConsole);
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('bridges console output with a 2,000-character cut', () => {
+    boot();
+    console.log('a', 1, { b: 2 }, function named() {});
+    console.warn('x'.repeat(2500));
+    expect(reports[0]).toMatchObject({ type: 'console', level: 'log', text: 'a 1 {"b":2} [function named]' });
+    expect(reports[1]).toMatchObject({ type: 'console', level: 'warn' });
+    expect((reports[1].text as string).length).toBe(2000);
+  });
+
+  it('runs only the first run message, through a script element', () => {
+    boot();
+    // jsdom does not execute appended scripts, so check the element itself.
+    run('void 1');
+    run('void 2');
+    const scripts = [...document.body.querySelectorAll('script')];
+    expect(scripts.map((el) => el.textContent)).toEqual(['void 1']);
+  });
+
+  it('ignores a run message from another source', () => {
+    boot();
+    window.dispatchEvent(
+      new MessageEvent('message', { data: { source: 'r4r-sandbox', type: 'run', runId: 'r1', script: 'window.bad = 1' }, source: null }),
+    );
+    expect(document.body.querySelectorAll('script')).toHaveLength(0);
+  });
+
+  it('cancels link clicks with the warn line', () => {
+    boot();
+    document.body.innerHTML = '<a href="https://x.invalid/">go</a>';
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    document.querySelector('a')?.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(reports.at(-1)).toMatchObject({ type: 'console', level: 'warn', text: 'Links are turned off in the sandbox.' });
+  });
+
+  it('reports errors from the window', () => {
+    boot();
+    window.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
+    expect(reports.at(-1)).toMatchObject({ type: 'error', message: 'boom' });
   });
 });
