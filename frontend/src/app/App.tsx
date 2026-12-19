@@ -10,6 +10,7 @@ import { ReactCyclePage } from '../guide/ReactCyclePage';
 import type { CycleStepId } from '../engine/cycle';
 import type { LabId, Lesson, TrackId } from '../engine/types';
 import { DrillsPage } from '../practice/DrillsPage';
+import { SandboxPage } from '../sandbox/SandboxPage';
 import { LABS, TRACKS } from '../engine/types';
 import { lessons as registryLessons } from '../lessons';
 import { getProgress, subscribeProgress } from './progress';
@@ -71,6 +72,8 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       return <DrillsPage />;
     case 'react-cycle':
       return <ReactCyclePage step={route.step} onStepChange={showCycleStep} />;
+    case 'sandbox':
+      return <SandboxPage starterId={route.starter} />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -127,6 +130,8 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
       return [{ label: 'Spot the bug' }];
     case 'react-cycle':
       return [{ label: 'How React updates' }];
+    case 'sandbox':
+      return [{ label: 'Sandbox' }];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }
@@ -140,6 +145,7 @@ function TopBar({ crumbs }: { crumbs: Crumb[] }) {
       </a>
       <a href="#/drills">Drills</a>
       <a href="#/react-cycle">How React updates</a>
+      <a href="#/sandbox">Sandbox</a>
       {crumbs.length > 0 && (
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <ol>
@@ -191,6 +197,9 @@ function HomePage({ lessons, progress }: { lessons: Lesson[]; progress: Progress
         </li>
         <li>
           <a href="#/react-cycle">How React updates</a>
+        </li>
+        <li>
+          <a href="#/sandbox">Sandbox</a>
         </li>
       </ul>
     </section>

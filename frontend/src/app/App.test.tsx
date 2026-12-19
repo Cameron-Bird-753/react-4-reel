@@ -115,10 +115,11 @@ it('links to the update-cycle guide from the top bar (after Drills) and the home
   const headerLinks = within(header)
     .getAllByRole('link')
     .map((link) => [link.textContent, link.getAttribute('href')]);
-  expect(headerLinks.slice(0, 3)).toEqual([
+  expect(headerLinks.slice(0, 4)).toEqual([
     ['Home', '#/'],
     ['Drills', '#/drills'],
     ['How React updates', '#/react-cycle'],
+    ['Sandbox', '#/sandbox'],
   ]);
 
   // The Reference list repeats the link on the home page.
@@ -126,6 +127,26 @@ it('links to the update-cycle guide from the top bar (after Drills) and the home
     .getAllByRole('link', { name: 'How React updates' })
     .map((link) => link.getAttribute('href'));
   expect(guideLinks).toEqual(['#/react-cycle', '#/react-cycle']);
+});
+
+it('ends the home Reference list with the Sandbox link', () => {
+  render(<App />);
+
+  const items = within(document.querySelector('.reference-links') as HTMLElement).getAllByRole('link');
+  expect(items.map((link) => [link.textContent, link.getAttribute('href')]).at(-1)).toEqual([
+    'Sandbox',
+    '#/sandbox',
+  ]);
+});
+
+it('shows the Sandbox page with its breadcrumb', () => {
+  render(<App />);
+
+  goTo('#/sandbox');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Sandbox' })).toBeDefined();
+  const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(within(breadcrumb).getByText('Sandbox')).toBeDefined();
 });
 
 it('shows the update-cycle guide with its breadcrumb', () => {

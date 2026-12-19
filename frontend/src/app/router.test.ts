@@ -23,6 +23,11 @@ it.each<[string, Route]>([
   // An unknown or empty step is left out, so the page falls back to Trigger.
   ['#/react-cycle?step=start', { name: 'react-cycle' }],
   ['#/react-cycle?step=', { name: 'react-cycle' }],
+  ['#/sandbox', { name: 'sandbox' }],
+  ['#/sandbox?starter=timer-cleanup', { name: 'sandbox', starter: 'timer-cleanup' }],
+  // An unknown starter is kept as given; the page shows the first starter.
+  ['#/sandbox?starter=nope', { name: 'sandbox', starter: 'nope' }],
+  ['#/sandbox?starter=', { name: 'sandbox' }],
 ])('parses %s', (hash, expected) => {
   expect(parseRoute(hash)).toEqual(expected);
 });
@@ -32,6 +37,7 @@ it.each([
   '#/track/beginner/extra',
   '#/lesson/',
   '#/glossary/extra',
+  '#/sandbox/extra',
   '#/unknown',
 ])('treats %s as not found', (hash) => {
   expect(parseRoute(hash)).toEqual({ name: 'not-found' });
