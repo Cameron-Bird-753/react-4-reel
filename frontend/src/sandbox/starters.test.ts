@@ -67,3 +67,48 @@ describe('STARTERS', () => {
     15000,
   );
 });
+
+async function runStarter(id: string, strict: boolean) {
+  const starter = STARTERS.find((candidate) => candidate.id === id)!;
+  const result = await compile(starter.code);
+  if (!result.ok) {
+    throw new Error('compile failed');
+  }
+  const { sources } = await loadReactSources();
+  // Tests only: the app page never runs learner code.
+  new Function(buildRunScript({ sources, code: result.code, strict }))();
+  const report = w.r4rSandbox!.report;
+  await waitFor(() => expect(report.mock.calls.some((call) => call[0] === 'ran')).toBe(true), {
+    timeout: 5000,
+  });
+}
+
+describe('a12 starters', () => {
+  it('link to lesson a12 and import only react', () => {
+    for (const id of ['a12-analytics', 'a12-duplicate-id']) {
+      const starter = STARTERS.find((candidate) => candidate.id === id);
+      expect(starter?.lessonId).toBe('a12');
+      const imports = [...(starter?.code.matchAll(/from '([^']+)'/g) ?? [])].map((m) => m[1]);
+      expect(imports.every((name) => name === 'react')).toBe(true);
+    }
+  });
+
+  it('a12-analytics sends twice with StrictMode on', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await runStarter('a12-analytics', true);
+    expect(log.mock.calls.filter((call) => call[0] === 'send dashboard-opened')).toHaveLength(2);
+  }, 15000);
+
+  it('a12-analytics sends once with StrictMode off', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await runStarter('a12-analytics', false);
+    expect(log.mock.calls.filter((call) => call[0] === 'send dashboard-opened')).toHaveLength(1);
+  }, 15000);
+
+  it('a12-duplicate-id renders two inputs with the id name', async () => {
+    await runStarter('a12-duplicate-id', false);
+    const inputs = host.querySelectorAll('input');
+    expect(inputs).toHaveLength(2);
+    expect([...inputs].map((input) => input.id)).toEqual(['name', 'name']);
+  }, 15000);
+});

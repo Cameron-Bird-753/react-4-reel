@@ -82,6 +82,49 @@ export default function App() {
 }
 `;
 
+const A12_ANALYTICS = `// Try: turn StrictMode on, press Run, and fix it so one page view sends once.
+import { useEffect } from 'react';
+
+function sendEvent(event: { name: string }) {
+  console.log('send ' + event.name);
+}
+
+function Analytics() {
+  useEffect(() => {
+    sendEvent({ name: 'dashboard-opened' });
+  }, []);
+  return null;
+}
+
+export default function Dashboard() {
+  return (
+    <main>
+      <h1>Dashboard</h1>
+      <Analytics />
+    </main>
+  );
+}
+`;
+
+const A12_DUPLICATE_ID = `// Try: click the second Name label, then give each field its own id with useId.
+export default function App() {
+  return (
+    <form>
+      <Field label="Name" />
+      <Field label="Name" />
+    </form>
+  );
+}
+
+function Field({ label }: { label: string }) {
+  return (
+    <p>
+      <label htmlFor="name">{label}</label> <input id="name" />
+    </p>
+  );
+}
+`;
+
 export const STARTERS: Starter[] = [
   {
     id: 'counter',
@@ -101,6 +144,22 @@ export const STARTERS: Starter[] = [
     intro:
       'This list uses the index as the key. Type in a row, press Add to top and watch the text move to the wrong row; then fix the key.',
     code: LIST_KEYS,
+  },
+  {
+    id: 'a12-analytics',
+    title: 'a12: analytics sent twice',
+    intro:
+      'Turn StrictMode on and press Run: the console shows two sends for one page view. Fix it so one page view sends once, also in development (hint: a stable event id kept outside the component, and a cleanup).',
+    code: A12_ANALYTICS,
+    lessonId: 'a12',
+  },
+  {
+    id: 'a12-duplicate-id',
+    title: 'a12: two fields, one id',
+    intro:
+      'Click the second Name label: the focus jumps to the first field. Fix it with useId so each label focuses its own field.',
+    code: A12_DUPLICATE_ID,
+    lessonId: 'a12',
   },
 ];
 
