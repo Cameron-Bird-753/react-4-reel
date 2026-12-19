@@ -141,3 +141,18 @@ it('the Bad variant shows duplicate ids: the second label focuses the first inpu
   await user.click(within(demoRoot).getByText('Name (copy B)'));
   expect(document.activeElement).toBe(firstInput);
 });
+
+it('links the Plain paragraph to the two a12 sandbox starters and no longer says editor: planned', () => {
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '#/');
+  render(<App />);
+  goTo('#/lesson/a12');
+
+  expect(
+    screen.getByRole('link', { name: 'the analytics that sends twice' }).getAttribute('href'),
+  ).toBe('#/sandbox?starter=a12-analytics');
+  expect(
+    screen.getByRole('link', { name: 'the two fields that share one id' }).getAttribute('href'),
+  ).toBe('#/sandbox?starter=a12-duplicate-id');
+  expect(document.body.textContent).not.toContain('editor: planned');
+});
