@@ -39,9 +39,10 @@ function Plain() {
         back.
       </p>
       <p>
-        The editor sandbox in the curriculum is not installed in this app:
-        adding it needs a package, so the lesson says <strong>editor: planned</strong>
-        and the review happens on the code and the live demo you already have.
+        Try two of the fixes yourself in the Sandbox:{' '}
+        <a href="#/sandbox?starter=a12-analytics">the analytics that sends twice</a> and{' '}
+        <a href="#/sandbox?starter=a12-duplicate-id">the two fields that share one id</a>. The
+        Sandbox runs your code in a locked frame on this computer.
       </p>
     </div>
   );
@@ -335,7 +336,7 @@ export const a12Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'The review method does not change between React 18 and React 19: the seven steps, the panels and the Field Guide categories are the same, and every seeded mistake here also exists in React 18 code. The Good dashboard also uses APIs that arrived before React 19 (useSyncExternalStore since 18, useDeferredValue, useId), while the Bad promise-in-render demo shows the React 19 use( ) API; the finding is the unstable promise, not the version. The editor sandbox named in the curriculum is not installed in this app.',
+    same: 'The review method does not change between React 18 and React 19: the seven steps, the panels and the Field Guide categories are the same, and every seeded mistake here also exists in React 18 code. The Good dashboard also uses APIs that arrived before React 19 (useSyncExternalStore since 18, useDeferredValue, useId), while the Bad promise-in-render demo shows the React 19 use( ) API; the finding is the unstable promise, not the version. The Sandbox page runs the same React 19 that the app uses.',
     source: 'https://react.dev/learn',
   },
   review: [

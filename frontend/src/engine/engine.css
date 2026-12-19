@@ -897,3 +897,158 @@
   margin: 0;
   padding-left: 1.25rem;
 }
+
+/* Sandbox preview frame and console (sandbox-spec section 5). */
+.sandbox-frame {
+  display: block;
+  width: 100%;
+  height: 20rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.sandbox-console {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.sandbox-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sandbox-console-head h3 {
+  margin: 0;
+}
+
+.sandbox-console-hidden,
+.sandbox-console-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sandbox-console-lines {
+  max-height: 12rem;
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  list-style: none;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.sandbox-console-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sandbox-console-level {
+  font-weight: 700;
+}
+
+.sandbox-console-warn {
+  color: var(--warn);
+}
+
+.sandbox-console-error {
+  color: var(--bad);
+}
+
+/* Sandbox page (sandbox-spec section 6): editor 60 %, preview and console
+   40 %, stacked below 60rem like .variant-view. */
+.sandbox-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sandbox-starter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sandbox-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .sandbox-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sandbox-editor,
+.sandbox-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sandbox-editor-box {
+  display: flex;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sandbox-gutter,
+.sandbox-textarea {
+  box-sizing: border-box;
+  height: 24rem;
+  margin: 0;
+  padding: 0.5rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.sandbox-gutter {
+  min-width: 2.5rem;
+  overflow: hidden;
+  text-align: right;
+  white-space: pre;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+
+.sandbox-textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  overflow: auto;
+  color: var(--fg);
+  background: var(--bg);
+  border: 0;
+  white-space: pre;
+}
+
+.sandbox-help {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sandbox-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sandbox-errors ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.sandbox-status {
+  margin: 0;
+}

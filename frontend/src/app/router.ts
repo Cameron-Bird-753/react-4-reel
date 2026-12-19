@@ -23,6 +23,9 @@ export type Route =
   // `?step=` (usability-spec section 5.2). An unknown step is left out so the
   // page falls back to the first step.
   | { name: 'react-cycle'; step?: CycleStepId }
+  // The editor sandbox (sandbox-spec section 6); `starter` is the `?starter=`
+  // value as given (the page falls back to the first starter for an unknown id).
+  | { name: 'sandbox'; starter?: string }
   | { name: 'not-found' };
 
 function isTrackId(value: string): value is TrackId {
@@ -77,6 +80,10 @@ export function parseRoute(path: string): Route {
     }
     if (segments[0] === 'drills') {
       return { name: 'drills' };
+    }
+    if (segments[0] === 'sandbox') {
+      const starter = new URLSearchParams(query).get('starter');
+      return starter ? { name: 'sandbox', starter } : { name: 'sandbox' };
     }
     if (segments[0] === 'react-cycle') {
       const step = new URLSearchParams(query).get('step');
