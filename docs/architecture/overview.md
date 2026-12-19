@@ -39,4 +39,4 @@ frontend/
 `docs/decisions/stack.md`, `react-versions.md`, `instrumentation.md`, `editor-sandbox.md`.
 
 ## Phases
-foundation (engine, panels, field guide, pilot lesson b18) -> beginner -> intermediate -> advanced (incl. code editor sandbox); field-guide batches and the reading track run alongside. See `docs/work-items/PHASE-*.md`.
+foundation (engine, panels, field guide, pilot lesson b18) -> beginner -> intermediate -> advanced (incl. code editor sandbox, built in campaign `sandbox`); field-guide batches and the reading track run alongside. See `docs/work-items/PHASE-*.md`.
