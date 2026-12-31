@@ -56,7 +56,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Switch on "Highlight updates when components render".',
             'Type one character and note every outlined component: the outline shows the subtree that the context change reached.',
-            'Compare with the i07 Good variant, where only the composer and the typing preview are outlined.',
+            'Compare with the i07 Good variant, where the typing preview and the board that holds the composer are outlined, but the room list gets no outline of its own.',
           ],
         },
       ],

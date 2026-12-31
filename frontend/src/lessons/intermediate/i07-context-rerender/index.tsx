@@ -27,8 +27,8 @@ function Plain() {
       </p>
       <p>
         The Good demo does this: two separate contexts, and the typing board is
-        only replaced when the typing really changes. Each component shows how
-        many times it has rendered. Type five letters and the room list counter
+        only replaced when the typing really changes. The room list and the typing
+        preview each show how many times they have rendered. Type five letters and the room list counter
         stays still, while the typing preview counter goes up. The Bad demos use
         one board for everything: the first rebuilds the whole sheet on every
         render, and the second writes it out neatly but still includes the typing,
@@ -90,8 +90,8 @@ function WhatBreaks() {
         Select &quot;Bad: a new value object on every render&quot; and type five
         characters. The room list counter and the typing preview counter both go
         up, one step per keystroke (two steps per keystroke while StrictMode is
-        on). The room list does not use the draft at all, yet it renders with
-        every letter. This is the E2E wrong result of the lesson.
+        on).  The room list does not use the draft at all, yet it renders with
+        every letter.
       </p>
       <p>
         Why: the board creates <code>{'{ user, draft, setDraft }'}</code> inside
@@ -150,7 +150,7 @@ export const i07Lesson: Lesson = {
       steps: [
         'Open React DevTools > Profiler settings and switch on "Highlight updates when components render".',
         'Type one character in the Bad demo: the room list and the typing preview are both outlined, although the room list ignores the draft.',
-        'Switch to the Good variant and type again: only the composer and the typing preview are outlined; the room list stays unmarked.',
+        'Switch to the Good variant and type again: the typing preview is outlined, and so is the board that holds the composer (it owns the draft state), but the room list gets no outline of its own.',
       ],
     },
     {
@@ -165,8 +165,8 @@ export const i07Lesson: Lesson = {
       tool: 'Timeline (render lines)',
       steps: [
         'Open the Timeline tab, clear it, and type one character in the demo.',
-        'In the Bad variants a render line for the room list appears after the input state change; in the Good variant only the typing preview and the composer render again.',
-        'Repeat with the draft unchanged (click Reset, then type nothing) and compare: the Bad value still changes on every render of the provider.',
+        'In the Bad variants a render line for the room list appears after the input state change; in the Good variant only ChatBoard (which holds the composer) and TypingPreview render again.',
+        'Compare the counters on screen: each keystroke raises "TypingPreview renders" in every variant, but "RoomList renders" only in the two Bad variants.',
       ],
     },
   ],
@@ -196,8 +196,8 @@ function App() {
     </Board>
   );
 }`,
-      question:
-        'App does not re-render while typing, yet RoomList does. Why?',
+            question:
+        'RoomList reads ChatContext with useContext. App does not re-render while typing, yet RoomList does. Why?',
       choices: [
         'The context value is a new object on every render of Board, so every consumer sees a change',
         'RoomList receives new props from App on every keystroke',
@@ -207,21 +207,21 @@ function App() {
       why: 'App and the RoomList element stay the same, so props are not the cause. Board renders on each draft change and creates a new value object; React compares the context value by identity, sees a different object, and re-renders every consumer of that context, including RoomList.',
     },
     {
-      snippet: `function Board() {
+            snippet: `function Board({ user, children }) {
   const [draft, setDraft] = useState('');
   const value = useMemo(
     () => ({ user, draft, setDraft }),
     [user, draft],
   );
   return (
-    <ChatContext value={value}>
-      <RoomList />
+        <ChatContext value={value}>
+      {children}
       <Composer draft={draft} onDraft={setDraft} />
     </ChatContext>
   );
 }`,
       question:
-        'RoomList never reads draft, but it still re-renders on every keystroke. Why?',
+                'RoomList is passed in as children and reads only user from ChatContext, but it still re-renders on every keystroke. Why?',
       choices: [
         'The memoised value changes when draft changes, and RoomList is a consumer of that same context',
         'useMemo is broken in React 19',
@@ -242,7 +242,7 @@ function App() {
   // The section names the order and hypothesis steps.
   troubleshooting: {
     order:
-      'Order: open the Timeline, clear it, and type one character. In the Bad variants a render line for the room list appears between the input state change and the commit; in the Good variant only the typing preview and the composer render again. The Profiler\'s "Why did this render?" names "Context changed" for the room list.',
+      'Order: open the Timeline, clear it, and type one character. In the Bad variants a render line for the room list appears between the input state change and the commit; in the Good variant only ChatBoard (which holds the composer) and TypingPreview render again. The Profiler\'s "Why did this render?" names "Context changed" for the room list.',
     hypothesis:
       'Hypothesis: the provider\'s value changes identity on every keystroke. Read its code: a new object literal created during render, or a memoised object with the draft in its dependencies. The smallest change is to memoise the value, then type again; if the room list still renders, split the context so the room list reads a value that does not contain the draft.',
   },
