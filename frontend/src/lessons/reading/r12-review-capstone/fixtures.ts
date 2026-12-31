@@ -267,6 +267,7 @@ function toSearchResults(value: unknown): SearchResult[] {
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [failedQuery, setFailedQuery] = useState('');
 
   useEffect(() => {
     let ignore = false;
@@ -284,11 +285,13 @@ export function SearchBox() {
         const found = toSearchResults(data);
         if (!ignore) {
           setResults(found);
+          setFailedQuery('');
         }
       })
       .catch(() => {
         if (!ignore) {
           setResults([]);
+          setFailedQuery(query);
         }
       });
     return () => {
@@ -297,6 +300,7 @@ export function SearchBox() {
   }, [query]);
 
   const shown = query.trim() === '' ? [] : results;
+  const failed = query.trim() !== '' && failedQuery === query;
 
   return (
     <section>
@@ -308,6 +312,7 @@ export function SearchBox() {
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
+      {failed && <p role="alert">The search failed. Please try again.</p>}
       <ul>
         {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
@@ -338,6 +343,7 @@ function toSearchResults(value: unknown): SearchResult[] {
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [failedQuery, setFailedQuery] = useState('');
 
   useEffect(() => {
     if (query.trim() === '') {
@@ -351,10 +357,14 @@ export function SearchBox() {
         return response.json();
       })
       .then((data: unknown) => setResults(toSearchResults(data)))
-      .catch(() => setResults([]));
+      .catch(() => {
+        setResults([]);
+        setFailedQuery(query);
+      });
   }, [query]);
 
   const shown = query.trim() === '' ? [] : results;
+  const failed = query.trim() !== '' && failedQuery === query;
 
   return (
     <section>
@@ -366,6 +376,7 @@ export function SearchBox() {
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
+      {failed && <p role="alert">The search failed. Please try again.</p>}
       <ul>
         {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
