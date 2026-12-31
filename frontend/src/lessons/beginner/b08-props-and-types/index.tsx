@@ -173,7 +173,7 @@ export const b08Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'Props work the same in React 18 and 19: the parent passes values down, the child reads them, and neither version lets a child change the parent\'s data. React 19 removed the runtime propTypes checks for function components (they ran in development only), so this lesson relies on TypeScript, which checks the same labels before the code runs.',
+    same: 'Props work the same in React 18 and 19: the parent passes values down, the child reads them, and neither version lets a child change the parent\'s data. React 19 removed the runtime propTypes checks for all components (they ran in development only, and propTypes are now silently ignored), so this lesson relies on TypeScript, which checks the same labels before the code runs.',
     newIn19: false,
     source: [
       'https://react.dev/learn/passing-props-to-a-component',
