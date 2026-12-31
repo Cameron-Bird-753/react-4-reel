@@ -24,7 +24,7 @@ export const goodEditDialogVariant: Variant = {
   highlights: [
     {
       lines: [22, 26],
-      note: 'the render counter is a ref: it is a diagnostic, so changing it must not cause a render',
+      note: 'the render counter is a ref: it is a diagnostic, so changing it must not cause a render (reading it during render bends the ref rule; acceptable only for this diagnostic)',
     },
     {
       lines: [28, 39],

@@ -25,7 +25,7 @@ const entry: FieldGuideEntry = {
           tool: 'React DevTools hooks',
           steps: [
             'Select the component in React DevTools > Components and read the Hooks panel in call order: there is an items hook and a separate total hook.',
-            'Change the data (add or remove an item) and read both hooks: both show new values, because the effect has already run. The old total lasts for one commit only, so use the Profiler or a log to see it.',
+            'Change the data (add or remove an item) and read both hooks: both show new values, because the effect has already run. The old total lasts for one commit only: a console.log in the component body shows it, and the Profiler shows the extra commit.',
             'Read the component source: total is never calculated in the render body, only written inside a useEffect.',
           ],
         },

@@ -3,7 +3,7 @@
 // from ready to submitting to error to done; the boolean-soup variant shows
 // "Loading…" and the error text together after a retry; the mutating-reducer
 // variant keeps Clicks: 0 after a dispatch, because React sees the same object
-// and skips the re-render.
+// and bails out.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it } from 'vitest';

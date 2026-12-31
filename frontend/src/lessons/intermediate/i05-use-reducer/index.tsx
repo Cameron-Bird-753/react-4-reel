@@ -115,7 +115,8 @@ function WhatBreaks() {
         reducer runs, but the screen still says &quot;Clicks: 0&quot;. The Timeline
         shows the dispatch line followed by a render and a commit line, yet nothing on
         screen changes: React called the component, the reducer ran and handed back the
-        same object, so there was nothing new to put on screen.
+        same object, so there was nothing new to put on screen. The commit
+        line means React finished the pass; it changed nothing on the page.
       </p>
       <p>
         Why: the reducer writes <code>state.count += 1</code>, pushes into{' '}
@@ -156,7 +157,7 @@ export const i05Lesson: Lesson = {
       steps: [
         'Open the Timeline, select the Good variant and press Place order: one dispatch line is followed by a render and a commit for the new status.',
         'Select "Bad: loading and error at once" and retry: separate setState lines for the two flags run, and the screen ends up with two status lines.',
-        'Select "Bad: reducer mutates the state" and press Add one: the dispatch line is followed by a render and a commit, but "Clicks" stays at 0, which is the skipped update.',
+        'Select "Bad: reducer mutates the state" and press Add one: the dispatch line is followed by a render and a commit, but "Clicks" stays at 0, because React bailed out: these lines show that React ran, not that the screen changed.',
       ],
     },
     {
@@ -194,12 +195,12 @@ function Counter() {
 }`,
       question: 'The learner clicks the button three times. What is on screen?',
       choices: [
-        'Clicks: 0, because the reducer returns the same object and React skips the re-render',
+        'Clicks: 0, because the reducer returns the same object and React does not update the screen',
         'Clicks: 3, because every dispatch runs the reducer and commits the new count',
         'Clicks: 1, because the first click mutates the object and later clicks see the change',
       ],
       answer: 0,
-      why: 'The reducer changes state.count in place and returns the same object. React compares the old and new state with Object.is, sees the same reference and skips the render, so the committed output still shows the count from the first render. A pure reducer returns a new object, such as { ...state, count: state.count + 1 }.',
+      why: 'The reducer changes state.count in place and returns the same object. React compares the old and new state with Object.is, sees the same reference and bails out without updating the screen, so the committed output still shows the count from the first render. A pure reducer returns a new object, such as { ...state, count: state.count + 1 }.',
     },
     {
       snippet: `function Checkout() {
