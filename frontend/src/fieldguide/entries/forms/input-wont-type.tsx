@@ -32,7 +32,7 @@ const entry: FieldGuideEntry = {
           tool: 'React DevTools and the Elements panel',
           steps: [
             'Select the input in React DevTools > Components and read its props: value is the state text and there is no onChange prop.',
-            'In the Elements panel, watch the input during a keystroke: the browser briefly gets the new character, then React writes the old value back in the same commit.',
+            'In the Elements panel, watch the input during a keystroke: the browser briefly gets the new character, then React writes the old value back right after the event, without any render.',
             'Check the code for a readOnly or disabled attribute too; either one blocks typing without any state involved.',
           ],
         },
