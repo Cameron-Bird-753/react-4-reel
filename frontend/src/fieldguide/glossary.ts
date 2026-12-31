@@ -181,7 +181,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Owner',
     plain: 'The one component that keeps a value and is allowed to change it.',
     technical:
-      'The component that calls useState for a value; it writes the value and passes copies to the components below it through props.',
+      'The component that calls useState for a value; it writes the value and passes it to the components below it through props.',
   },
   state: {
     term: 'State',
@@ -361,7 +361,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'any',
     plain: 'A type that turns the checker off for a value.',
     technical:
-      'The TypeScript type that is compatible with every other type and allows every operation, so a value typed any is not checked until a narrower type is asserted.',
+      'The TypeScript type that is compatible with every other type and allows every operation, so a value typed any is not checked until a test narrows it.',
   },
   json: {
     term: 'JSON',
@@ -469,7 +469,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Deep copy',
     plain: 'A copy that also copies everything inside, so the two share nothing.',
     technical:
-      'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in, and it cannot copy functions or class instances.',
+      'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in; it throws on a function and turns a class instance into a plain object.',
   },
   identity: {
     term: 'Identity',
@@ -535,7 +535,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Event loop',
     plain: 'The queue that runs waiting callbacks when the current code is finished.',
     technical:
-      'The host loop that drains the task queue and then the microtask queue; promise continuations are microtasks, so they run before the next timer.',
+      'The host loop that takes one task at a time and runs every waiting microtask before the next task; promise continuations are microtasks, so they run before the next timer.',
   },
   'race-condition': {
     term: 'Race condition',
@@ -655,7 +655,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Position',
     plain: 'The slot an element occupies among its siblings in the tree.',
     technical:
-      'An element index among its siblings under the same parent; with the element type it forms the identity of an unkeyed component, so an element that moves one slot along becomes a new instance.',
+      'An element index among its siblings under the same parent; with the element type it forms the identity of an unkeyed component, so an element that moves one slot along takes over whatever instance of the same type was in that slot, or mounts anew.',
   },
   key: {
     term: 'Key',
@@ -835,7 +835,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Event object',
     plain: 'The small package of information React hands a handler about what just happened.',
     technical:
-      'React’s synthetic event wrapper for a browser event; it carries target and currentTarget and is reused across handler calls, so read the fields it needs inside the handler.',
+      'React’s synthetic event wrapper for a browser event; it carries target and currentTarget. React 17 and later do not reuse the object, but currentTarget is only set while the handler runs, so read it there.',
   },
   'semantic-html': {
     term: 'Semantic HTML',
