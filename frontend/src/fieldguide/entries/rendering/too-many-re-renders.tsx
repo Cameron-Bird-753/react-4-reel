@@ -36,7 +36,7 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'An effect sets state on every run, and one of its dependencies is rebuilt on every render (an object, an array or an inline function). The render creates a new dependency, the effect runs, its setter renders again, and the loop continues.',
+        'An effect sets state on every run, and one of its dependencies is rebuilt on every render (an object, an array or an inline function). The render creates a new dependency, the effect runs, its setter renders again, and the loop continues. With useEffect this loop does not show "Too many re-renders" and does not throw: development React logs "Maximum update depth exceeded" in the Console and the renders keep going.',
       howToConfirm: [
         {
           tool: 'Timeline and the hooks lint rule',

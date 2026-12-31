@@ -127,9 +127,9 @@ function WhatBreaks() {
         runs (endless loop)&quot;. The Timeline fills with{' '}
         <code>effect run ObjectInDepsClock#1 (deps changed: 0)</code> lines even
         though the step never changed. Without the guard the page would keep
-        rendering: a loop made by an effect does not throw, and development
-        React only logs a &quot;Maximum update depth exceeded&quot; warning in
-        the Console.
+        rendering: a loop made by <code>useEffect</code> does not throw.
+        Development React only prints a &quot;Maximum update depth
+        exceeded&quot; error in the Console, and the loop goes on.
       </p>
       <p>
         Why: <code>const options = {'{ step }'}</code> builds a new object on

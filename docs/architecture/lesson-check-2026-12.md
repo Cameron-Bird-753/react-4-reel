@@ -20,7 +20,7 @@ The batches so far cover beginner lessons b01-b20.
 | b14 | yes | A div was said to take focus by mouse; outline: none was said to affect other elements; Chrome reports role link for the anchor without href; Lighthouse and jsx-a11y were said to report a removed outline (Lighthouse also a div click handler). | yes |
 | b15 | yes | The DOM panel shows a row move as removed and added; the filter field keeps focus with random keys. | yes |
 | b16 | yes | The State tab keeps the unmounted draft; the DOM panel's flash timers showed up as demo timeouts in the Timeline (panel fix with a test); Field Guide steps expected effect runs the demo does not have. | yes |
-| b17 | yes | An effect loop was said to end in a thrown error (React only warns); StrictMode re-run lines were described as always present. | yes |
+| b17 | yes | An effect loop was said to end in a thrown error (React only logs an error); StrictMode re-run lines were described as always present. | yes |
 | b18 | yes | A remounted clock was said to tick twice as fast with StrictMode off; DevTools was said to show interval handles. Open: leaked intervals keep logging in the Timeline after switching variants. | yes (the open item: no) |
 | b19 | yes | Typing "shoe" sent its first, slow request for "s", so the described race and the prediction answer did not happen (the search now starts at three letters); Network and slider steps were wrong. | yes |
 | b20 | yes | The Good app was said to be the same shop but has no discount; discount symptom needed an item first; "rendered by" and Highlight updates claims; a quiz snippet used an undefined setter; Field Guide steps pointed at demos without the bug. Open: the Slow network slider does nothing in this lesson. | yes (the open item: no) |

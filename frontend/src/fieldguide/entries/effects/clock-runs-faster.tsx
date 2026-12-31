@@ -12,7 +12,8 @@ const entry: FieldGuideEntry = {
   category: 'effects',
   causes: [
     {
-      cause: 'The interval is never cleared, so every mount starts another one',
+      cause:
+        'The interval is never cleared, so every mount starts another one. The clock gets faster each time only if those intervals update state that survives the remount (state in a parent or a store). In this demo the state is inside the clock, so it runs twice as fast with StrictMode on, and no faster after later remounts',
       howToConfirm: [
         {
           tool: 'State & leaks (this entry\'s demo)',

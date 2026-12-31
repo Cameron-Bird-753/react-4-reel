@@ -165,7 +165,7 @@ export const b19Lesson: Lesson = {
     {
       tool: 'State & leaks (the Leaks tab)',
       steps: [
-        'Select the Bad "set state after unmount" variant, set "First request slower", type a query and click Unmount while the request is pending.',
+        'Select the Bad "set state after unmount" variant, set "First request slower", type a query of three letters or more and click Unmount while the request is pending.',
         'Read the Alive resources list: the request still says it is owned by the unmounted component, so it is shown as a leak.',
         'In the Good abort variant the same steps show the request stopping at Unmount, before it can resolve.',
       ],

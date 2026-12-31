@@ -26,7 +26,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline (lesson b19)',
           steps: [
             'Clear the Timeline and repeat the two searches or two loads.',
-            'Two setState lines appear; the later one carries the older request\'s data, which is why the list changes back.',
+            'Each answer adds setState lines; the last ones carry the older request\'s data, which is why the list changes back.',
           ],
         },
       ],
