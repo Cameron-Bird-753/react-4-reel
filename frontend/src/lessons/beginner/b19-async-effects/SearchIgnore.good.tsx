@@ -56,7 +56,7 @@ export function ShopSearch() {
 
   useEffect(() => {
     const text = query.trim();
-    if (text === '') {
+    if (text.length < 3) { // the search starts at three letters
       setStatus('idle');
       setItems([]);
       return;
