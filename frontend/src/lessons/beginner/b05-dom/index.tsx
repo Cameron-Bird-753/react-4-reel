@@ -127,7 +127,7 @@ export const b05Lesson: Lesson = {
       steps: [
         'Right-click the demo container (the div that holds the scoreboard) in the Elements panel and choose "Break on" then "subtree modifications".',
         'Click "-1" in the Bad demo: the debugger pauses because the big number node changed. Read the Call Stack to see the button handler and paintBig.',
-        'Click "+1": the badge and the big number both change, so the same breakpoint pauses twice. A display that stays out of those pauses is a display whose code path did not run.',
+        'Click "+1": the same breakpoint pauses for the badge and for the big number. Setting textContent removes the old text node and adds a new one, so expect two pauses for each display (two in total on "-1", four on "+1"). A display that stays out of those pauses is a display whose code path did not run.',
       ],
     },
     {
