@@ -191,3 +191,23 @@ it('emits render on mount and unmount in a microtask, and updates labValues', as
 
   expect(labValues.isMounted({ comp: 'NoHooks', instance: 1 })).toBe(false);
 });
+
+it('does not mark the render after a bail-out as a dev-only re-run', async () => {
+  function Bails() {
+    const [state, dispatch] = React.useReducer((value: object) => value, {});
+    return (
+      <button type="button" onClick={() => dispatch()}>
+        {Object.keys(state).length}
+      </button>
+    );
+  }
+  const Traced = traceComponent(Bails);
+  render(<Traced />);
+  for (let click = 0; click < 3; click += 1) {
+    fireEvent.click(screen.getByRole('button'));
+    await Promise.resolve();
+  }
+  const renders = labBus.getEvents().filter((event) => event.kind === 'render');
+  expect(renders.length).toBeGreaterThan(2);
+  expect(renders.filter((event) => event.devRerun)).toEqual([]);
+});

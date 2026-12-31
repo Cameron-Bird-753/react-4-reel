@@ -109,6 +109,12 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
     const devRender = pendingRenderRef.current;
     if (!devRender) {
       pendingRenderRef.current = true;
+      // A render React bails out of never commits, so the layout effect below
+      // does not clear the flag. StrictMode's second call is synchronous, so a
+      // microtask is late enough for it and early enough for the next update.
+      queueMicrotask(() => {
+        pendingRenderRef.current = false;
+      });
     }
 
     labValues.beginRender(who);
