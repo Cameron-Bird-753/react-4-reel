@@ -143,7 +143,7 @@ export const b07Lesson: Lesson = {
       tool: 'Console warnings',
       steps: [
         'Open the Console, switch to the Bad "component called as a function" variant and click "Show counter".',
-        'The red line reads "Rendered more hooks than during the previous render." and the line after it, "The above error occurred in the <ToggleAndCounter> component.", names the parent whose hook list changed; open that component and look for a hook, or a function that calls hooks, that does not run on every render.',
+        'The red line reads "Rendered more hooks than during the previous render." and the line further down the same message, "The above error occurred in the <ToggleAndCounter> component.", names the parent whose hook list changed; open that component and look for a hook, or a function that calls hooks, that does not run on every render.',
         'Switch to the Good variant: the Console stays quiet, because each Counter is a separate component with a stable list of hooks.',
         'In development React also warns when a DOM element is given class instead of className; the demos use className, so that warning is absent here.',
       ],

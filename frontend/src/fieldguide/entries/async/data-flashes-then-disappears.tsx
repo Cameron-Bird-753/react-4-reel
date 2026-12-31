@@ -25,7 +25,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Timeline (lesson b19)',
           steps: [
-            'Select "Bad: last response wins", set Delays to "First request slower", clear the Timeline and click "Pick red, then blue".',
+            'Select "Bad: last response wins", set Delays to "First request slower", clear the Timeline and type "shoe" in the Search box.',
             'Each answer adds setState lines; the last ones carry the older request\'s data, which is why the list changes back.',
           ],
         },

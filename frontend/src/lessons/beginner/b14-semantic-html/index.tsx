@@ -71,7 +71,7 @@ function Technical() {
         <Term id="screen-reader">screen reader</Term> announces with that role. A
         button takes its name from its contents or from <code>aria-label</code>;
         an input takes it from the <code>&lt;label&gt;</code> associated with it,
-        never from a placeholder alone. <Term id="accessibility">Accessibility</Term>{' '}
+        and a placeholder is only a last-resort fallback, not a label. <Term id="accessibility">Accessibility</Term>{' '}
         is the property that these roles, names, focus stops and key behaviours
         are available to every input method, not just a pointer.
       </p>
