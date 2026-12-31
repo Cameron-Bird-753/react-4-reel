@@ -117,6 +117,7 @@ export function EntryPage({ id, entries = fieldGuideEntries, lessons = registryL
             selectedId={selectedVariant.id}
             onSelect={setSelectedId}
             entries={entries}
+            controls={['mount']}
           />
         </section>
       )}
