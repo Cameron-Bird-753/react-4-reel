@@ -80,3 +80,37 @@ a07-a12: checked in headless Chrome; the accessibility tree was read through the
 r01-r06: checked in headless Chrome, each variant with StrictMode off and on. The code in r01, r02, r03 and r05 is shown as text and never runs: the changed r02 and r05 behaviour was reproduced with equivalent components in jsdom, and the r02 and r05 fixture files were type-checked with strict settings; the r01 Shop project was not installed, built or run. React DevTools and the Elements, Sources and Network panels were not used, so claims about them were checked by reading. React 18 was not run. The sandbox was not used and not every quiz snippet was run. The a03 page no longer scrolls sideways at 390px (the demo code fix); a05 (17px), a07 (29px), a08 (73px) and i07 (95px) still do. Open: the b13, a07 and a12 demos still type form submits as FormEvent, which the installed React types mark as deprecated.
 
 r07-r12: checked in headless Chrome, each variant with StrictMode off and on, at 1440px and 390px for sideways scroll. The r07 test files were run in vitest against the component they test, mutated and not, with stand-ins for the jest-dom matchers (jest-dom is not installed). The r09 render, click, minified and TypeScript errors and the r10 hydration message were reproduced with React 19.3.1 in throwaway files; the network error was not. The r09 frame positions are examples. Both r12 code bases were type-checked with strict settings and partly run in jsdom (quantity, timers, StrictMode). The r08 diffs were checked by counting lines, not applied with git. React DevTools and the Elements, Sources, Network and Accessibility panels were not used; React 18 was not run; not every quiz or review snippet was run. The demo code wrapping from dd2a10f was checked on r01, r02, r05 and a03 at 1440px and 390px: no sideways scroll, code readable. Open: r12's stepper buttons are named only "+" and "-", its search results are still typed without a check, and its main.tsx has no StrictMode; r08's rename diff does not show the callers.
+
+## Field Guide, concepts, glossary and practice
+
+Scope: the 73 Field Guide entries, the eight concept cards, the glossary, the troubleshooting card, the 30 spot-the-bug drills, the variant predictions, the How React updates page and the sandbox starters. There is no separate break-it text: the button reuses the variant labels and entry symptoms.
+
+React 19.3.1 console output, reproduced in headless Chrome: an error caught by a boundary logs the error, "The above error occurred in the <Name> component." and the boundary's name; an uncaught one logs the error and "An error occurred in the <Name> component."; neither prints a component stack. For a removeChild error the name is the host element (`<div>`), not a component. The key warning says "Check the render method of `Name`."; the uncontrolled-to-controlled warning names no field. Chrome can still show a native stack under a message.
+
+| Area | What was wrong | Fixed |
+| --- | --- | --- |
+| Component stack | b07, b11, b15, i10 and five entries told the learner to read a component stack in the Console. | yes |
+| Field Guide pages | Entry demos had no Mount/Unmount button although steps use it (now added, with a test); long react.dev links widened an entry page at 390px (CSS, with a test). | yes |
+| Concepts and glossary | The accessibility tree was said to drive the focus outline and Tab order; a screen reader was said to read "nothing" for a clickable div; wrong event loop order, pooled event objects, "copies" passed as props, identity by position, `any` and `structuredClone`. | yes |
+| Accessibility entries | A placeholder was said to give no accessible name (Chrome uses it as the name); returning focus before the dialog closed was said to fail. | yes |
+| Other entries | Steps named variants that the entry page does not have (copy, javascript: URL) or a demo that does not exist (widget); resize and memory steps needed a remount and Alive resources restarts at each Mount; a render line can follow the mutated-array click; random list rows do not appear in the Timeline; duplicate keys can show both rows at first; a controlled input is restored without a render; ref is in props whether or not it is read; pausing on a caught error needs the caught-exceptions box; the async-effect message was misdescribed and one of its examples would not compile. | yes |
+| Drills | The placeholder question's correct answer was false; in the context question memoising could not stop the renders; small wording and type errors. | yes |
+| How React updates | "Open the DOM tab" after the click shows no change, because the panel logs only while it is open. | yes |
+| Predictions and sandbox starters | None found (read only). | no |
+
+What was run: all 40 entries with a demo and 9 without one were opened in headless Chrome (38 of the demos were also driven through a variant; several steps were run on the lesson they name). The other 24 entries, the drills' answers, the predictions and the starters were checked by reading. The Field Guide, concepts, glossary, drills and How React updates pages loaded at 1440px and 390px with no console errors and no sideways scroll. React DevTools, the Elements, Sources, Network, Performance and Accessibility panels and a screen reader were not used; steps that need them were checked by reading (accessible names were read from Chrome's accessibility tree). React 18 was not run.
+
+## Open items (all batches)
+
+- b06: the stack box in the demo shows line numbers of the served code, not of the code viewer.
+- b18: leaked intervals and listeners keep running, and logging, after a variant switch or a remount.
+- b20: the Slow network slider does nothing in this lesson.
+- i02: with StrictMode on the "Old total was on screen" counter counts 2 per click.
+- i03: the Timeline and State & leaks tabs do not record retry attempts.
+- i08 (also i12 and the Field Guide): the lab wrapper adds "change in the order of Hooks" and "final argument" Console errors to the Bad hook-in-condition demo.
+- i12: the Good chat has no reactions widget or draft-box button.
+- a12: the filter bug cannot be observed with eight rows.
+- 390px sideways scroll from long react.dev source links on lesson pages: a05 (17px), a07 (29px), a08 (73px), i07 (95px), i09 (2px), i11 (35px).
+- The b13, a07 and a12 demos type form submits as FormEvent, which the installed React types mark as deprecated.
+- r08: the rename diff does not show the callers.
+- r12: the stepper buttons are named only "+" and "-", search results are typed without a check, and main.tsx has no StrictMode.
