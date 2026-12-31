@@ -43,9 +43,9 @@ const entry: FieldGuideEntry = {
         'A URL from data goes straight into href without a scheme check. A javascript: address is not a destination: following the link runs its text as code in the page.',
       howToConfirm: [
         {
-          tool: "The demo's rendered href line",
+          tool: "The rendered href line (lesson r04)",
           steps: [
-            'Select "Bad: javascript: URL" and read the line under the link: it shows the href the DOM received.',
+            'Open lesson r04, select "Bad: javascript: URL" and read the line under the link: it shows the href the DOM received.',
             'React 19 replaced the javascript: address with a throwing javascript: URL, so the rendered value contains "React has blocked a javascript: URL"; the original data URL was still the input.',
             'Read the component: the href is the data value, with no check that it starts with https:.',
           ],
