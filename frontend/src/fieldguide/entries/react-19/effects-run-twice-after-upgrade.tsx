@@ -28,7 +28,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Open the a11 Good analytics demo with StrictMode on: two setups and two attempts still produce one recorded event, because the event id is deduped.',
             'Select the Bad "an analytics effect that is not idempotent" variant: the same two setups produce two sends. Toggle StrictMode off and the sends drop to one, which confirms the effect, not the click, is running twice.',
-            'Open the Timeline: the mount shows the effect setup, cleanup and setup again, with the repeated run marked as development only.',
+            'Open the Timeline: the mount shows two "effect run" lines, the second marked as a development-only re-run. This Bad effect returns no cleanup, so no cleanup line sits between them.',
           ],
         },
         {
@@ -48,7 +48,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'the ref callback',
           steps: [
-            'Log inside the ref callback: with StrictMode on in React 19 it is called twice on the first mount (and the first call’s cleanup runs first when the callback returns one).',
+            'Log inside the ref callback: with StrictMode on in React 19 the first mount logs the element, then the detach (the returned cleanup, or a call with null if there is none), then the element again.',
             'Read the callback: if it attaches a listener or starts a timer and returns nothing, the first attachment is never removed.',
             'Return a cleanup function from the ref callback (new in React 19), or make the callback attach only once and guard against a repeated call.',
           ],
