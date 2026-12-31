@@ -44,7 +44,7 @@ function Technical() {
       <p>
         <Term id="state">State</Term> is the data a component remembers between renders.
         The component that calls <code>useState</code> is the <Term id="owner">owner</Term>{' '}
-        of that value: it is the only component that writes it, and it passes a copy down
+        of that value: it is the only component that writes it, and it passes it down
         through props. That is the{' '}
         <Term id="single-source-of-truth">single source of truth</Term>. When two places on
         the screen need the same value, the value lives in one component and both places
@@ -159,7 +159,7 @@ export const b09Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'Ownership works the same in React 18 and 19: the component that calls useState owns its own copy of the value, passing it through props does not share it, and lifting state to a common parent is the same fix in both versions. React DevTools shows the owners chain and the hooks the same way.',
+    same: 'Ownership works the same in React 18 and 19: the component that calls useState owns the value, a second useState call in another component makes a separate value instead of sharing the first, and lifting state to a common parent is the same fix in both versions. React DevTools shows the owners chain and the hooks the same way.',
     newIn19: false,
     source: 'https://react.dev/learn/sharing-state-between-components',
   },
