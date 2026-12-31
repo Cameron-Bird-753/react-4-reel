@@ -106,7 +106,7 @@ function WhatBreaks() {
 
       <h3>Bad: component called as a function</h3>
       <p>
-        Clicking &quot;Show counter&quot; displays the counter once. The next toggle
+        Clicking &quot;Show counter&quot; does not show the counter. That first click
         changes how many hooks the parent calls, and React throws:{' '}
         <code>Rendered more hooks than during the previous render.</code> The demo&apos;s
         error boundary catches the error and shows its message, and the Console prints the
@@ -152,8 +152,8 @@ export const b07Lesson: Lesson = {
       tool: 'React DevTools > Components',
       steps: [
         'Open React DevTools on the Good variant and find the two Counter components in the Components tree; each one has its own Hooks panel with a single state value.',
-        'Switch to the Bad variant and click "Show counter": there is no Counter component of its own. The counter\'s state appears in the parent\'s Hooks panel, because a called function is not a component instance.',
-        'Click the parent in the tree and watch its hooks: the extra state appears when the counter is shown. That is the hook count React compares between renders.',
+        'Switch to the Bad variant. There is no Counter component in the tree, and the parent, ToggleAndCounter, has one state hook.',
+        'Click "Show counter": React stops and the error boundary replaces the parent. In the Console, the warning before the error compares the parent\'s hooks: one useState in the previous render, two in the next. The second is the counter\'s, because a called function is not a component instance.',
       ],
     },
   ],
@@ -217,7 +217,7 @@ export const b07Lesson: Lesson = {
     locate:
       'The error appears right after the "Show counter" toggle, and the Console component stack names the parent (ToggleAndCounter), not the Counter function. React DevTools > Components shows no Counter component under the parent, so the counter never got an instance of its own.',
     inspect:
-      'In the Components tree, select the parent and open its Hooks panel before and after the toggle: one state hook first, then an extra state hook when the counter is shown. The Console error names the count change ("Rendered more hooks than during the previous render") and lists the components above the parent in the stack.',
+      'In the Components tree, select the parent before the toggle: its Hooks panel lists one state hook. After the click the error boundary has replaced it, so read the Console: the hook-order warning shows one useState in the previous render and two in the next, and the error reads "Rendered more hooks than during the previous render" and names ToggleAndCounter.',
     prevent:
       'Render a component as an element, <Counter label="Cups" />, and never call it as a function. The react-hooks/rules-of-hooks lint rule reports hooks called conditionally (the same count change from a different cause); the review question to ask is "does every render call the same hooks in the same order?"',
   },
