@@ -39,7 +39,7 @@ function Plain() {
         The Bad demos are the three ways this goes wrong. In the first, &quot;+3&quot; reads
         the same old count three times, so the score goes up by one. In the second, a new todo
         is pushed into the array that is already in state and the same array is set again, so
-        the list on screen never changes. In the third, changing the name replaces the whole
+        the list on screen does not change until something else makes the component render. In the third, changing the name replaces the whole
         profile with an object that has only a name, so the email disappears.
       </p>
     </div>
