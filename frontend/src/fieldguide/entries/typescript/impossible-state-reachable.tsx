@@ -25,7 +25,7 @@ const entry: FieldGuideEntry = {
           tool: 'React DevTools hooks',
           steps: [
             'Select the component in React DevTools > Components and read the Hooks panel: there is a separate hook for each boolean.',
-            'Do the action that fails a request and read the hooks straight after: isLoading and hasError are both true, because the failure path set the error without clearing the loading flag.',
+            'Make a request fail, retry it, and read the hooks while the retry is pending: the loading and error flags are both true, because the retry set loading without clearing the error.',
             'Read the JSX conditions: two booleans are rendered independently, so the screen can show both boxes.',
           ],
         },

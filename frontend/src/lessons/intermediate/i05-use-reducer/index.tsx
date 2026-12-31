@@ -54,7 +54,8 @@ function Technical() {
         action it returns the same result, and it must not write into the state
         object it receives. React compares the returned value with the current one
         using <code>Object.is</code>; a new object means an update, the same object
-        means the render is skipped.
+        means React bails out: it may still call the component, but it throws the result
+        away and leaves the screen alone.
       </p>
       <p>
         Type the state as a <Term id="discriminated-union">discriminated union</Term>:
@@ -112,14 +113,15 @@ function WhatBreaks() {
       <p>
         Select &quot;Bad: reducer mutates the state&quot;. Click Add one: the
         reducer runs, but the screen still says &quot;Clicks: 0&quot;. The Timeline
-        shows the dispatch line and no render or commit after it, so the action
-        reached the reducer and the result never reached the screen.
+        shows the dispatch line followed by a render and a commit line, yet nothing on
+        screen changes: React called the component, the reducer ran and handed back the
+        same object, so there was nothing new to put on screen.
       </p>
       <p>
         Why: the reducer writes <code>state.count += 1</code>, pushes into{' '}
         <code>state.history</code> and returns the same object. React compares the
         old and new state with <code>Object.is</code>, sees one and the same
-        reference and skips the re-render. A reducer has to build a new object, for
+        reference and bails out without updating the screen. A reducer has to build a new object, for
         example <code>{'{ ...state, count: state.count + 1 }'}</code>, so the
         reference changes and the result can be committed.
       </p>
@@ -154,7 +156,7 @@ export const i05Lesson: Lesson = {
       steps: [
         'Open the Timeline, select the Good variant and press Place order: one dispatch line is followed by a render and a commit for the new status.',
         'Select "Bad: loading and error at once" and retry: separate setState lines for the two flags run, and the screen ends up with two status lines.',
-        'Select "Bad: reducer mutates the state" and press Add one: the dispatch line appears but no render or commit follows it, which is the skipped update.',
+        'Select "Bad: reducer mutates the state" and press Add one: the dispatch line is followed by a render and a commit, but "Clicks" stays at 0, which is the skipped update.',
       ],
     },
     {
@@ -237,7 +239,7 @@ function Counter() {
   // The section names the inspect and prevent steps.
   troubleshooting: {
     inspect:
-      'Inspect: open the Timeline and repeat the action; a dispatch line with no render and commit after it points at a reducer that returns the same object, while several setState lines plus two status lines point at independent flags. In React DevTools > Components read the hooks: one reducer hook with a status field is the Good shape; several boolean hooks are the flag shape. In the source, check that the reducer returns new objects and that the render switches over one status value instead of drawing each flag separately.',
+      'Inspect: open the Timeline and repeat the action; a dispatch line followed by a render and a commit while the screen stays the same points at a reducer that returns the same object, while several setState lines plus two status lines point at independent flags. In React DevTools > Components read the hooks: one reducer hook with a status field is the Good shape; several boolean hooks are the flag shape. In the source, check that the reducer returns new objects and that the render switches over one status value instead of drawing each flag separately.',
     prevent:
       'Prevent: model the screen as a discriminated union with one literal status field, type the actions as a union, and switch over the status in both the reducer and the render. Add a default branch that calls an assertNever function so a new member is a compile error, and test the transitions (idle to submitting to error and done) rather than the individual flags.',
   },
