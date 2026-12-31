@@ -31,7 +31,7 @@ function Plain() {
         can begin at the evidence instead of at the beginning.
       </p>
       <p>
-        The Good demo is a form with one field per step. Fill what you know and it builds
+        The Good demo is a form with seven fields taken from those steps. Fill what you know and it builds
         one question you can copy. The Bad demo shows what a vague question gets back: a
         fixed, unhelpful answer and the list of questions a helper would have to ask.
       </p>

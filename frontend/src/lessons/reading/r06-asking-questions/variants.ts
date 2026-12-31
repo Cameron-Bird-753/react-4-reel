@@ -27,7 +27,7 @@ export const goodQuestionBuilderVariant: Variant = {
     },
     {
       lines: [121, 140],
-      note: 'the form: one named field per step, submitted through buildQuestion',
+      note: 'the form: seven named fields, submitted through buildQuestion',
     },
     {
       lines: [142, 162],

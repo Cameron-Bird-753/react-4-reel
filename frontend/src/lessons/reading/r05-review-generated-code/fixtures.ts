@@ -44,6 +44,7 @@ export function SearchPanel({ onAdd }: { onAdd: (product: Product) => void }) {
         if (ignore || (error instanceof DOMException && error.name === 'AbortError')) {
           return;
         }
+        setResults([]);
         setStatus('error');
       });
 

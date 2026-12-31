@@ -112,5 +112,5 @@ it('puts the highlight note on its own row under its line', () => {
 
 it('keeps long demo code inside the demo column', () => {
   expect(blockFor(panelsCss, '.demo-stage')).toMatch(/min-width:\s*0;/);
-  expect(blockFor(panelsCss, '.demo-canvas pre')).toMatch(/overflow-x:\s*auto;/);
+  expect(blockFor(panelsCss, '.demo-canvas pre')).toMatch(/white-space:\s*pre-wrap;/);
 });

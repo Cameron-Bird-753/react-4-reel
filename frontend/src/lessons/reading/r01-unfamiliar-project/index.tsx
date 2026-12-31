@@ -128,8 +128,8 @@ export const r01Lesson: Lesson = {
       tool: 'React DevTools picker',
       steps: [
         'This demo shows the Shop files as text, so there is no badge to click here. In a running project, open React DevTools, select the Components tab and click the picker, then click the badge on screen.',
-        'The tree selects the component that rendered the element you clicked; read its name in the panel.',
-        'Look above it in the tree for your own components (in the Shop, CartProvider and ShopRoutes): one of them places the badge, and its file usually has the import.',
+        'The tree selects the component closest to the element you clicked. For the badge that is Link, a library component; read the names above it.',
+        'The first component of your own above Link is CartBadge: open the file that defines it, src/cart/CartContext.tsx. ShopRoutes, higher up, is the one that places it.',
       ],
     },
     {
@@ -165,7 +165,8 @@ export const r01Lesson: Lesson = {
     {
       snippet: `$ grep -rn "cart" src
 src/archive/OldCartWidget.tsx:1: // An old cart widget from before the rewrite. ...
-src/cart/CartContext.tsx:21:    const cart = useContext(CartContext);`,
+src/cart/CartContext.tsx:21:    const cart = useContext(CartContext);
+...`,
       question:
         'A teammate greps for "cart" and opens the first match, src/archive/OldCartWidget.tsx. Why is that not the badge on screen?',
       choices: [

@@ -22,9 +22,9 @@ function Plain() {
       <p>
         Code written by an AI tool looks like that recipe. The names are sensible, the
         comments are helpful and the formatting is neat. None of that proves the code is
-        right. A component can look finished and still forget to stop a request, use a
-        list position as a name, put a click on something that is not a button, or believe
-        data has a shape it does not have.
+        right. A component can look finished and still forget to stop a request, show an old
+        answer or hide a failed one, use a list position as a name, put a click on something
+        that is not a button, or believe data has a shape it does not have.
       </p>
       <p>
         So reviewing generated code means reading it the way you read any component, then
@@ -139,7 +139,8 @@ function WhatBreaks() {
         Type &quot;l&quot; and then &quot;la&quot;: if the answer for &quot;l&quot; arrives
         last, it replaces the results for &quot;la&quot;. The code also never checks{' '}
         <code>response.ok</code> and has no <code>.catch</code>, so an error answer goes
-        into <code>results</code> and a failed request shows no message. Clearing the box
+        into <code>results</code> (an error object there makes <code>results.map</code>{' '}
+        throw and the panel disappears) and a failed request shows no message. Clearing the box
         returns early, so the old results stay listed. The fix is what the Good variant
         does: ignore outdated answers, empty the list for an empty query and show an error
         state.
@@ -173,8 +174,9 @@ function WhatBreaks() {
       <p>
         The Good variant answers the same seven questions with evidence instead of
         confidence: it owns the query and results, aborts and ignores the request, keys by
-        product id, uses a real button, and keeps the search helper&apos;s return type
-        honest. The lesson is not that generated code is bad; it is that a review needs
+        product id, uses a real button, and relies on the <code>searchProducts</code>{' '}
+        helper (not shown) to check <code>response.ok</code> and the shape of the data,
+        which a real review would open and confirm. The lesson is not that generated code is bad; it is that a review needs
         questions, not impressions.
       </p>
     </div>
@@ -187,7 +189,7 @@ export const r05Lesson: Lesson = {
   lab: 'shop',
   title: 'Reviewing AI-generated React code',
   plainGoal:
-    'Review a generated React component with a checklist built from the Field Guide categories, so plausible code cannot hide a missing cleanup, index keys, a div button or a type assertion.',
+    'Review a generated React component with a checklist built from the Field Guide categories, so plausible code cannot hide a missing cleanup, an unhandled old or failed answer, index keys, a div button or a type assertion.',
   variants: r05Variants,
   controls: ['mount', 'strict'],
   Plain,
