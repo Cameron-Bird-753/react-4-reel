@@ -115,8 +115,10 @@ function WhatBreaks() {
         Why: the first render passes <code>value={'{undefined}'}</code>, which React treats
         as an uncontrolled field; the next render passes a string, which makes it
         controlled. React can switch, but the component changes the kind of input it owns,
-        so it warns and asks for one lifetime: start the state as a string (or
-        <code>null</code> and always control the field) and keep that shape.
+        so it warns and asks for one lifetime: start the state as a string (an
+        empty string when there is nothing yet) and keep it a string.
+        <code>null</code> does not help: React treats <code>value={'{null}'}</code> as
+        uncontrolled too.
       </p>
 
       <h3>Bad: read by getElementById</h3>
@@ -138,7 +140,7 @@ function WhatBreaks() {
       <h3>Bad: quantity stays a string</h3>
       <p>
         Select the Bad &quot;quantity stays a string&quot; variant. The total starts at
-        &quot;11&quot; for a quantity of 1; type 2 and it becomes &quot;21&quot; instead of
+        &quot;11&quot; for a quantity of 1; replace the 1 with 2 and it becomes &quot;21&quot; instead of
         3. The State tab shows the quantity hook holding the text &quot;2&quot;, and React
         DevTools shows the same string on the input&apos;s value prop.
       </p>

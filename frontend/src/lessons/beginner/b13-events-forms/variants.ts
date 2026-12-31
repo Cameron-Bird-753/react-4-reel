@@ -110,7 +110,7 @@ export const stringQuantityVariant: Variant = {
   label: 'quantity stays a string',
   kind: 'bad',
   summary:
-    'The quantity input always hands back text, and total = quantity + 1 appends "1" to that text instead of adding. Typing 2 shows "21" rather than 3.',
+    'The quantity input always hands back text, and total = quantity + 1 appends "1" to that text instead of adding. A quantity of 2 shows "21" rather than 3.',
   Demo: StringQuantity,
   source: stringQuantitySource,
   highlights: [
