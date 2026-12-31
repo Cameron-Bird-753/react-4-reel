@@ -1,6 +1,6 @@
 # Lesson check, 2026-12
 
-The batches so far cover beginner lessons b01-b20.
+The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i06.
 
 | Lesson | Checked in browser | Problems found | Fixed |
 | --- | --- | --- | --- |
@@ -24,6 +24,12 @@ The batches so far cover beginner lessons b01-b20.
 | b18 | yes | A remounted clock was said to tick twice as fast with StrictMode off; DevTools was said to show interval handles. Open: leaked intervals keep logging in the Timeline after switching variants. | yes (the open item: no) |
 | b19 | yes | Typing "shoe" sent its first, slow request for "s", so the described race and the prediction answer did not happen (the search now starts at three letters); Network and slider steps were wrong. | yes |
 | b20 | yes | The Good app was said to be the same shop but has no discount; discount symptom needed an item first; "rendered by" and Highlight updates claims; a quiz snippet used an undefined setter; Field Guide steps pointed at demos without the bug. Open: the Slow network slider does nothing in this lesson. | yes (the open item: no) |
+| i01 | yes | Troubleshooting said a child hook stays at the mount-time value in both Bad variants; the two-selections variant has no selection prop. | yes |
+| i02 | yes | The Timeline says effect run #1, not #2; the lint rule was misdescribed; a Field Guide step said DevTools shows the old total after the action. Open: with StrictMode on the "Old total was on screen" counter counts 2 per click. | yes (the open item: no) |
+| i03 | yes | Network steps described requests the simulated service does not send; retries were said to show as new request resources; a quiz snippet would have crashed on its null page. Open: the Timeline and State & leaks tabs do not record retry attempts. | yes (the open item: no) |
+| i04 | yes | Chrome does not restart Tab at the top of the page after the dialog is removed (also in i12 and a Field Guide entry); the Good demo reads a ref in render, against the lesson rule, without saying so; a Field Guide step logged a ref from the Console. | yes |
+| i05 | yes | The Timeline shows a render and a commit after a dispatch that returns the same object, the text said neither; the panel marked later renders "(dev-only re-run)" with StrictMode off (engine fix with a test); a Field Guide step said a failed request leaves both flags true. | yes |
+| i06 | yes | A new field on the user was said to need changes in all five forwarding components. | yes |
 
 Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-appear and hooks-count-changed repeated errors found in b03, b04, b07 and b08; fixed too. For b13, the entries number-input-gives-string and uncontrolled-to-controlled were fixed as well.
 
