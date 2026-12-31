@@ -199,14 +199,14 @@ export const b11Lesson: Lesson = {
   );
 }`,
       question:
-        'After Save the bar says "Saved!"; then Edit is clicked and the text becomes "Not saved". What is the bug?',
+        'Clicking Save should show "Saved!", but the bar shows "Saved". What is the bug?',
       choices: [
         'The save handler writes text React also renders, so the next render replaces it',
-        'State updates are asynchronous and the text write is lost',
+        'getElementById cannot be used inside an event handler',
         'The paragraph needs a key so React can keep its text',
       ],
       answer: 0,
-      why: 'React\'s previous render says the status is "Not saved" and the render after Edit says "Not saved" again, so React writes its own text over the one written by hand. Render both messages from `saved`; do not write the label by hand.',
+      why: 'save() writes "Saved!" straight away. React then renders the new `saved` value and writes its own text, "Saved", over it. Render the message from `saved`; do not write the label by hand.',
     },
     {
       snippet: `function Drawer() {
