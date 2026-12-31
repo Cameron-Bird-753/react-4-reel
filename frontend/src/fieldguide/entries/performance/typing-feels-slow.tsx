@@ -14,7 +14,7 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'typing-feels-slow',
   symptom:
-    'Typing in a filter or search box feels slow: the characters appear late or in bursts, the cursor lags behind the keyboard, and a Profiler commit or a Performance-panel long task contains the expensive list that the filter feeds. In the worst case a character appears only after two keystrokes have been delivered.',
+    'Typing in a filter or search box feels slow: the characters appear late or in bursts, the cursor lags behind the keyboard, and a Profiler commit or a Performance-panel long task contains the expensive list that the filter feeds. In the worst case typed letters go missing.',
   plainSymptom: 'Typing feels slow',
   category: 'performance',
   causes: [
@@ -47,12 +47,12 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits and several keystrokes may arrive together.',
+        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits, so a key pressed in that gap is added to the old text and earlier letters are lost.',
       howToConfirm: [
         {
           tool: 'the demo on screen (lesson a05)',
           steps: [
-            'In the Bad "transition for the input" variant, type quickly: "Keystrokes delivered" moves at once while "Text in the box" stays behind, and the status line says "Input updating...".',
+            'In the Bad "transition for the input" variant, type quickly: "Keystrokes delivered" counts every key while "Text in the box" loses letters, and the status line says "Input updating..." while it waits.',
             'Compare with the Good variant, where the same keystrokes appear in the box immediately.',
           ],
         },

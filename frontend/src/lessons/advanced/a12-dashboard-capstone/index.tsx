@@ -155,8 +155,8 @@ function WhatBreaks() {
         </p>
         <p>
           Evidence: the Timeline shows the input state update and the long grid
-          work in one commit; the delay meter on screen climbs with each
-          keystroke.
+          work in one commit; the delay meter on screen shows a long wait for
+          each keystroke.
         </p>
         <p>
           Review comment: the expensive list is part of the urgent render. Read
