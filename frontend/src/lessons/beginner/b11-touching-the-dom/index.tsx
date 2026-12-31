@@ -199,7 +199,7 @@ export const b11Lesson: Lesson = {
   );
 }`,
       question:
-        'Clicking Save should show "Saved!", but the bar shows "Saved". What is the bug?',
+        'The first click on Save should show "Saved!", but the bar shows "Saved". What is the bug?',
       choices: [
         'The save handler writes text React also renders, so the next render replaces it',
         'getElementById cannot be used inside an event handler',

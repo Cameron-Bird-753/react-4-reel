@@ -58,7 +58,7 @@ export function RandomKeys() {
       </ul>
       <p>
         Every render makes a new key for every row, so React rebuilds the rows
-        and the input you were typing in loses focus.
+        and a note input you were typing in loses focus.
       </p>
     </div>
   );
