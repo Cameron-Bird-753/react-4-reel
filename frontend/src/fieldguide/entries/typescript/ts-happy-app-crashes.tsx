@@ -24,7 +24,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: a string price" and open React DevTools > Components > ProductCard.',
             'Read the product prop: price shows "12" with quotes, a string, although the type says number.',
-            'In the Console, typeof price says "string", and the cart total shows "01212" because + joined text instead of adding numbers.',
+            'With ProductCard still selected, type typeof $r.props.product.price in the Console: it says "string", and the cart total shows "01212" because + joined text instead of adding numbers.',
           ],
         },
         {

@@ -21,7 +21,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Network',
           steps: [
-            'Open the browser DevTools Network tab, throttle the connection so one response is slow, then repeat the search or pick twice quickly.',
+            'In a real app (this demo simulates its requests with a timer, so the Network tab lists nothing for them), open the browser DevTools Network tab, throttle the connection so one response is slow, then repeat the search or pick twice quickly.',
             'Read the request list: the older request finishes after the newer one, so the response order is not the request order.',
           ],
         },
