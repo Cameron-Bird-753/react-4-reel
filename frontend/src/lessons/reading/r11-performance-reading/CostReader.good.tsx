@@ -207,8 +207,8 @@ export function CostReader() {
         {typeof result === 'number' && (
           <p role="status">
             {result === estimate
-              ? `It matches: the counter measured ${result} render per keystroke, the same as your estimate.`
-              : `The counter measured ${result} render per keystroke; your estimate was ${estimate}.`}
+              ? `It matches: the counter measured ${result} ${result === 1 ? 'render' : 'renders'} per keystroke, the same as your estimate.`
+              : `The counter measured ${result} ${result === 1 ? 'render' : 'renders'} per keystroke; your estimate was ${estimate}.`}
           </p>
         )}
         <NoteList query={query} stats={statsRef.current} />
