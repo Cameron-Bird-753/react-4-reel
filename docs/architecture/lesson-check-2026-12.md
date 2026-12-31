@@ -100,17 +100,27 @@ React 19.3.1 console output, reproduced in headless Chrome: an error caught by a
 
 What was run: all 40 entries with a demo and 9 without one were opened in headless Chrome (38 of the demos were also driven through a variant; several steps were run on the lesson they name). The other 24 entries, the drills' answers, the predictions and the starters were checked by reading. The Field Guide, concepts, glossary, drills and How React updates pages loaded at 1440px and 390px with no console errors and no sideways scroll. React DevTools, the Elements, Sources, Network, Performance and Accessibility panels and a screen reader were not used; steps that need them were checked by reading (accessible names were read from Chrome's accessibility tree). React 18 was not run.
 
-## Open items (all batches)
+## Open items batch
 
-- b06: the stack box in the demo shows line numbers of the served code, not of the code viewer.
-- b18: leaked intervals and listeners keep running, and logging, after a variant switch or a remount.
-- b20: the Slow network slider does nothing in this lesson.
-- i02: with StrictMode on the "Old total was on screen" counter counts 2 per click.
-- i03: the Timeline and State & leaks tabs do not record retry attempts.
-- i08 (also i12 and the Field Guide): the lab wrapper adds "change in the order of Hooks" and "final argument" Console errors to the Bad hook-in-condition demo.
+Fixed:
+
+- b20: the Slow network slider now adds its wait to every search answer (test).
+- i12: the slider did nothing here either, because the chat only uses sockets; the control is removed from the lesson and its spec.
+- b18 and every other leak demo: Reset, a StrictMode change, another variant or another page now stops leaked intervals, listeners and sockets. Unmount and Mount still keep them running, because that is the bug the lesson shows (tests).
+- Resource tracker, found on the way: a late stop from an older session could mark a new resource with the same number as stopped (test).
+- i02: "Old total was on screen" counts one per click with StrictMode on and off (test).
+- i08, i12 and the Field Guide: the lab wrapper no longer adds "change in the order of Hooks" and "final argument" errors to the Bad hook-in-condition demo (test).
+- a05, a07, a08, i07, i09, i11: long source links wrap, no sideways scroll at 390px (CSS, with a test).
+- b13, a07, a12: form submits are typed as SubmitEvent.
+- r12: a failed search shows a message in both code bases, so it no longer looks like no matches.
+
+Left as they are, because the lesson text already tells the learner:
+
+- b06: the stack box shows line numbers of the served code, not of the code viewer.
+- i03: retry attempts are not listed in the Timeline and State & leaks tabs; the "Requests" line counts them.
 - i12: the Good chat has no reactions widget or draft-box button.
-- a12: the filter bug cannot be observed with eight rows.
-- 390px sideways scroll from long react.dev source links on lesson pages: a05 (17px), a07 (29px), a08 (73px), i07 (95px), i09 (2px), i11 (35px).
-- The b13, a07 and a12 demos type form submits as FormEvent, which the installed React types mark as deprecated.
-- r08: the rename diff still shows one file only; the lesson text now tells the learner to check who imports MessageList.
-- r12: main.tsx has no StrictMode (the lesson now says to turn it on), and a failed search looks the same as no matches.
+- a12: the filter bug is too short to feel with eight rows.
+- r08: the rename diff shows one file only.
+- r12: main.tsx has no StrictMode.
+
+What was run: the full test suite, and headless Chrome for the 390px and 1440px widths, the i08 Console output, the b18 leak after Unmount and after a variant switch, and the b20 slider at 0 and 2000 ms. The b07 Console output was compared in jsdom before and after the wrapper change and is the same. The two r12 search boxes were type-checked with strict settings, not run. React DevTools was not used and React 18 was not run.
