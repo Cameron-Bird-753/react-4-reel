@@ -295,7 +295,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'flushSync',
     plain: 'A call that tells React to render and update the screen right now instead of waiting for the rest of the event.',
     technical:
-      'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and it noops with a warning during render, in an effect or in a class lifecycle method.',
+      'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and during render, in an effect or in a class lifecycle method it does not flush: React logs a warning and renders later as usual.',
   },
   transition: {
     term: 'Transition',
