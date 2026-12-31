@@ -53,7 +53,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
   expect(
     screen.getByRole('heading', { level: 3, name: 'What you are looking at' }),
   ).toBeDefined();
-  expect(screen.getByText(/A form with the seven troubleshooting steps/)).toBeDefined();
+  expect(screen.getByText(/A form with seven fields taken from the troubleshooting steps/)).toBeDefined();
 
   for (const section of [
     'Plain',
@@ -71,7 +71,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
   expect(
     screen.getByRole('heading', {
       level: 3,
-      name: 'Checklist: the seven steps as questions',
+      name: 'Checklist: seven fields as questions',
     }),
   ).toBeDefined();
 
