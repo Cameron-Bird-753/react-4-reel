@@ -44,8 +44,8 @@ export function DoubleSubmit() {
       <p>
         Click &quot;Save name&quot; twice quickly. Nothing on the form says the
         first save is still running, so the second click starts a second
-        request. The counter below shows both requests; the Network panel shows
-        the same save twice.
+        request. The counter below shows both requests; the State &amp; leaks tab
+        lists both while they are pending.
       </p>
 
       <p>{`Widget name: ${name}`}</p>

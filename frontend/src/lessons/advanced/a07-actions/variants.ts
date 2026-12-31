@@ -23,7 +23,7 @@ export const goodSettingsVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [36, 41],
+      lines: [34, 42],
       note: 'useFormStatus lives inside the form; pending disables the button and labels the wait',
     },
     {
