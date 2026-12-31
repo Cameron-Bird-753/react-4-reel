@@ -80,7 +80,7 @@ it('shows the title, three variants, the summary box and the seven sections at #
   // show literally. Check the real text.
   expect(
     screen.getByText(
-      'Reproduce the error and read the Console: React prints the message, then "The above error occurred in the <...> component:" and a component stack.',
+      'Reproduce the error and read the Console: React 19 prints the error, then "The above error occurred in the <FragileReactions> component." and a sentence naming the boundary it used.',
     ),
   ).toBeDefined();
   expect(screen.queryByText(/&quot;|&gt;|&apos;/)).toBeNull();

@@ -11,7 +11,7 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'whole-page-blank',
   symptom:
-    'The screen goes blank or loses a whole group of widgets: the Console shows the error and a component stack, and no fallback appears where the content should be',
+    'The screen goes blank or loses a whole group of widgets: the Console shows the error and names the component that threw, and no useful fallback appears where the content should be',
   plainSymptom: 'Whole page goes blank',
   category: 'errors',
   causes: [
@@ -22,8 +22,8 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Console and the React DevTools tree',
           steps: [
-            'Reproduce the crash and read the Console: the error message is followed by "The above error occurred in the <...> component:" and a component stack.',
-            'Follow the component stack upward: it names your throwing component and then stops at the root, with no ErrorBoundary component between them.',
+            'Reproduce the crash and read the Console: with no boundary, React 19 reports the error as uncaught and warns "An error occurred in the <...> component. Consider adding an error boundary to your tree" (React 18 says "The above error occurred in the <...> component" instead).',
+            'Follow the source from that component up to the root: no error boundary wraps it anywhere on the way.',
             'Open React DevTools > Components: the component tree is gone after the error, which is why the page is blank rather than showing one broken widget.',
           ],
         },
@@ -45,14 +45,14 @@ const entry: FieldGuideEntry = {
           tool: "This entry's demo",
           steps: [
             'Select "Bad: one boundary for everything" and click "Break the reactions widget".',
-            'The room header, the reactions and the members are all replaced by one fallback, and the Console component stack goes through the single PanelBoundary.',
+            'The room header, the reactions and the members are all replaced by one fallback, and the Console message names the single PanelBoundary as the boundary React used.',
             'Switch to "Good: each widget has its own boundary" and break the same widget: only the reactions widget shows the fallback, and the room header and composer keep rendering.',
           ],
         },
         {
           tool: 'React DevTools > Components',
           steps: [
-            'Inspect the tree before the crash and count the ErrorBoundary components: one per widget means a local failure, one around the group means the whole group can vanish.',
+            'Inspect the tree before the crash and count the boundary components (WidgetBoundary or PanelBoundary in the demo): one per widget means a local failure, one around the group means the whole group can vanish.',
             'After the crash, select the fallback and walk up to the boundary that renders it; its state shows the error message and its position shows how much of the page it owns.',
           ],
         },
@@ -65,7 +65,7 @@ const entry: FieldGuideEntry = {
   lessons: ['i10', 'i12', 'r12'],
   learnMore: `I am learning React (intermediate level). Explain why a render error can make the whole page go blank, and how an error boundary limits the damage. I understand components, rendering, state and events.
 1. Explain it in plain language first, then technically.
-2. Show a correct example and 2 common wrong versions (no boundary at all, and one boundary around every widget), and what goes wrong in each (what the user would see, and why).
+2. Show a correct example and 2 common wrong versions (no boundary at all, and one boundary around all the widgets together), and what goes wrong in each (what the user would see, and why).
 3. Show how I would find the problem with browser DevTools or React DevTools.
 4. Note anything that differs between React 18 and 19.
 5. Give me a short code snippet to review with a hidden bug, and wait for my answer.`,
