@@ -19,7 +19,8 @@ const INITIAL_CART: CartLine[] = [{ product: PRODUCTS[0], quantity: 1 }];
 
 // A render that never commits must still be counted, so the counter lives at
 // module level and is reset when the demo mounts (lessons-m13-spec section 0).
-let staleTotalRenders = 0;
+let staleTotals = 0;
+let lastStaleCart: CartLine[] | null = null;
 
 function itemCountOf(cart: CartLine[]): number {
   return cart.reduce((sum, line) => sum + line.quantity, 0);
@@ -32,7 +33,8 @@ function subtotalOf(cart: CartLine[]): number {
 export function SyncWithEffect() {
   // Reset the module-level counter for this mount.
   useState(() => {
-    staleTotalRenders = 0;
+    staleTotals = 0;
+    lastStaleCart = null;
     return true;
   });
 
@@ -47,8 +49,10 @@ export function SyncWithEffect() {
   }, [cart]);
 
   const correctTotal = subtotalOf(cart);
-  if (total !== correctTotal) {
-    staleTotalRenders += 1;
+  // Count each cart once: StrictMode calls the component twice per render.
+  if (total !== correctTotal && lastStaleCart !== cart) {
+    lastStaleCart = cart;
+    staleTotals += 1;
   }
   const freeShipping = total >= FREE_SHIPPING_FROM;
 
@@ -70,7 +74,7 @@ export function SyncWithEffect() {
       <p>Items (calculated): {itemCountOf(cart)}</p>
       <p>Total (state copy): ${total}</p>
       <p>Free shipping: {freeShipping ? 'yes' : 'no'}</p>
-      <p>Old total was on screen: {staleTotalRenders} times</p>
+      <p>Old total was on screen: {staleTotals} times</p>
       <section aria-label="Cart">
         <h4>Cart</h4>
         <ul>

@@ -5,6 +5,7 @@
 // call is filtered out, so the counts are real render passes.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { resetUiPrefs, setUiPrefs } from '../../../app/uiPrefs';
 import { labBus } from '../../../lab/bus';
 import { labValues } from '../../../lab/values';
 import { DemoLab } from '../../../panels/DemoLab';
@@ -21,6 +22,8 @@ afterEach(async () => {
   cleanup();
   // DemoLab unmounts in a microtask; wait for it so the next test starts clean.
   await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  resetUiPrefs();
+  window.localStorage.clear();
 });
 
 // StrictMode calls a component twice per render pass in development; the
@@ -92,4 +95,23 @@ it('the effect-chain variant renders four times for one click', async () => {
   expect(await screen.findByText('Label (effect 3): chain of 3')).toBeDefined();
   // The click, then one render for each of the three effects.
   expect(realRenders('EffectChain') - before).toBe(4);
+});
+
+it('the stale-total counter counts one per click with StrictMode off and on', async () => {
+  for (const strictMode of [false, true]) {
+    setUiPrefs({ strictMode });
+    const view = render(<DemoLab Demo={syncWithEffectVariant.Demo} controls={[...CONTROLS]} />);
+    await screen.findByText('Total (state copy): $12');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add teapot' }));
+    await screen.findByText('Total (state copy): $40');
+    expect(staleCounter()).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add trowel' }));
+    await screen.findByText('Total (state copy): $49');
+    expect(staleCounter()).toBe(2);
+
+    view.unmount();
+    await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  }
 });
