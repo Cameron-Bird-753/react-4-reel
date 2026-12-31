@@ -124,7 +124,7 @@ export function ReactCyclePage({ step = 'trigger', onStepChange }: ReactCyclePag
             Press Next event and read each line: setState (Trigger), render (Render), commit
             (Commit), cleanup and effect run (Effects); the timer lines are outside the cycle.
           </li>
-          <li>Open the DOM tab: only the changed text was touched.</li>
+          <li>Open the DOM tab and click +1 again: only the count text changes.</li>
         </ol>
         <div className="variant-view">
           <div className="variant-code">
