@@ -22,14 +22,16 @@ function Plain() {
       <p>
         The Bad demo is one small Team Chat with six planted bugs, one from each
         earlier lesson. The room list redraws while you type a draft. Rooms you
-        left keep sending messages, so the same news arrives more than once. The
+        left keep sending messages, so old rooms keep turning up in the feed. The
         people count is one step behind. Closing the room details drops your
         place in the page. Breaking the reactions widget takes the whole chat
         away, and hiding the draft box makes the composer stop. Nothing crashes
         the lesson page: each bug shows a wrong result you can see and name.
       </p>
       <p>
-        The Good demo is the same chat with every rule back in place. Compare
+        The Good demo is the same chat with every rule back in place (it has no
+        reactions widget and no draft-box button, so those two bugs can only be
+        tried in the Bad demo). Compare
         the two when a symptom is hard to name: the difference is one rule at a
         time. The six answers are hidden in the Bug hunt list below. Try the
         seven-step method from the debugging lessons first, and open an answer
@@ -54,10 +56,10 @@ function Technical() {
       <p>
         The React DevTools <Term id="profiler">Profiler</Term> records a session
         and lists each commit. Its{' '}
-        <Term id="profiler-flamegraph">flamegraph</Term> draws one row per commit
-        and one bar per component that rendered, with the width of a bar showing
-        how long that component took; the ranked chart sorts the same bars from
-        slowest to fastest. A bar for a component that should not have rendered
+        <Term id="profiler-flamegraph">flamegraph</Term> shows one commit at a
+        time as the component tree, one bar per component: grey bars did not
+        render, and a wider coloured bar took longer. The ranked chart lists the
+        components that rendered in that commit, slowest first. A bar for a component that should not have rendered
         is the first clue, and the time is the second: a wide bar in a commit
         that happens on every keystroke names the expensive re-render.
       </p>
@@ -83,7 +85,9 @@ function Technical() {
         visible after its component is gone. <Term id="strict-mode">StrictMode</Term>{' '}
         runs render twice and runs effect setup, cleanup and setup again in
         development, so a missing cleanup or a hook that changes its position
-        shows up on the first mount instead of after a chance interaction.
+        shows up on the first mount instead of after a chance interaction. It does
+        not reveal a hook behind a condition on its own: that one fails only when
+        the condition changes.
       </p>
     </div>
   );
@@ -161,8 +165,8 @@ function WhatBreaks() {
         </p>
         <p>
           <strong>1. Describe.</strong> Expected: one socket for the room on
-          screen, one copy of each message. Actual: every visited room keeps its
-          socket, so several ticks write into the same list.
+          screen, one new message per tick. Actual: every visited room keeps its
+          socket, so several sockets write into the same list.
         </p>
         <p>
           <strong>2. Locate.</strong> The live messages section; the room select
@@ -373,14 +377,16 @@ function WhatBreaks() {
         </p>
         <p>
           <strong>4. Inspect.</strong> React DevTools &gt; Components: read the
-          composer&apos;s hooks before and after the click. The first render has
-          one more hook than the second.
+          composer&apos;s hooks before the click (the context from useChat and
+          two State entries). The click replaces the composer with the fallback,
+          so compare that list with the source.
         </p>
         <p>
-          <strong>5. Order.</strong> The first render calls the draft, the
-          show-box state and the extra state. Hiding the box calls only the first
-          two, so slot 3 disappears and React cannot match the state to the hook
-          that owned it.
+          <strong>5. Order.</strong> The first render calls useState twice: the
+          show-box state and the extra state (useChat reads a context, which
+          takes no place in React&apos;s list of state hooks). Hiding the box
+          calls only the first, so React finds fewer hooks than before and
+          throws.
         </p>
         <p>
           <strong>6. One hypothesis.</strong> Call every hook unconditionally and
@@ -420,8 +426,8 @@ export const i12Lesson: Lesson = {
       tool: 'Profiler flamegraph and ranked chart',
       steps: [
         'Open React DevTools > Profiler, press Record, type one character in the Bad draft box, then press Stop.',
-        'Select the commit that the keystroke produced. The flamegraph shows one row per commit and a bar per component that rendered; a bar for the room list in that commit is the bug.',
-        'Open the ranked chart: it sorts the same components by render time. The room list and the composer are at the top on every keystroke, which says the work repeats rather than happening once.',
+        'Select the commit that the keystroke produced. The flamegraph shows the component tree for that commit; a coloured (not grey) bar for the room list means it rendered, and that is the bug.',
+        'Open the ranked chart: it lists the components that rendered in this commit, slowest first. The room list is in it for every keystroke commit, which says the work repeats rather than happening once.',
       ],
     },
     {
@@ -436,7 +442,7 @@ export const i12Lesson: Lesson = {
       tool: 'Highlight updates',
       steps: [
         'In React DevTools > Components settings, tick "Highlight updates when components render".',
-        'Switch to the Good variant and type: only the composer and the typing preview are outlined. Switch to the Bad variant and type: the room list and the people section are outlined too.',
+        'Switch to the Good variant and type: the room list is not outlined, because it was passed in as children and does not read the draft. Other sections still render, because the component that holds the draft creates them. Switch to the Bad variant and type: the room list is outlined too.',
         'Use the outlines as a map, then open the Profiler for the same interaction when you need the reason or the time rather than just the fact that a component rendered.',
       ],
     },
@@ -450,7 +456,7 @@ export const i12Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'The React DevTools Profiler, the Components panel, "Why did this render?", Highlight updates and the browser Leaks view work the same in React 18 and 19: the Profiler records each commit through its onRender callback, and the panels read the same component tree, hooks and render causes. The bugs in this capstone come from the render and effect model, which did not change between the two versions.',
+    same: 'The React DevTools Profiler, the Components panel, "Why did this render?", Highlight updates and this demo\'s State & leaks tab work the same way with React 18 and 19: the Profiler records each commit, and the panels read the same component tree, hooks and render causes. The bugs in this capstone come from the render and effect model, which did not change between the two versions.',
     source: 'https://react.dev/reference/react/Profiler',
   },
   review: [
@@ -465,7 +471,7 @@ export const i12Lesson: Lesson = {
   );
 }`,
       question:
-        'The room list inside Chat re-renders on every keystroke although it never reads the draft. Why?',
+        'The room list passed into Chat as children reads ChatContext but never uses the draft, yet it re-renders on every keystroke. Why?',
       choices: [
         'The context value is a new object on every render, so every consumer sees a changed value',
         'setDraft is recreated on every render, so React must re-render the children',
@@ -482,7 +488,7 @@ export const i12Lesson: Lesson = {
   });
 }, [room]);`,
       question:
-        'After switching rooms, messages from the old room keep arriving and each tick adds more than one copy. What is missing?',
+        'After switching rooms, messages from the old room keep arriving and each tick adds more than one line. What is missing?',
       choices: [
         'The effect returns no unsubscribe cleanup, so every room switch leaves its socket alive',
         'The effect needs an empty dependency array so it runs only once',
@@ -511,13 +517,13 @@ export const i12Lesson: Lesson = {
   // the "ask an AI agent" box above is built from.
   troubleshooting: {
     describe:
-      'Worked example, the missing unsubscribe: expected one copy of each live message for the room on screen. Actual: after switching room, messages from the old room still arrive, the live list grows faster than one line per tick, and the State & leaks tab shows another live subscription for every room that was visited.',
+      'Worked example, the missing unsubscribe: expected one new live message per tick, from the room on screen. Actual: after switching room, messages from the old room still arrive, the live list grows faster than one line per tick, and the State & leaks tab shows another live subscription for every room that was visited.',
     locate:
       'The live messages section. The room select shows the new room, while the list still receives lines from the old one, so the subscription, not the room label, is wrong.',
     owner:
       'The app component renders the room select and its effect starts the room socket, so that effect owns the subscription and must stop it. A socket started by an effect is not owned by the room list or by the feed that displays it.',
     inspect:
-      'React DevTools > Components: select the app and read its messages state; every tick appends to the same list. In State & leaks, filter the alive resources: there is one subscription per visited room, all owned by the same app component, and the count stays after the room changes.',
+      'React DevTools > Components: select the app and read its messages state; every tick appends to the same list. In State & leaks, read the alive resources: there is one subscription per visited room, all owned by the same app component, and the count stays after the room changes.',
     order:
       'Timeline: on mount there is an effect run line for room one. On a room change there is a new effect run line but no cleanup line before it, so the first socket was never closed. The next interval tick reaches both sockets and both listeners call setMessages.',
     hypothesis:

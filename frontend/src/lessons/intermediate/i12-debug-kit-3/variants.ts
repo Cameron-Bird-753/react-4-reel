@@ -47,27 +47,27 @@ export const seededChatBugsVariant: Variant = {
   source: badSource,
   highlights: [
     {
-      lines: [350, 364],
+      lines: [349, 363],
       note: 'bug 1 (i07): the context value is a new object on every render, so every consumer re-renders on each keystroke',
     },
     {
-      lines: [311, 327],
+      lines: [310, 326],
       note: 'bug 2 (i09): the socket effect returns no cleanup, so every room switch leaves another subscription alive',
     },
     {
-      lines: [306, 336],
+      lines: [328, 335],
       note: 'bug 3 (i02): the presence count is a second copy in state that an effect fills in after the commit',
     },
     {
-      lines: [240, 276],
+      lines: [239, 275],
       note: 'bug 4 (i04): the dialog moves focus in, but nothing puts it back on the opener after close',
     },
     {
-      lines: [400, 404],
+      lines: [399, 403],
       note: 'bug 5 (i10): one boundary wraps the whole chat, so the reactions widget has no boundary of its own',
     },
     {
-      lines: [186, 192],
+      lines: [185, 191],
       note: 'bug 6 (i08): useState runs only while the draft box is shown, so the hook list shrinks when it is hidden',
     },
   ],

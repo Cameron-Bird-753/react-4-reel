@@ -121,7 +121,7 @@ it('shows the title, two variants, the summary box, the seven sections and the B
   expect(within(root).getByText('Messages received: 0')).toBeDefined();
 });
 
-it('the Bad variant shows a message twice after a room switch (E2E wrong result)', async () => {
+it('the Bad variant shows two messages per tick after a room switch (E2E wrong result)', async () => {
   render(<App />);
   goTo('#/lesson/i12');
   await flushMicrotasks();
@@ -152,7 +152,7 @@ it('the Bad variant shows a message twice after a room switch (E2E wrong result)
   await flushMicrotasks();
   expect(within(root).getByText('Subscriptions started: 2')).toBeDefined();
 
-  // One tick reaches both open sockets: the same message arrives twice.
+  // One tick reaches both open sockets: two messages arrive.
   await tick(1000);
   expect(within(root).getByText('Messages received: 2')).toBeDefined();
   expect(
