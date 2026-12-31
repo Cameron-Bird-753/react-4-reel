@@ -159,3 +159,14 @@ it('the Bad clock sets state after the unmount event', async () => {
     .filter((event) => event.kind === 'set-state' && event.comp === 'Header');
   expect(lateTicks.length).toBeGreaterThan(0);
 });
+
+it('the Slow network slider delays the search answers', async () => {
+  labSettings.set({ networkDelayMs: 500 });
+  render(<DemoLab Demo={goodMiniShopVariant.Demo} controls={[...CONTROLS]} />);
+  await screen.findByRole('heading', { name: 'Mini shop' });
+
+  const startedAt = performance.now();
+  typeSearch('shoe');
+  expect(await screen.findByText('Shoe rack', {}, { timeout: 3000 })).toBeTruthy();
+  expect(performance.now() - startedAt).toBeGreaterThan(550);
+});

@@ -8,6 +8,7 @@
 // the DOM by hand. Typed TypeScript: typed props, no `any`.
 import { useEffect, useState } from '@lab/react';
 import { fakeApi } from '../../../lab/services';
+import { labSettings } from '../../../lab/settings';
 
 type Product = {
   id: string;
@@ -35,11 +36,10 @@ function resultsFor(query: string): string[] {
   return SEARCH_RESULTS[query] ?? [`${query} result one`, `${query} result two`];
 }
 
-// A deliberately lopsided pair of delays: the answer for "sho" is slower than
-// the answer for "shoe", so a search that ignores the older answer has to
-// prove it. The values are fixed, so the demos and tests are reproducible.
+// The slow-network slider adds to every request. The extra wait is lopsided:
+// "sho" answers later than "shoe", so the race is easy to reproduce.
 function delayFor(query: string): number {
-  return query === 'sho' ? 600 : 100;
+  return labSettings.get().networkDelayMs + (query === 'sho' ? 600 : 100);
 }
 
 function countText(count: number): string {

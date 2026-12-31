@@ -417,7 +417,7 @@ export const i12Lesson: Lesson = {
   plainGoal:
     'Hunt the six seeded bugs in a small Team Chat app with the Profiler, "Why did this render?", Highlight updates and the Leaks tab, then check the same app with every rule in place.',
   variants: i12Variants,
-  controls: ['mount', 'strict', 'slowNetwork', 'step'],
+  controls: ['mount', 'strict', 'step'],
   Plain,
   Technical,
   whatBreaks: WhatBreaks,
