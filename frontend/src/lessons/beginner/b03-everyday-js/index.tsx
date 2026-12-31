@@ -160,7 +160,7 @@ export const b03Lesson: Lesson = {
       tool: 'Sources',
       steps: [
         'Open the browser DevTools and select the Sources tab, then open the Bad file (stale-closure.bad.tsx).',
-        'Set a breakpoint by clicking the line number inside the label maker: the line that builds the line of text from name and price.',
+        'Set a breakpoint on the line that builds the label from name and price: click its line number, then turn on the second inline marker, just before the backtick, and turn the first one off. A plain line breakpoint pauses when the label maker is created, not inside it.',
         'Select the Bad variant and click "Raise price, then print"; the browser pauses inside the label maker.',
         'Read the Scope pane and open its "Closure" section: it shows the captured name and the old price, 12, while the object price is already 17.',
       ],
