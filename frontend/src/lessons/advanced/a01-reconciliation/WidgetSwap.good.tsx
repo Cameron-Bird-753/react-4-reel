@@ -127,8 +127,8 @@ export function WidgetSwap() {
       <p>
         Type a note in each widget, switch a widget between the chart and the
         table view, then move it up or down: the note stays with the same
-        widget. The DOM panel shows the same input node being updated, not
-        removed and added again.
+        widget. In the DOM panel a view switch leaves the input in place; a
+        move lists the same row as removed and then added.
       </p>
       <ul aria-label="Widget grid">
         {widgets.map((widget, index) => (
