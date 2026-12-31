@@ -48,7 +48,7 @@ export const noIntervalCleanupVariant: Variant = {
   label: 'no interval cleanup',
   kind: 'bad',
   summary:
-    'Every mount adds another interval, so the clock ticks twice as fast after a remount and the State & leaks panel keeps the interval alive as a leak after Unmount.',
+    'No mount ever clears its interval, so the State & leaks panel lists it as a leak after Unmount. With StrictMode on, the clock also ticks twice as fast, because the extra setup puts a second interval on it.',
   Demo: NoIntervalCleanupClock,
   source: noIntervalCleanupSource,
 };
@@ -58,7 +58,7 @@ export const resizeListenersVariant: Variant = {
   label: 'resize listeners pile up',
   kind: 'bad',
   summary:
-    'Every mount adds another window resize listener, so one resize updates the width several times and the State & leaks panel lists the listeners as leaks after Unmount.',
+    'Every mount adds another window resize listener that is never removed, so one resize runs all of them and the State & leaks panel lists them as leaks after Unmount.',
   Demo: ResizeListenersClock,
   source: resizeListenersSource,
 };
