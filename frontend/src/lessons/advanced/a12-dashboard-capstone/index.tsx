@@ -96,7 +96,7 @@ function Technical() {
         thing, prevent. The panels are the evidence: the DOM panel for duplicate
         ids, the Timeline for effects that run too often and for dev-only
         re-runs, the State and leaks panel for hook values and copied state, the
-        Network panel for requests that start again, and the Accessibility pane
+        on-screen request count for requests that start again, and the Accessibility pane
         for a dialog that is not a dialog.
       </p>
     </div>
@@ -123,8 +123,8 @@ function WhatBreaks() {
         &quot;Name&quot; label and watch focus jump to the first field; and
         turn StrictMode on to see the analytics count reach two. The Timeline
         marks the repeated effect run as dev-only, the DOM panel shows the
-        duplicated id, and the Network panel shows the revenue request starting
-        over and over until the guard stops it.
+        duplicated id, and the revenue widget reports that its request started ten
+        times before the guard stopped it.
       </p>
 
       <h4>Review</h4>
@@ -167,13 +167,13 @@ function WhatBreaks() {
       <details>
         <summary>Async and data: a new promise on every render starts the request again</summary>
         <p>
-          Symptom: the revenue widget never settles; the request counter climbs
-          until the guard shows &quot;Stopped after 10 requests&quot;.
+          Symptom: the revenue widget keeps loading until the guard shows
+          &quot;Stopped after 10 requests&quot;.
         </p>
         <p>
-          Evidence: the Network panel lists the same request repeatedly, the
-          Timeline shows the repeated Suspense retry, and the on-screen request
-          counter matches.
+          Evidence: the Timeline shows the repeated Suspense retry, and the
+          on-screen message reports ten requests started (they are simulated,
+          so the Network panel stays empty).
         </p>
         <p>
           Review comment: a promise created during render is a new thenable on
@@ -189,7 +189,7 @@ function WhatBreaks() {
           but the wrong name stays on screen.
         </p>
         <p>
-          Evidence: the Network panel shows the rejected request; the State and
+          Evidence: the error message shows the save was rejected; the State and
           leaks panel shows the name state still holding the new value after the
           failure.
         </p>
@@ -313,10 +313,10 @@ export const a12Lesson: Lesson = {
       ],
     },
     {
-      tool: 'Timeline, Console and Network',
+      tool: 'Timeline, Console and the screen',
       steps: [
         'Timeline: the analytics setup, cleanup and setup again appear as a development-only re-run; the filter keystroke and the grid work sit in one commit.',
-        'Network (slow-network slider): the revenue request starts again on every Suspense retry until the guard stops it; the rejected save is the failed request that the optimistic name ignores.',
+        'Screen: the revenue request starts again on every Suspense retry until the guard stops it and reports the count; the rejected save is the failed request that the optimistic name ignores. Both requests are simulated, so the Network panel does not list them.',
         'Console: a rejected save or a Suspense retry should not be hidden by a clean console; read the warnings next to the behaviour you saw.',
       ],
     },
@@ -417,7 +417,7 @@ function Analytics() {
     inspect:
       'At the owner, read the hook values in React DevTools and the State and leaks panel: the feed widgets show their copied value next to the store value, the settings component keeps the new name after the failure, and the analytics effect has no id record. Compare the value before and after the action, not only at the end.',
     order:
-      'Read the order on the Timeline, in the Console and in the Network panel. The Timeline shows the analytics setup, cleanup and setup again as a development-only re-run, and the filter keystroke and grid work in one commit. The Network panel shows the revenue request starting again on each retry and the rejected save. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
+      'Read the order on the Timeline, in the Console and on screen. The Timeline shows the analytics setup, cleanup and setup again as a development-only re-run, and the filter keystroke and grid work in one commit. The revenue message counts the requests started by the retries, and the save error shows the rejected request. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
     hypothesis:
       'Write one sentence for one finding, change only that line, reset the demo and repeat the same steps. For example: "the south feed widget copies the store in an effect, so its value lands in a later commit"; fix that copy and the two numbers agree. Keep the other seven findings separate; a review with one cause per comment is easier to act on than one large rewrite.',
     prevent:

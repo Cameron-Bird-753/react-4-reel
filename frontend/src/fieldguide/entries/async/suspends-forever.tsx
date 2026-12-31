@@ -20,7 +20,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'the demo on screen (lesson a06)',
           steps: [
-            'Open the a06 Bad "a new promise on every render" variant: the loading line keeps coming back and the request counter climbs.',
+            'Open the a06 Bad "a new promise on every render" variant: the loading line stays up until the guard message reports the number of requests started.',
             'After ten requests the module-level guard stops the loop and shows its message, which proves each retry started another request.',
             'Compare with the Good dashboard: each widget reads a cached promise, so its fallback is replaced by content once.',
           ],
@@ -28,8 +28,8 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Network panel',
           steps: [
-            'Open the Network panel with Preserve log on and mount the component: the same request appears once per retry instead of once.',
-            'In the Good variant the request appears once per widget, and the lazy widget fetches its own module when it first renders.',
+            'In your app, open the Network panel with Preserve log on and mount the component: the same request appears once per retry instead of once.',
+            'The a06 demos simulate their data requests, so they add no rows there; only the lazy widget\u2019s own module is fetched.',
           ],
         },
         {

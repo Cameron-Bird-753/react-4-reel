@@ -84,8 +84,8 @@ export function PromiseInRender() {
       <p>
         Watch the loading line. The component suspends on a promise that was
         created in this render, React retries when it resolves, and the retry
-        creates another promise and sends the request again. The counter climbs
-        until the module-level guard stops the loop.
+        creates another promise and sends the request again. This repeats until
+        the module-level guard stops the loop.
       </p>
 
       <Suspense fallback={<p>Loading the revenue widget...</p>}>
