@@ -32,7 +32,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Timeline panel',
           steps: [
-            'Type one character and read the lines in order: render parent, unmount Input, render Input, "effect run Input#1 (first run)".',
+            'Type one character and read the lines in order: a render of the parent, a render of the input under a new instance number such as "NoteInput (2)", a commit, then "unmount NoteInput" for the old instance.',
             'The unmount line is the replacement: the old instance, with the focus and the text, is gone before the new one mounts.',
             'Hide the form with CSS in the Good variant and check that no unmount line appears, so the state stays.',
           ],

@@ -34,7 +34,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline panel',
           steps: [
             'Switch the item: no "unmount Form" line appears between the two values, which means React kept the instance.',
-            'Compare with the Good variant, where switching produces an unmount line and a new "effect run Form#1 (first run)" for the fresh instance.',
+            'Compare with the Good variant, where switching produces a render of a new instance, such as "render NoteForm (2)", and an "unmount NoteForm" line for the old one.',
           ],
         },
         {
@@ -54,7 +54,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline panel',
           steps: [
             'Hide the form and look for "unmount Form"; that line is the state being discarded.',
-            'Show it again and look for the new render and "effect run Form#1 (first run)": a fresh instance starts from the initial value.',
+            'Show it again and look for a render under a new instance number, such as "Form (2)": a fresh instance starts from the initial value.',
           ],
         },
         {
