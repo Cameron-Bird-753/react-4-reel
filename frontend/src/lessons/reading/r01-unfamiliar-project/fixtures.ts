@@ -28,7 +28,11 @@ export const SHOP_FILES: readonly FixtureFile[] = [
     "react-router-dom": "7.1.1"
   },
   "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.1"
@@ -82,10 +86,15 @@ createRoot(container).render(<App />);
   },
   {
     path: 'src/App.tsx',
-    content: `import { ShopRoutes } from './routes';
+    content: `import { BrowserRouter } from 'react-router-dom';
+import { ShopRoutes } from './routes';
 
 export function App() {
-  return <ShopRoutes />;
+  return (
+    <BrowserRouter>
+      <ShopRoutes />
+    </BrowserRouter>
+  );
 }
 `,
   },
@@ -115,6 +124,7 @@ export function ShopRoutes() {
     path: 'src/cart/CartContext.tsx',
     content: `import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 type CartItem = { id: string; name: string; price: number };
 type Cart = { items: CartItem[]; add: (item: CartItem) => void };
@@ -141,7 +151,7 @@ export function useCart(): Cart {
 
 export function CartBadge() {
   const { items } = useCart();
-  return <a href="/cart">Cart: {items.length}</a>;
+  return <Link to="/cart">Cart: {items.length}</Link>;
 }
 
 export function CartPage() {
@@ -221,14 +231,19 @@ export function useProducts(): Product[] {
   },
   {
     path: 'src/cart/CartContext.test.tsx',
-    content: `import { render, screen } from '@testing-library/react';
+    content: `// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { expect, it } from 'vitest';
 import { CartBadge, CartProvider } from './CartContext';
 
 it('shows the number of items in the cart', () => {
   render(
-    <CartProvider>
-      <CartBadge />
-    </CartProvider>,
+    <MemoryRouter>
+      <CartProvider>
+        <CartBadge />
+      </CartProvider>
+    </MemoryRouter>,
   );
   expect(screen.getByText('Cart: 0')).toBeTruthy();
 });

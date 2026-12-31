@@ -127,17 +127,17 @@ export const r01Lesson: Lesson = {
     {
       tool: 'React DevTools picker',
       steps: [
-        'Open React DevTools, select the Components tab and click the picker, then click the Cart badge on screen.',
+        'This demo shows the Shop files as text, so there is no badge to click here. In a running project, open React DevTools, select the Components tab and click the picker, then click the badge on screen.',
         'The tree selects the component that rendered the element you clicked; read its name in the panel.',
-        'Look for the owner above it (the header or the routes component): that is where the component is placed, and usually where its import comes from.',
+        'Look above it in the tree for your own components (in the Shop, CartProvider and ShopRoutes): one of them places the badge, and its file usually has the import.',
       ],
     },
     {
       tool: 'React DevTools "rendered by"',
       steps: [
-        'Select the component in the Components tree and read the "rendered by" chain above the hooks panel.',
-        'Walk up the chain until a component name matches a file you have already opened while reading the project.',
-        'That step names the import that leads to the component file, which is faster than searching the whole repository.',
+        'In a running project, select the component in the Components tree and read the "rendered by" list in the side panel, below the props and hooks.',
+        'Walk up the list until a component name matches a file you have already opened while reading the project.',
+        'That file imports the next component on the way down, which is faster than searching the whole repository.',
       ],
     },
     {
@@ -163,9 +163,9 @@ export const r01Lesson: Lesson = {
   },
   review: [
     {
-      snippet: `src/App.tsx:3:        import { ShopRoutes } from './routes';
-src/archive/OldCartWidget.tsx:5: export function OldCartWidget() {
-src/cart/CartContext.tsx:39:   export function CartBadge() {`,
+      snippet: `$ grep -rn "cart" src
+src/archive/OldCartWidget.tsx:1: // An old cart widget from before the rewrite. ...
+src/cart/CartContext.tsx:21:    const cart = useContext(CartContext);`,
       question:
         'A teammate greps for "cart" and opens the first match, src/archive/OldCartWidget.tsx. Why is that not the badge on screen?',
       choices: [
