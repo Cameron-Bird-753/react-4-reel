@@ -19,7 +19,8 @@ function Plain() {
         Requests over a network are the same. When some code asks a service for an answer,
         the answer arrives later, and each request takes its own time. A request sent
         first can come back last. Code that assumes &quot;sent first = arrives
-        first&quot; shows the wrong answer about half the time.
+        first&quot; can then show the wrong answer. With Random delays, this demo&apos;s Bad
+        version does so about half the time.
       </p>
       <p>
         The demo sends two requests right after each other: one for red, one for blue. The
@@ -109,16 +110,16 @@ export const b04Lesson: Lesson = {
     {
       tool: 'Network',
       steps: [
-        'Open the browser DevTools and select the Network tab, then throttle the connection so one response is slow.',
-        'Select the Bad variant, set Delays to "First request slower" and click "Pick red, then blue".',
-        'Read the request list: the red request finishes after the blue one even though it was sent first. The response order follows the delays, not the request order.',
+        'This demo simulates its requests with fakeApi (a timer), so the Network tab lists nothing for them. Use it on a real app that sends requests.',
+        'Here, select the Bad variant, set Delays to "First request slower", click "Pick red, then blue" and read the demo log: red is sent first and arrives last.',
+        'In a real app, open the Network tab, throttle the connection and read the request list the same way: the response order follows how long each request takes, not the order they were sent in.',
       ],
     },
     {
       tool: 'Console',
       steps: [
-        'Add a temporary console.log with a timestamp on each side of await in the demo, or read the times the log already prints.',
-        'The Console prints "sent red" and "sent blue" before either answer arrives, then the answers in the order their delays finish.',
+        'This demo writes nothing to the Console; read the times its own log prints. In your own code, add a temporary console.log with a timestamp on each side of await.',
+        'Both "sent" lines appear before either answer arrives, then the answers appear in the order their delays finish.',
         'The timestamps show that the second answer can carry data for the first request.',
       ],
     },

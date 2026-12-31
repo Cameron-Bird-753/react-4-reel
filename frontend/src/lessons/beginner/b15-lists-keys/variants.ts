@@ -73,7 +73,7 @@ export const randomKeysVariant: Variant = {
   label: 'random keys',
   kind: 'bad',
   summary:
-    'Every row gets key={Math.random()}, a new value on every render. Type one character in a note or in the filter: React throws all the rows away and builds new ones, so the input loses focus after a single keystroke.',
+    'Every row gets key={Math.random()}, a new value on every render. Type one character in a note: React throws all the rows away and builds new ones, so the note input loses focus after a single keystroke. Typing in the filter rebuilds the rows too.',
   Demo: RandomKeys,
   source: randomKeysSource,
   highlights: [

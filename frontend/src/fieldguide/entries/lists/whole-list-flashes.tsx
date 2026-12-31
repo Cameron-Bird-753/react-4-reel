@@ -20,7 +20,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select the Bad "random keys" variant and watch the DOM panel while typing: every row flashes as removed and added on each keystroke.',
             'Compare with the Bad "index keys" variant: no row is removed after a sort, because React matches the positions.',
-            'Select the Good variant: sorting moves the rows and nothing flashes.',
+            'Select the Good variant and sort: the panel logs only the moved rows as removed and added, which is how a move shows up there. Their text does not change, and typing in a note adds or removes no rows.',
           ],
         },
         {

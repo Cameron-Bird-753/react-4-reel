@@ -26,9 +26,10 @@ function Plain() {
       <p>
         The Good order adds up Tea, Bread and Jam and shows 9.00. It also loads its price
         list with a request: the status line says &quot;loading...&quot; and then
-        &quot;loaded at N ms&quot;, and every click writes one line to the Console and one
-        to the log on the page. The Bad &quot;typo&quot; version has one wrong id, so
-        &quot;Add Jam&quot; throws an error; the demo catches it and puts the Console text
+        &quot;loaded at N ms&quot;. Every Add click writes one line to the Console and one
+        to the log on the page. Load prices writes a line when it sends the request and
+        another when the answer is used; an ignored answer is noted only in the log on the
+        page. The Bad &quot;typo&quot; version has one wrong id, so &quot;Add Jam&quot; throws an error; the demo catches it and puts the Console text
         in a box. The Bad &quot;stale&quot; version is clicked twice: the first answer that
         arrives sets the price list, and the second answer is ignored.
       </p>
@@ -158,8 +159,8 @@ export const b06Lesson: Lesson = {
       steps: [
         'Open DevTools and select Console, then set the Bad typo variant and click "Add Jam".',
         'The demo shows its own box; in a real app the same message would appear as a red line: "Uncaught TypeError: Cannot read properties of undefined (reading \'price\')".',
-        'Click the file:line link at the right end of that line; Sources opens the Bad file on the line that threw.',
-        'On the Good variant, click "Add Tea": a "[b06 good] add Tea: 3" line appears in the Console and in the log on the page, in the same order.',
+        'In a real app, click the file:line link at the right end of that red line to open Sources on the line that threw. This demo catches the error, so here the Console shows only the "[b06 bad] add jamm" line.',
+        'On the Good variant, click "Add Tea": a "[b06 good] add Tea: 3" line appears in the Console, and the log on the page gains "Add Tea: 3 added to the order".',
       ],
     },
     {
@@ -167,7 +168,7 @@ export const b06Lesson: Lesson = {
       steps: [
         'Open Sources, find the Bad demo file and click the line number at `const price = product.price;` to set a breakpoint.',
         'Click "Add Jam": the page pauses before the line runs. The Scope pane lists productId as "jamm" and product as undefined.',
-        'Press "Step over" once: the next line throws, and the Console shows the error at the same line. Removing the breakpoint lets the page continue.',
+        'Press "Step over" once: that line throws and execution jumps to the catch block. Because the demo catches the error, the Console shows no red line; the box on the page shows the message. Remove the breakpoint and resume to let the page continue.',
       ],
     },
     {
@@ -182,8 +183,8 @@ export const b06Lesson: Lesson = {
       tool: 'Stack trace: read top-down',
       steps: [
         'In the Bad typo demo, read the first line of the box: it names the error and the property that was read, not the misspelled id.',
-        'Read the stack lines under it from the top: the first frame is inside addItem in your own file, so start there; frames below it are React and the browser dispatching the click.',
-        'Stop at the first frame that names your file. That is the line you can fix; the frames above it only say how the code was reached.',
+        'Read the stack lines under it from the top: the first frame is inside addItem in your own file, so start there; below it are the onClick line in the same file and then React dispatching the click. The line numbers in the box count lines in the code the browser runs, not in the code viewer, so find the statement `const price = product.price;` by its text.',
+        'Stop at the first frame that names your file. That is the line you can fix; the frames below it only say how the code was reached.',
       ],
     },
   ],

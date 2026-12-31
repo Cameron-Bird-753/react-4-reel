@@ -24,7 +24,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Reproduce the error and read the component stack under it to the first frame in your own code. When a component is called as a plain function, that frame is its caller, not the component whose code you are reading.',
             'The error box names the hook change: "Rendered more hooks than during the previous render." The count changed because the called function\'s useState ran in the caller\'s render.',
-            'Open React DevTools > Components: there is no component for the called function. The caller\'s Hooks panel gains the extra hook, which is what React compares between renders.',
+            'Open React DevTools > Components: there is no component for the called function. The render fails before the Hooks panel can show the extra hook; the Console warning lists the caller\'s hooks in the previous and the next render.',
           ],
         },
         {

@@ -33,7 +33,7 @@ const entry: FieldGuideEntry = {
           ],
         },
       ],
-      fix: 'Pick one kind of input and keep it for the component’s lifetime. For a controlled field, start the state with an empty string (useState("")) or null and always pass value plus onChange. For an uncontrolled field, use defaultValue and do not pass value later. Reset the state to a string (not undefined) when the form is cleared.',
+      fix: 'Pick one kind of input and keep it for the component’s lifetime. For a controlled field, start the state with an empty string (useState("")), keep it a string (value={null} counts as uncontrolled) and always pass value plus onChange. For an uncontrolled field, use defaultValue and do not pass value later. Reset the state to a string (not undefined) when the form is cleared.',
     },
   ],
   concepts: ['data-flow'],

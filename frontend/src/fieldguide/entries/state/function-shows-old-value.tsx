@@ -21,7 +21,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Sources',
           steps: [
-            'Open the page with DevTools Sources, find the function, and set a breakpoint by clicking the line number inside it.',
+            'Open the page with DevTools Sources, find the function, and click the number of a line inside it to set a breakpoint. If the whole function is on one line, also turn on the inline marker inside its body and turn the first one off.',
             'Do the action that changes the value and click the button that calls the function: the browser pauses inside it.',
             'Read the Scope pane and open its "Closure" section: it lists the captured name and the old value, while the object or state around it already shows the new value.',
           ],

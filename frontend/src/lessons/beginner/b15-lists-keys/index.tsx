@@ -98,8 +98,8 @@ function WhatBreaks() {
         Select the Bad &quot;random keys&quot; variant and type one character
         in a note field. The field loses focus after that character, and in the
         DOM panel every row flashes as removed and added. Typing in the filter
-        has the same effect: the rows are all rebuilt, so any note input loses
-        focus.
+        rebuilds all the rows too; the filter field itself keeps focus, because it
+        is outside the list.
       </p>
       <p>
         Why: <code>key={'{Math.random()}'}</code> produces a different value on
@@ -142,8 +142,8 @@ export const b15Lesson: Lesson = {
     {
       tool: 'DOM panel: added / removed rows',
       steps: [
-        'Select the Good variant and type a note, then press "Sort by price": the DOM panel shows the rows moving, not being removed and added.',
-        'Switch to the Bad "random keys" variant, open the DOM panel and type one character in a note: every row flashes red and green as React removes the old nodes and adds new ones.',
+        'Select the Good variant, type a note in Tea Tin and press "Sort by price": the DOM panel logs whole <li> rows as removed and added, which is how a move shows up there. No text inside a row changes, and the note travels with Tea Tin.',
+        'Switch to the Bad "random keys" variant, open the DOM panel and type one character in a note: the log lists every row as removed and added, and the new rows flash green, because React removes the old nodes and adds new ones.',
         'Compare with the Bad "index keys" variant after a sort: no row is added or removed, because React remains convinced the positions are the same rows.',
       ],
     },
@@ -236,6 +236,6 @@ export const b15Lesson: Lesson = {
     inspect:
       'In React DevTools, select a row before and after "Sort by price": the key stays 0, 1 or 2 while the product heading changes. In the DOM panel no row is removed or added, which shows React reused the same nodes. The note text lives in an uncontrolled input, so it stays with the DOM node, not with the product data.',
     hypothesis:
-      'Hypothesis: the note moves because the key is the row position, not the product. Change only the key to key={product.id}, reproduce the sort, and the note stays with Tea Tin; the DOM panel now shows the row moving instead of the position being reused.',
+      'Hypothesis: the note moves because the key is the row position, not the product. Change only the key to key={product.id}, reproduce the sort, and the note stays with Tea Tin; the DOM panel now logs whole rows moving (removed and added back) instead of the text inside them changing.',
   },
 };

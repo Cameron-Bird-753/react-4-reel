@@ -1,7 +1,7 @@
 // Lesson b12, Bad variant: "Add todo" pushes into the array that is already in
 // state and then sets the same array again. React compares the new value with
-// the old one, sees the same array, and does not render: the list on screen
-// never shows the new item (docs/architecture/lessons-m6-spec.md section b12;
+// the old one, sees the same array, and does not render: the new item shows
+// only when something else causes a render (docs/architecture/lessons-m6-spec.md section b12;
 // docs/architecture/lesson-spec.md sections 5 and 11). Typed TypeScript: typed
 // props, no `any`.
 import { useState } from '@lab/react';

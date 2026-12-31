@@ -13,9 +13,9 @@ function Plain() {
       <p>
         This page is a workshop for one small piece of code. On the left you see the
         code, read-only: you can select and scroll it, but you cannot type in it. The
-        switch above the code has two versions, Good and Bad. They are the same file
-        except for one line, and on the Bad version the &quot;Diff vs Good&quot; button
-        marks the lines that differ.
+        switch above the code has two versions, Good and Bad. Apart from the comment at
+        the top, they differ in one line, and on the Bad version the &quot;Diff vs
+        Good&quot; button marks the lines that differ.
       </p>
       <p>
         On the right is the live demo: the component itself, running, with its own

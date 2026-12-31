@@ -62,7 +62,7 @@ export const calledAsFunctionVariant: Variant = {
   label: 'component called as a function',
   kind: 'bad',
   summary:
-    'The parent calls Counter({ label: "Cups" }) as a plain function, so the counter\'s useState belongs to the parent. "Show counter" adds a hook and "Hide counter" removes it; React stops with a hook-count error that the demo\'s error boundary shows while the page stays up.',
+    'The parent calls Counter({ label: "Cups" }) as a plain function, so the counter\'s useState belongs to the parent. "Show counter" would add a hook to the parent, so React stops on that first click with a hook-count error that the demo\'s error boundary shows while the page stays up.',
   Demo: ComponentCalledAsFunction,
   source: calledAsFunctionSource,
   highlights: [

@@ -23,7 +23,7 @@ const entry: FieldGuideEntry = {
           tool: "this entry's demo and the State tab",
           steps: [
             'Select "Bad: quantity stays a string": the total starts at "11" for a quantity of 1, because "1" + 1 joins.',
-            'Type 2: the total becomes "21", not 3.',
+            'Replace the 1 with 2: the total becomes "21", not 3.',
             'Open the State tab: the quantity hook holds the string "2", and the total is built from that string.',
           ],
         },

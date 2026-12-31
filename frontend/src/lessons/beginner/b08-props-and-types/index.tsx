@@ -114,8 +114,9 @@ function WhatBreaks() {
       <h3>Bad: a string price</h3>
       <p>
         Select the Bad variant. Both cards show &quot;12&quot; and the cart total shows{' '}
-        <code>01212</code>. Nothing throws and the Console is quiet. Open the Console and
-        type <code>typeof price</code> after selecting the card in React DevTools: it says{' '}
+        <code>01212</code>. Nothing throws and the Console is quiet. Select a card in React
+        DevTools, then type <code>typeof $r.props.product.price</code> in the Console
+        ($r is the selected component): it says{' '}
         <code>string</code>, even though the type promised a number.
       </p>
       <p>
@@ -159,20 +160,20 @@ export const b08Lesson: Lesson = {
       steps: [
         'Select the ProductCard in the Components tree and open its props panel.',
         'In the Good variant click "Apply 10% discount": the product prop shows a new object with price 9, and the parent\'s cart total shows 9.00 too.',
-        'In the Bad mutating variant click the discount and look at the props before and after the delivery-note toggle: the same object changes under the card, which is why the card looks updated without a render.',
+        'In the Bad mutating variant select the card, click the discount and type $r.props.product.price in the Console: the object already holds 9 while the card still shows 10.00. The card shows 9.00 only after the delivery-note toggle renders it again.',
       ],
     },
     {
-      tool: 'Console: typeof price',
+      tool: 'Console: typeof the price',
       steps: [
         'Select the Bad string-price variant, then select a ProductCard in React DevTools and inspect its props in the Console.',
-        'Type typeof price (or read the card\'s prop) and see "string"; the type said number.',
+        'Type typeof $r.props.product.price ($r is the component selected in React DevTools) and see "string"; the type said number.',
         'Check the total: adding 0 and two "12" strings produces "01212", the visible result of a value the checker never saw.',
       ],
     },
   ],
   versions: {
-    same: 'Props work the same in React 18 and 19: the parent passes values down, the child reads them, and neither version lets a child change the parent\'s data. React 19 removed the runtime propTypes checks for function components (they ran in development only), so this lesson relies on TypeScript, which checks the same labels before the code runs.',
+    same: 'Props work the same in React 18 and 19: the parent passes values down, the child reads them, and neither version lets a child change the parent\'s data. React 19 removed the runtime propTypes checks for all components (they ran in development only, and propTypes are now silently ignored), so this lesson relies on TypeScript, which checks the same labels before the code runs.',
     newIn19: false,
     source: [
       'https://react.dev/learn/passing-props-to-a-component',
@@ -230,7 +231,7 @@ const total = items.reduce((sum, item) => sum + item.price, 0);`,
     owner:
       'The product list and the cart total are owned by the ProductList component; the cards only receive the products and callbacks. Walk up from a card to ProductList, and look at where the products came from: a JSON.parse call at the top of the file.',
     inspect:
-      'Select a ProductCard in React DevTools and read its product prop; in the Console, typeof price says string although the type says number. In the Good variant the same prop is a number and the total is 9.00 after the discount.',
+      'Select a ProductCard in React DevTools and read its product prop; in the Console, typeof $r.props.product.price says string although the type says number. In the Good variant the same prop is a number and the total is 9.00 after the discount.',
     prevent:
       'Put a type at the data border: validate the value JSON.parse returns before it becomes a typed Product[], or keep the fixture typed in code and serialise it from there. Then a string price is a compile error or a failed check, not a total made of text.',
   },
