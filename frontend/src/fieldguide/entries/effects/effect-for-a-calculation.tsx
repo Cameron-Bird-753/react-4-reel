@@ -41,14 +41,14 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The effect reacts to an event instead of the event handler doing the work: a click sets a flag in state, an effect watches the flag and performs the action. The click now costs two renders, and React 19 StrictMode runs mount effects twice in development, so an effect that sends or logs can repeat the action.',
+        'The effect reacts to an event instead of the event handler doing the work: a click sets a flag in state, an effect watches the flag and performs the action. The click now costs two renders, and StrictMode runs mount effects twice in development, so an effect that sends or logs on mount repeats the action.',
       howToConfirm: [
         {
           tool: 'Timeline and the Console',
           steps: [
-            'Do one click and read the Timeline: render, commit, then the click handler sets the flag, then render, commit, then the effect performs the action.',
+            'Do one click and read the Timeline: the click handler only sets the flag (a setState line), then a render and a commit, and only then an effect run does the work.',
             'Put console.log at the top of the effect and click once: the action logs after the second commit, not inside the handler that knew the user acted.',
-            'Enable StrictMode: a mount effect that performs the action logs twice, while the click handler still runs once.',
+            'StrictMode does not double a click. It runs effects twice only on mount, so an effect that sends something as soon as the component appears sends it twice.',
           ],
         },
         {
