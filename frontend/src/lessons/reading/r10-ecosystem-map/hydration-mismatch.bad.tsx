@@ -8,14 +8,20 @@ import type { CSSProperties } from 'react';
 const SERVER_TIME = '7 Dec 2026, 09:00';
 const CLIENT_TIME = '7 Dec 2026, 09:01';
 
-// A representative development warning for React 19's hydration error #418
-// (https://react.dev/errors/418). The server text and the client text are the
-// part to compare; the advice lines are React's own list of causes.
+// The development message for React 19's hydration error #418
+// (https://react.dev/errors/418), shortened. The server text and the client
+// text are the marked lines at the end; the list is React's usual causes.
 const HYDRATION_WARNING = `Hydration failed because the server rendered text didn't match the client.
 As a result this tree will be regenerated on the client.
 This can happen if a SSR-ed Client Component used:
-- Variable input such as Date.now() or Math.random() which changes each time it's called.
-- Date formatting in a user's locale which doesn't match the server.`;
+- A server/client branch \`if (typeof window !== 'undefined')\`.
+- Variable input such as \`Date.now()\` or \`Math.random()\` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+
+  <OrderTime>
+    <p>
++     ${CLIENT_TIME}
+-     ${SERVER_TIME}`;
 
 const PANELS_STYLE: CSSProperties = {
   display: 'grid',
@@ -94,9 +100,9 @@ export function HydrationMismatch() {
           <code>{HYDRATION_WARNING}</code>
         </pre>
         <p>
-          React names both texts in the first line, because that is what it compared while
-          taking over the server HTML. The list under it is the set of causes React looks for;
-          here the cause is variable input, <code>Date.now()</code> or a{' '}
+          The first line says what failed. The end of the message shows both texts as a diff:
+          the line marked + is what the browser rendered, the line marked - is what the
+          server sent. The list in between is React&apos;s usual causes; here the cause is variable input, <code>Date.now()</code> or a{' '}
           <code>new Date()</code> read during render. React then regenerates the tree on the client, so the server text
           is replaced: the user may see the page flicker or change a moment after it appears.
         </p>

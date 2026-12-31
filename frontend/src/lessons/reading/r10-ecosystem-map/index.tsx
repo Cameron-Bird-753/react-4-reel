@@ -80,8 +80,8 @@ function Technical() {
         <code>Date.now()</code>, <code>new Date()</code>, <code>Math.random()</code>, a
         browser-only check such as <code>typeof window !== &apos;undefined&apos;</code>,
         a <code>localStorage</code> read or a locale-dependent format. React compares
-        the text and warns; its development warning names the server text and the
-        client text, then regenerates the tree on the client. Passing the value in as a
+        the text and warns; its development message shows the client text (marked +)
+        and the server text (marked -), and React regenerates the tree on the client. Passing the value in as a
         prop or setting it in an effect after hydration makes the first client render
         match; <code>suppressHydrationWarning</code> hides the warning without making
         the texts agree.
@@ -125,8 +125,7 @@ function Technical() {
         </li>
         <li>
           <strong>Do the server and client first renders agree?</strong> Read the
-          hydration warning: it names both texts and the component stack that produced
-          them.
+          hydration warning: it shows both texts and the components around them.
         </li>
       </ul>
     </div>
@@ -162,7 +161,8 @@ function WhatBreaks() {
         a prop, or read it in an effect after hydration so the first render still shows
         the server value. Hiding the warning with{' '}
         <code>suppressHydrationWarning</code> only silences the message: React will not
-        patch the mismatched text, so the page can still change under the user.
+        patch the mismatched text, so the page keeps showing the server&apos;s value while
+        the component believes it rendered the client one.
       </p>
     </div>
   );
@@ -192,14 +192,14 @@ export const r10Lesson: Lesson = {
     {
       tool: 'The hydration warning in the Console',
       steps: [
-        'Read the warning from the top: the first line says the server and client renders did not match, and the next lines name the server text and the client text React compared.',
-        'Find the component in the component stack printed under the warning, then look in that component for a value read during render that depends on when or where it runs: a clock, a random number, window, localStorage or a locale format.',
+        'Read the message from the top: the first line says the server and client renders did not match, and the diff at the end shows the client text (marked +) and the server text (marked -).',
+        'Find the component in the tree shown around that diff, then look in that component for a value read during render that depends on when or where it runs: a clock, a random number, window, localStorage or a locale format.',
         'Compare the server value with the client value before editing. The fix makes the first client render equal to the server render: pass the value in, or set it in an effect after hydration; do not silence the warning.',
       ],
     },
   ],
   versions: {
-    same: 'React itself is the UI library in both versions; the build tool, framework, router, state library and fetching library are separate kinds around it, so reading a code base means separating React from those kinds. Hydration is also the same: the first client render must match the server HTML, and a mismatch still warns. React 19 lets a root report recoverable errors such as a hydration mismatch through onRecoverableError; the reading method does not change.',
+    same: 'React itself is the UI library in both versions; the build tool, framework, router, state library and fetching library are separate kinds around it, so reading a code base means separating React from those kinds. Hydration is also the same: the first client render must match the server HTML, and a mismatch still warns. In both versions a root can report recoverable errors such as a hydration mismatch through onRecoverableError; React 19 adds the + and - diff to the message.',
     changed: {
       r18: 'React 18 has no stable Server Components API in React itself: the pattern existed in preview packages, so a stable app either used a framework’s own implementation or did not have Server Components.',
       r19: 'React 19 makes Server Components and Server Functions (the feature formerly called Server Actions) stable in React itself. A framework or bundler is still needed to build and run the server parts, and a \u2018use client\u2019 directive marks where the browser code starts.',
@@ -256,6 +256,6 @@ export const r10Lesson: Lesson = {
     describe:
       'Describe: write what the user sees as a sentence ("the page shows a time, then changes a moment after it appears") and note the two texts the Console warning names, the URL that was server-rendered, and the action that started the render.',
     locate:
-      'Locate: find the component in the component stack under the hydration warning, then compare the server text and the client text it names. In that component, look for a value read during render that depends on the environment: a clock, a random number, window, localStorage or a locale-dependent format.',
+      'Locate: find the component in the tree the hydration message shows, then compare the server text and the client text it shows. In that component, look for a value read during render that depends on the environment: a clock, a random number, window, localStorage or a locale-dependent format.',
   },
 };

@@ -18,16 +18,16 @@ const entry: FieldGuideEntry = {
         {
           tool: 'The hydration warning in the Console',
           steps: [
-            'Open the server-rendered page with the development build and read the first line of the warning: it names the server text and the client text React compared.',
-            'Search the component named in the component stack under the warning for a clock read (new Date(), Date.now()), Math.random() or a locale or time-zone format.',
+            'Open the server-rendered page with the development build and read the hydration message: the diff at its end marks the client text with + and the server text with -.',
+            'Search the component shown around that diff for a clock read (new Date(), Date.now()), Math.random() or a locale or time-zone format.',
             'Reload at a different moment or in a different time zone: if the server and client texts move apart again, the rendered value depends on when or where it runs.',
           ],
         },
         {
           tool: 'Sources: a breakpoint in the component render',
           steps: [
-            'Set a breakpoint on the line that calculates the value, then reload the page with the debugger open.',
-            'Compare the value in the Scope pane on the server render with the value on the first client render; a different clock reading or locale is the cause.',
+            'Set a breakpoint on the line that calculates the value, then reload the page with DevTools open: it pauses on the browser render, not on the server one.',
+            'Compare the value in the Scope pane on the first client render with the text in the server HTML (Network tab, the page response); a different clock reading or locale is the cause.',
           ],
         },
       ],
@@ -40,7 +40,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'The hydration warning in the Console',
           steps: [
-            'Read the warning and the component stack: the component that produced the mismatched text is named there.',
+            'Read the hydration message: the tree around the + and - lines names the component that produced the mismatched text.',
             'Search that component for window, localStorage, navigator or document in the render path; a check that returns a different branch in the browser is the cause.',
           ],
         },
