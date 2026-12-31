@@ -96,17 +96,21 @@ function WhatBreaks() {
     <div>
       <h3>Bad: tangled component</h3>
       <p>
-        The reader sees a component that looks ordinary: the cart list, a coupon input, a
-        total and a Remove button. The reader&apos;s checklist runs the six questions and
-        &quot;Show findings&quot; marks three problems.
+        The demo shows the code of a component that looks ordinary: a cart list, a coupon
+        input, a total and a Remove button. The code is text and does not run, so what
+        follows is what reading it tells you. Run the six questions, then &quot;Show
+        findings&quot; marks three problems.
       </p>
       <h4>Finding 1: derived value out of sync</h4>
       <p>
         Click &quot;Show findings&quot; and the first finding says the total is stored in
         state and synced by an effect. The total is computed from <code>props.items</code>{' '}
-        and then written with <code>setTotal</code>; the first render shows the old total
-        and a second render follows the effect. Why: a calculated value has two owners once
-        it is copied into state, and the effect exists only to keep the copies equal.
+        and the coupon and then written with <code>setTotal</code>; the first render shows
+        the old value (0 on mount) and a second render follows the effect. It gets worse
+        after Remove: the handler changes the same array, the effect sees no new{' '}
+        <code>props.items</code>, and the old total stays on screen. Why: a calculated value
+        has two owners once it is copied into state, and the effect only keeps the copies
+        equal when its dependencies change.
       </p>
       <h4>Finding 2: handler mutates props</h4>
       <p>
@@ -152,9 +156,9 @@ export const r02Lesson: Lesson = {
     {
       tool: 'React DevTools > Components > hooks list',
       steps: [
-        'Select CartPanel in React DevTools and read the Hooks panel from top to bottom: the hook order matches the state and effect parts you marked in the file.',
-        'Watch the hook values while you change the coupon or remove an item: an items hook and a total hook that update in separate renders show the derived value kept in state.',
-        'Read a good version with no total hook: the value changes with items in the same render because it is calculated from them, not synced to them.',
+        'The CartPanel in this demo is text and does not run. In your own running app, select the component in React DevTools and read the Hooks panel from top to bottom: it follows the order of the hooks in the file.',
+        'Change the data and watch the values: a total that sits in its own state hook, next to the data it is calculated from, is a second copy. If it stays old after the data changed, look for a mutation.',
+        'A good version has no total hook: the value is calculated during render, so it cannot fall behind.',
       ],
     },
   ],
@@ -186,7 +190,7 @@ useEffect(() => {
   setRemovedId(id);
 }`,
       question:
-        'Removing an item sometimes changes the parent list even though the parent never updated its state. Which question catches it?',
+        'Removing an item changes the parent list even though the parent never updated its state. Which question catches it?',
       choices: [
         'Who owns this? The handler mutates the items prop instead of calling onRemove, which the owner supplies to change its state',
         'Could this be calculated? The findIndex result should be in state',
@@ -208,8 +212,8 @@ useEffect(() => {
   // owner, then test the smallest change.
   troubleshooting: {
     inspect:
-      'At CartPanel, read the hooks before and after removing an item: items and total are two values, and total changes one render after items. In the Timeline the setTotal line comes after the render that showed the old total.',
+      'Follow total through the code: items is a prop, total is a separate state value, and only the effect writes it. handleRemove changes the items array in place, so [props.items, coupon] does not change, the effect does not run again and total keeps its old value.',
     hypothesis:
-      'Delete the total state and the effect, then calculate const total = items.reduce(...) during render. Repeat the same remove: total is correct in the first render and one render disappears. Then call onRemove instead of mutating items, and compare the list length with > 0.',
+      'Delete the total state and the effect, then calculate the total during render from items and the coupon. A remove then shows the right total in the same render, and the extra render disappears. Then call onRemove instead of mutating items, and compare the list length with > 0.',
   },
 };

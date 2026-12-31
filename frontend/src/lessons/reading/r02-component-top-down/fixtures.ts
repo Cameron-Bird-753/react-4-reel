@@ -38,7 +38,7 @@ export function CartPanel({ items, status, onRemove }: CartPanelProps) {`,
     question: 'Who owns this?',
     colour: '#8a5a2b',
     code: `  const [coupon, setCoupon] = useState('');
-  const [removingId, setRemovingId] = useState<string | null>(null);`,
+  const [removedId, setRemovedId] = useState<string | null>(null);`,
   },
   {
     id: 'derived',
@@ -68,7 +68,7 @@ export function CartPanel({ items, status, onRemove }: CartPanelProps) {`,
     question: 'What state does this change?',
     colour: '#9a5a1a',
     code: `  function handleRemove(id: string) {
-    setRemovingId(id);
+    setRemovedId(id);
     onRemove(id);
   }
 
@@ -99,13 +99,13 @@ export function CartPanel({ items, status, onRemove }: CartPanelProps) {`,
           ))}
         </ul>
       )}
-
+      <p>Total: {total.toFixed(2)}</p>
       <label>
         Coupon
         <input value={coupon} onChange={handleCoupon} />
       </label>
 
-      {removingId !== null && <p>Removing {removingId}...</p>}
+      {removedId !== null && <p>Removed {removedId}</p>}
     </section>
   );
 }`,
@@ -135,9 +135,9 @@ export function CartPanel(props: CartPanelProps) {
   const [removedId, setRemovedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const nextTotal = props.items.reduce((sum, item) => sum + item.price, 0);
-    setTotal(nextTotal);
-  }, [props.items]);
+    const subtotal = props.items.reduce((sum, item) => sum + item.price, 0);
+    setTotal(coupon === 'SAVE10' ? subtotal * 0.9 : subtotal);
+  }, [props.items, coupon]);
 
   function handleRemove(id: string) {
     const index = props.items.findIndex((item) => item.id === id);
@@ -190,8 +190,8 @@ export const TANGLED_FINDINGS: readonly TangledFinding[] = [
     title: 'Derived total is stored in state and synced by an effect',
     question: 'Could this be calculated?',
     detail:
-      'The total is computed from props.items, then written back to state by an effect. The first render shows the old total, a second render follows the effect, and the two copies can disagree.',
-    fix: 'Calculate the total during render with const total = props.items.reduce(...). Delete the total state and the effect that writes it.',
+      'The total is computed from props.items and the coupon, then written back to state by an effect. The first render shows the old value (0 on mount) and a second render follows the effect. After a remove it stays wrong: the handler changes the same array, so [props.items, coupon] looks unchanged and the effect does not run again.',
+    fix: 'Calculate the total during render from props.items and the coupon. Delete the total state and the effect that writes it.',
   },
   {
     id: 'prop-mutation',
@@ -206,7 +206,7 @@ export const TANGLED_FINDINGS: readonly TangledFinding[] = [
     title: 'The list hides an && whose left side is a number',
     question: 'What is shown when empty / loading / error?',
     detail:
-      'props.items.length && (...) renders the left side when the array is empty, so a 0 appears where the list should be. The empty state is hidden behind it.',
+      'props.items.length && (...) renders the left side when the array is empty, so a 0 appears where the list should be, and the component has no empty message at all.',
     fix: 'Compare explicitly: props.items.length > 0 && (...), or use a ternary that renders the empty message.',
   },
 ];
