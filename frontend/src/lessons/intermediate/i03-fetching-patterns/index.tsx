@@ -91,7 +91,9 @@ function WhatBreaks() {
         Why: each part runs its own effect and calls the service itself. Nothing is
         shared, so the same catalogue page leaves three times, a failure of one part is
         invisible to the others, and the page needs three separate loading and error
-        states. The Network tab shows the same path in three rows for one visit.
+        states. In a real app the Network tab would show the same path in three rows for
+        one visit; this demo's service is simulated, so no row appears there and the
+        &quot;Requests&quot; line does the counting.
       </p>
 
       <h3>Bad: no retry, no error state</h3>
@@ -134,19 +136,19 @@ export const i03Lesson: Lesson = {
   whatBreaks: WhatBreaks,
   spotIt: [
     {
-      tool: 'Network tab (duplicate requests)',
+      tool: 'Requests line and Network tab (duplicate requests)',
       steps: [
-        'Open the Network panel, clear it, and reload the demo page once.',
-        'In the fetch-per-component variant the same request path appears three times; in the Good variant it appears once per load, and a retry adds one more row after the first row fails.',
-        'Sort the rows by start time: three rows that start together and end at different times mean three parts each own a request.',
+        'The service in this demo is simulated with a timer, so the Network panel shows no rows for it; count with the "Requests" line in the demo.',
+        'The line reaches 3 in the fetch-per-component variant and stays at 1 for a successful load in the Good variant; "Fails once, then retries" ends at 2 and "Fails every time" at 3.',
+        'In a real app, open the Network panel, clear it and reload: several rows for the same path that start together mean several parts each own a request.',
       ],
     },
     {
-      tool: 'Resources / Leaks tab',
+      tool: 'State & leaks tab',
       steps: [
-        'Watch the State & leaks panel while the page loads.',
-        'A reader that owns a request shows it as an alive "request" resource; three alive requests for the same path are three separate owners.',
-        'After a retry, the failed attempt stops and the next attempt is a new resource, so a row that stays alive with three others is the one that needs a cache.',
+        'Watch the State & leaks panel while the page loads: a pending request is listed as an alive "request" resource with the component that started it, and leaves the list when it is answered.',
+        'Three alive requests for the same path in the fetch-per-component variant are three separate owners; the Good variant has one.',
+        'The retry attempts of the Good variant are sent from a timer and are not listed there, so count them with the "Requests" line.',
       ],
     },
     {
@@ -154,7 +156,7 @@ export const i03Lesson: Lesson = {
       steps: [
         'Select the fetch-per-component variant and read the Timeline from the mount lines down.',
         'Each part runs its effect and then starts its own request, so three request resources appear, one per component.',
-        'In the Good variant the first reader starts the request and the other two read the same promise; only one request resource appears, and a retry appears only after the first attempt has stopped.',
+        'In the Good variant the first reader starts the request and the other two read the same promise; only one request resource appears. Retries add no resource line; the "Requests" line counts them.',
       ],
     },
   ],
@@ -200,7 +202,7 @@ function usePage(path: string) {
   return page;
 }
 
-// The caller renders <p>{page.title}</p> and nothing else.`,
+// The caller renders <p>{page?.title}</p> and nothing else.`,
       question: 'The network is briefly down when the page mounts. What does the learner see, and what is missing?',
       choices: [
         'Nothing: the promise rejects unhandled, there is no retry, no error state and no loading state',
@@ -224,7 +226,7 @@ function usePage(path: string) {
     describe:
       'Describe: expected one shared load and a clear state; actual, in the fetch-per-component variant, the "Requests" line reaches 3 and three loading lines appear before the parts fill in one by one. In the no-retry variant the list is empty and no line explains why.',
     order:
-      'Order: mount the demo and read the Timeline. In the fetch-per-component variant each component runs its effect and then starts a request, so three request resources start together and stop at different times. In the Good variant the first reader starts one request and the other two join the same promise; a retry appears only after the first attempt has stopped.',
+      'Order: mount the demo and read the Timeline. In the fetch-per-component variant each component runs its effect and then starts a request, so three request resources start together and stop at different times. In the Good variant the first reader starts one request and the other two join the same promise; retries add no new resource line, the "Requests" line counts them.',
     prevent:
       'Prevent: give the request one shared owner (a cache module keyed by the path) and let every reader join its promise; keep loading, error and data as separate states; retry with backoff and drop a failed cache entry. A test that counts requests for one page (the i03 demo tests do) fails before three readers can each send one.',
   },
