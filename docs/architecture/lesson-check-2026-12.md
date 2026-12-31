@@ -13,6 +13,8 @@ This batch covers beginner lessons b01-b10 only.
 | b07 | yes | The hook error fires on the first "Show counter" click; the counter never appears. | yes |
 | b08 | yes | `typeof price` does not read the prop; a mutated card was said to look updated without a render; React 19 dropped propTypes checks for all components, not only function components. | yes |
 | b09 | yes | Text said props pass a copy and do not share the value. | yes |
-| b10 | yes | Open: the Good variant's state initializer changes a module counter, so it is not pure (StrictMode skips ticket numbers), in a lesson about pure rendering. A code comment said the initializer runs once per mount. | comment: yes, demo: no |
+| b10 | yes | The Good variant's state initializer changed a module counter, so it was not pure (StrictMode skipped ticket numbers), in a lesson about pure rendering. | yes |
+
+Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-appear and hooks-count-changed repeated errors found in b03, b04, b07 and b08; fixed too.
 
 React DevTools was not installed in the test browser, so steps that use it were not exercised.
