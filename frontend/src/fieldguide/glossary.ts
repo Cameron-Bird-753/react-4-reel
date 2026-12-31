@@ -433,7 +433,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Component stack',
     plain: 'The list of React components an error passed through, from the component that failed up to the top of the page.',
     technical:
-      'The component tree React prints with an error it caught while rendering: entries name a component and its source location, from the failed component up through its parents, and they are separate from the JavaScript call stack.',
+      'The component tree React reports for an error thrown while rendering (React 19 passes it as info.componentStack; React 18 also printed it in the Console): entries name a component and its source location, from the failed component up through its parents, and they are separate from the JavaScript call stack.',
   },
   primitive: {
     term: 'Primitive',

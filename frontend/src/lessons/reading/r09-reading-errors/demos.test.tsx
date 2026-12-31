@@ -75,7 +75,7 @@ it('the Bad viewer shows the library-frame dead end beside the right frame', asy
   expect(
     within(deadEnd).getByRole('heading', { name: 'The library-frame dead end' }),
   ).toBeDefined();
-  expect(within(deadEnd).getAllByText(/react-dom\.(development|production)\.js/).length).toBeGreaterThan(0);
+  expect(within(deadEnd).getAllByText(/react-dom_client\.js|index-Bq3xK2Za\.js/).length).toBeGreaterThan(0);
   expect(
     within(deadEnd).getByText(/ProductCard at Shop\.tsx:18:24/),
   ).toBeDefined();
