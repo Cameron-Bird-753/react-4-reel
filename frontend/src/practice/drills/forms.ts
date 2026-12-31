@@ -7,7 +7,7 @@ const drills: Drill[] = [
     id: 'forms-number-string',
     entryId: 'number-input-gives-string',
     snippet: `function Quantity() {
-  const [qty, setQty] = useState(0);
+  const [qty, setQty] = useState<number | string>(0);
 
   return (
     <input

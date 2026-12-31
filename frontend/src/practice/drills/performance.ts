@@ -53,7 +53,7 @@ function List({ items }: { items: Item[] }) {
       'The input must be uncontrolled.',
     ],
     answer: 0,
-    why: 'The filter itself is cheap compared with mounting thousands of DOM rows on each keystroke. Render only the visible window (virtualize) or few enough rows, and keep the filter result memoized for the current query.',
+    why: 'The filter itself is cheap compared with rendering and updating thousands of DOM rows on each keystroke. Render only the visible window (virtualize) or few enough rows, and keep the filter result memoized for the current query.',
   },
 ];
 

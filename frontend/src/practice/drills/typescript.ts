@@ -47,7 +47,7 @@ const [state, setState] = useState<State>({
       'loading must be a string instead of a boolean.',
     ],
     answer: 2,
-    why: 'With three independent optional fields every combination type-checks, so nothing stops a render from showing contradictory states. Use a discriminated union (idle | loading | success | error) or useReducer and set one state at a time.',
+    why: 'With three independent fields every combination type-checks, so nothing stops a render from showing contradictory states. Use a discriminated union (idle | loading | success | error) or useReducer and set one state at a time.',
   },
 ];
 

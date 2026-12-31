@@ -14,15 +14,15 @@ const drills: Drill[] = [
     </form>
   );
 }`,
-    question: 'What will a screen reader announce for the search field?',
+    question: 'What is wrong with the way the search field is labelled?',
     choices: [
-      'Search, because the placeholder becomes the accessible name.',
-      'The text of the Go button.',
-      'Nothing useful, because a placeholder is not a label; add a <label> or aria-label.',
-      'An error about the missing form action.',
+      'Nothing, because the placeholder is as good as a label.',
+      'The field takes its name from the text of the Go button.',
+      'It has only a placeholder: a weak fallback name that disappears on screen as soon as someone types; add a <label>.',
+      'A search field may not have a placeholder.',
     ],
     answer: 2,
-    why: 'A placeholder is a hint, not an accessible name, and it disappears as soon as the learner types. Give the input a visible <label> (or aria-label) so every screen-reader user hears what it is for.',
+    why: 'A placeholder is a hint. Browsers use it as the accessible name only when there is nothing better, and it is gone from view once the learner types. Give the input a visible <label> (or at least aria-label).',
   },
   {
     id: 'a11y-clickable-div',
