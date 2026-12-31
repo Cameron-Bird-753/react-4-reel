@@ -106,6 +106,10 @@ it('wraps long links in a how-to-confirm step', () => {
   expect(blockFor(css, '.entry-confirm')).toMatch(/overflow-wrap:\s*anywhere/);
 });
 
+it('wraps the long source links of a lesson', () => {
+  expect(blockFor(engineCss, '.version-sources')).toMatch(/overflow-wrap:\s*anywhere/);
+});
+
 it('puts the highlight note on its own row under its line', () => {
   expect(blockFor(engineCss, '.code-line')).toMatch(/flex-wrap:\s*wrap/);
 
