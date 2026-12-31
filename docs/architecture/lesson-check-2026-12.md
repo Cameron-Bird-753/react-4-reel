@@ -1,6 +1,6 @@
 # Lesson check, 2026-12
 
-The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i12.
+The batches so far cover beginner lessons b01-b20, intermediate lessons i01-i12 and advanced lessons a01-a06.
 
 | Lesson | Checked in browser | Problems found | Fixed |
 | --- | --- | --- | --- |
@@ -36,6 +36,12 @@ The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i
 | i10 | yes | React 19 and 18 Console output was misdescribed; "render errors are the only kind" a boundary sees; DevTools steps started from the unmounted widget; a Bad heading read like the Good variant; two code highlights were off. | yes |
 | i11 | yes | The bug never showed: the tooltip fitted above the message in both variants. The Good variant also read the parent ref before React attached it, so its first tooltip stayed in the wrong place. The heavy loop took about 10 ms (now about 300 ms here). A quiz answer claimed an endless render chain. A demo test did not wait for a passive effect. | yes |
 | i12 | yes | The Bad room list displayed the draft, so it had to re-render; the Profiler flamegraph was described as one row per commit (also in the glossary); Highlight updates and hook-list claims were wrong. Open: the Good chat has no reactions widget or draft-box button (the text now says so). | yes (the open item: no) |
+| a01 | yes | The Timeline writes the unmount line after the commit, not before the render; a view switch does not change the input, and a move shows the row as removed and added; the State tab keeps the unmounted note; a quiz choice said a new Panel was mounted. | yes |
+| a02 | yes | A review snippet built the style inside the row, so its question did not test what it asked; the compiler was called a React 19 feature; useMemo was said to save the work on every keystroke; Highlight updates and highlight-note wording. | yes |
+| a03 | yes | Cards show the value from one keystroke earlier, not "no filter"; the compiler does not cache each row of a .map(), and the ref render counters would make it skip the Good components; lint preset and lint step wording. Open: at 390px the page scrolls sideways by 321px (also before this check). | yes (the open item: no) |
+| a04 | yes | flushSync outside a handler was said to do nothing (the callback runs, it only does not flush); the scroll button renders twice against "once per action"; a review question did not say the values change. | yes |
+| a05 | yes | With the input in a transition (or fed a deferred value) fast typing loses letters, which the text called late or batched; the delay meter does not climb; the blocking filter commits twice per keystroke and there is no chart component to sort in the Profiler; async transitions need startTransition again after await. Open: at 390px the page scrolls sideways by 17px. | yes (the open item: no) |
+| a06 | yes | Network steps described requests the simulated service does not send (also in a12 and the suspends-forever entry); the loading line stays up, it does not keep coming back; React 19 sibling pre-warming was missing from the 18 vs 19 note. | yes |
 
 Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-appear and hooks-count-changed repeated errors found in b03, b04, b07 and b08; fixed too. For b13, the entries number-input-gives-string and uncontrolled-to-controlled were fixed as well.
 
@@ -48,3 +54,5 @@ i07-i12: React DevTools, the Memory and Performance panels and Sources breakpoin
 React DevTools was not installed in the test browser, so steps that use it were not exercised.
 
 b11-b15: DevTools panel steps (Elements, Accessibility pane, React DevTools, Lighthouse) were not clicked through; accessibility roles were read from Chrome's accessibility tree and the Lighthouse and lint claims checked against their documentation.
+
+a01-a06: React DevTools, the Performance panel and the browser Network panel were not clicked through; claims about them were checked by reading and, for requests, by the page's resource timing list. The React Compiler is not installed: compiler claims were checked with the compiler lint rules of eslint-plugin-react-hooks 7.1.1 (temporary config, not committed) and react.dev, not by compiling. React 18 was not run. The sandbox was not used and not every quiz or review snippet was run; the a05 deferred-input snippet was reproduced in the browser with an equivalent component. Typing was simulated with DevTools protocol key events. Open: lessons after a06 were not searched thoroughly for Network steps about simulated requests (a12 was fixed).
