@@ -32,7 +32,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'React DevTools Profiler',
           steps: [
-            'Record one keystroke in the Bad variant and open the commit: a single long render contains both the input and the list.',
+            'Record one keystroke in the Bad variant and open the first commit: one long render contains both the input and the list. A second long commit follows for the delay meter.',
             'Compare with the Good variant: the urgent commit is short and contains the input, and the list arrives in a separate background commit.',
           ],
         },
@@ -47,12 +47,12 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits, so a key pressed in that gap is added to the old text and earlier letters are lost.',
+        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits. A key pressed in that gap is added to the old text, and earlier letters are lost.',
       howToConfirm: [
         {
           tool: 'the demo on screen (lesson a05)',
           steps: [
-            'In the Bad "transition for the input" variant, type quickly: "Keystrokes delivered" counts every key while "Text in the box" loses letters, and the status line says "Input updating..." while it waits.',
+            'In the Bad "transition for the input" variant, press two or three keys almost at once: "Keystrokes delivered" counts every key while "Text in the box" loses letters, and the status line says "Input updating..." while it waits.',
             'Compare with the Good variant, where the same keystrokes appear in the box immediately.',
           ],
         },

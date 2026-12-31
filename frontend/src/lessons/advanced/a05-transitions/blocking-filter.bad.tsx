@@ -31,7 +31,7 @@ export function BlockingFilter() {
       <p>
         Type quickly in the filter. The character appears only after the whole
         chart list has been recomputed, so the box lags behind your fingers and
-        the delay meter shows that wait. The Timeline shows the input and the
+        the delay meter times one build. The Timeline shows the input and the
         chart in the same commit, then a second commit for the delay meter.
       </p>
       <label>

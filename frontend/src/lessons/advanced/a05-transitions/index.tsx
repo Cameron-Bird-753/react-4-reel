@@ -40,7 +40,7 @@ function Plain() {
         slow path, and its delay meter stays close to zero. The first Bad demo
         leaves everything on the fast path, so the chart blocks the letters. The
         second Bad demo marks the typing itself as work that can wait, which is
-        exactly backwards: type fast and some letters disappear.
+        exactly backwards: press keys almost at once and letters disappear.
       </p>
     </div>
   );
@@ -96,7 +96,7 @@ function Technical() {
       </p>
       <p>
         React 18 and React 19 share these rules. The visible difference is in
-        what a transition may start: React 18 accepts only a synchronous
+        what a transition may start: React 18 expects a synchronous
         function in <code>startTransition</code>, while React 19 also accepts an
         async function, the Actions model, for work such as an async request
         followed by a state update. Neither version turns a transition into a
@@ -132,10 +132,11 @@ function WhatBreaks() {
 
       <h3>Bad: transition for the input</h3>
       <p>
-        Select the Bad &quot;transition for the input&quot; variant and type
-        quickly. &quot;Keystrokes delivered&quot; counts every key, but
-        &quot;Text in the box&quot; ends up with letters missing: type
-        &quot;queue&quot; very fast and you may be left with only &quot;e&quot;.
+        Select the Bad &quot;transition for the input&quot; variant and press
+        two or three keys almost at once, faster than the chart can be rebuilt.
+        &quot;Keystrokes delivered&quot; counts every key, but &quot;Text in
+        the box&quot; ends up with letters missing: a very fast
+        &quot;queue&quot; can leave only &quot;e&quot;.
         The status line says &quot;Input updating...&quot; while the old text is
         still in the box. Type slowly, one letter at a time, and nothing is
         lost, so the bug is easy to miss.
@@ -188,7 +189,7 @@ export const a05Lesson: Lesson = {
       steps: [
         'Type quickly in the Good variant: the delay stays near zero and the chart list dims with an "updating..." note until it catches up.',
         'Type the same keys in the Bad "the blocking filter" variant: the delay reads about the time of one chart build (tens of milliseconds) on every keystroke.',
-        'In the Bad "transition for the input" variant, type fast and compare the keystroke count with the text in the box: the box ends up shorter, because the input itself is being deferred.',
+        'In the Bad "transition for the input" variant, press two or three keys almost at once and compare the keystroke count with the text in the box: the box ends up shorter, because the input itself is being deferred.',
       ],
     },
   ],

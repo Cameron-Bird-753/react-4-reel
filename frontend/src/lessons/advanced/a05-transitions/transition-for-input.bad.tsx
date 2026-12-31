@@ -25,11 +25,11 @@ export function TransitionForInput() {
     <div>
       <h3>Ops Dashboard: the filter box updated inside a transition</h3>
       <p>
-        Type quickly in the filter. The keystroke count moves at once, but the
-        text in the box waits for the transition. Until then React puts the old
-        text back, so a key pressed in that gap overwrites what you typed
-        before and the box shows less text than the count says. The slower the
-        chart, the easier this is to see.
+        Press two or three keys almost at once in the filter. The count moves
+        at once, but the text in the box waits for the transition. Until then
+        React puts the old text back, so a key pressed in that gap overwrites
+        what you typed before and the box shows less text than the count says.
+        The slower the chart, the easier this is to see.
       </p>
       <label>
         Filter chart rows

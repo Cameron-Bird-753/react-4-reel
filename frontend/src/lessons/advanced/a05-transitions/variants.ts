@@ -69,7 +69,7 @@ export const transitionForInputVariant: Variant = {
   label: 'transition for the input',
   kind: 'bad',
   summary:
-    'Type quickly: the keystroke count moves at once, but the text in the box falls behind and loses letters. The input\'s own state is inside a transition, which is meant for work that may wait.',
+    'Press two or three keys almost at once: the keystroke count moves at once, but the text in the box falls behind and loses letters. The input\'s own state is inside a transition, which is meant for work that may wait.',
   Demo: TransitionForInput,
   source: transitionInputSource,
   highlights: [
