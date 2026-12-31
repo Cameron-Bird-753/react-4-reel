@@ -202,7 +202,7 @@ function ProductList() {
     owner:
       'Owner: both values live in ShopPage, which calls useState for filter and selectedId. FilterBar, ProductList and DetailPane only receive props. If a child calls useState for the same value, that hook is a copy, not the owner.',
     inspect:
-      'Inspect: in React DevTools > Components select ShopPage and read filter and selectedId. Then select each child and compare its props with any hook of the same shape. In the Bad variants the child hook stays at its mount-time value while the prop moves on.',
+      'Inspect: in React DevTools > Components select ShopPage and read filter and selectedId. Then select each child and compare its props with any hook of the same shape. In the copied-filter variant the child hook stays at its mount-time value while the prop moves on; in the two-selections variant there is no selection prop at all: ProductList and DetailPane each have a selectedId hook of their own, and DetailPane\'s never changes.',
     prevent:
       'Prevent: keep one owner, calculate display values during render, and add a test that changes the filter and checks both the list and the detail pane. A review of every useState whose initial value is a prop catches this early.',
   },
