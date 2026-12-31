@@ -60,20 +60,25 @@ const GridRow = memo(function GridRow({ row, selected, onSelect }: GridRowProps)
 // is not run: the app has no compiler installed. The slots stand for the
 // compiler's cache, one per value it can remember between renders.
 const COMPILER_PICTURE = [
-  '// What the compiler would do to the grid on the left. This is text:',
+  '// What the compiler would do to the grid on the left. This is a sketch:',
   '// the compiler is not installed in this app, so nothing here runs.',
   '//',
-  '// It looks at every value and every piece of JSX a component returns',
-  '// and remembers the inputs each one reads:',
+  '// It remembers values and pieces of JSX together with the inputs each',
+  '// one reads:',
   '//   the filtered list  -> cached while the filter text is the same',
-  '//   a row\'s JSX       -> cached while that row and its selected flag',
-  '//                        are the same',
-  '//   the select handler -> cached while the values it reads are the same',
+  '//   the select handler -> one function; it only uses a state setter',
+  '//   the list of rows   -> one cache for the whole .map(), kept while',
+  '//                         the list and the selected row are the same',
+  '//',
+  '// It does not cache each pass of a .map() loop on its own, so when the',
+  '// list changes, every row element is new. Leaving single rows alone',
+  '// still needs memo on the row, as in the real code here.',
   '//',
   'function FilteredGrid() {',
-  '  const visible = cache(rows, filter);        // same list per filter',
-  '  const onSelect = cache(handler);            // same function per inputs',
-  '  return cache(<ul>{visible.map(Row)}</ul>);  // same JSX per inputs',
+  '  const visible = cache(filterRows(filter));    // per filter text',
+  '  const onSelect = cache(select);               // same function',
+  '  const rows = cache(visible.map(renderRow));   // the whole list',
+  '  return <ul>{rows}</ul>;',
   '}',
 ].join('\n');
 
@@ -134,12 +139,12 @@ export function HandMemoGrid() {
       <aside aria-label="What the compiler would do">
         <h4>What the compiler would do</h4>
         <p>
-          The compiler reads this component and wraps each calculation and each
-          piece of JSX in a cache. It keys the cache by the values that code
-          reads, so a keystroke recomputes the filter text and the list, while a
-          row whose object and selected flag are unchanged reuses the JSX it
-          produced last time. The component is never called again for that row,
-          which is the same result the hand-written memo gives above.
+          The compiler caches calculations and pieces of JSX by the values they
+          read, and redoes only those whose inputs changed. It keeps one cache
+          for the whole list of rows, not one per row, so the hand-written memo
+          is still what leaves a single row alone. The two render counters are
+          there only so you can watch: writing a ref during render breaks the
+          rules, so with them in place the compiler would skip both components.
         </p>
         <pre>{COMPILER_PICTURE}</pre>
       </aside>
