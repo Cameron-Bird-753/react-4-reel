@@ -30,7 +30,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Sources breakpoint',
           steps: [
-            'Turn on "Pause on exceptions" in Sources and repeat the action that breaks the screen.',
+            'In Sources, turn on pausing on uncaught and on caught exceptions (React catches render errors itself), then repeat the action that breaks the screen.',
             'The debugger stops on the throwing line; look at the Scope pane to see the value that made the component throw.',
           ],
         },
