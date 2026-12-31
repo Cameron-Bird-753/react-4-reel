@@ -26,9 +26,9 @@ function Plain() {
         makes it a good drill.
       </p>
       <p>
-        The Good demo is the same shop with every rule back in place. Compare the
-        two when a bug is hard to name: the difference between them is one rule
-        at a time.
+        The Good demo is the same shop with every rule back in place, without the
+        discount button. Compare the two when a bug is hard to name: the
+        difference between them is one rule at a time.
       </p>
       <p>
         The six answers are hidden in the Bug hunt list below. Try the symptom
@@ -94,15 +94,15 @@ function WhatBreaks() {
       <details>
         <summary>1. The clock keeps ticking (b18)</summary>
         <p>
-          <strong>Symptom.</strong> The clock&apos;s seconds keep going after
-          Unmount, and with StrictMode on they run twice as fast, because each
+          <strong>Symptom.</strong> The clock keeps counting after Unmount (the
+          Timeline goes on logging setState lines), and with StrictMode on they run twice as fast, because each
           setup left an interval behind. The State &amp; leaks tab lists an
           interval owned by an unmounted component.
         </p>
         <p>
           <strong>1. Describe.</strong> Expected: one tick per second, and no
-          ticking once the demo is unmounted. Actual: the second count keeps
-          rising after Unmount and the leak list grows.
+          ticking once the demo is unmounted. Actual: setState lines for the second count keep
+          arriving after Unmount and the leak list grows.
         </p>
         <p>
           <strong>2. Locate.</strong> The clock line is in the header; it changes
@@ -161,8 +161,9 @@ function WhatBreaks() {
           ignoring its answer.
         </p>
         <p>
-          <strong>4. Inspect.</strong> Timeline: two effect runs, each starting a
-          request; two setState lines, and the later one carries the older
+          <strong>4. Inspect.</strong> Timeline: the effect runs for{' '}
+          <code>sho</code> and <code>shoe</code> each start a request; their
+          answers add setState lines, and the later ones carry the older
           query&apos;s items. The Network panel (in a real app) shows the
           responses arriving out of order.
         </p>
@@ -255,9 +256,10 @@ function WhatBreaks() {
           row owns its element choice.
         </p>
         <p>
-          <strong>4. Inspect.</strong> Elements shows a <code>div</code> with a
-          click handler and no role, tabIndex or key handler; the Accessibility
-          pane shows nothing focusable.
+          <strong>4. Inspect.</strong> Elements shows a plain <code>div</code>{' '}
+          with no role or tabindex (React listens for clicks at the root, so no
+          onclick attribute appears); the Accessibility pane shows nothing
+          focusable.
         </p>
         <p>
           <strong>5. Order.</strong> Tab order: the sort button, then the note
@@ -331,13 +333,13 @@ function WhatBreaks() {
       <details>
         <summary>6. The discount disappears (b11)</summary>
         <p>
-          <strong>Symptom.</strong> Press &quot;Apply discount&quot;: the total
-          says 0.00. Press an add control: the total jumps back to React&apos;s
+          <strong>Symptom.</strong> Add an item, so the total says 4.00, then
+          press &quot;Apply discount&quot;: the total says 0.00. Press an add control: the total jumps back to React&apos;s
           own value and the discount is gone.
         </p>
         <p>
           <strong>1. Describe.</strong> Expected: a discount that sticks until it
-          is removed. Actual: the next render overwrites it.
+          is removed. Actual: the next add overwrites it.
         </p>
         <p>
           <strong>2. Locate.</strong> The total line in the cart section; the
@@ -397,7 +399,7 @@ export const b20Lesson: Lesson = {
       steps: [
         'Open React DevTools and select the Components tab, then pick a component in the tree.',
         'Read the Hooks panel: it lists each state and ref in call order, with the current value, so two counts or two copies of a value are visible side by side.',
-        'Read the "rendered by" chain above the panel: it walks up to the component that last changed, which is the owner of the value.',
+        'Read the "rendered by" list: it names the components that created this one, up to the root, so you can walk up and find which of them holds the value in its hooks.',
       ],
     },
     {
@@ -405,7 +407,7 @@ export const b20Lesson: Lesson = {
       steps: [
         'In React DevTools open the Components tab settings and tick "Highlight updates when components render".',
         'Interact with the app and watch the boxes around components: a box means that component re-rendered, and the whole-tile flash means a parent re-rendered every child.',
-        'Compare the Good and Bad apps: a search keystroke should paint the search area, not the whole shop, and a ticking Bad clock should not paint the product list.',
+        'Compare the Good and Bad apps: in both, a search keystroke re-renders the whole app component, because it owns the query. A tick of the Bad clock re-renders only Header, which owns the seconds; the Good app keeps them in the shop component, so each tick re-renders the whole shop.',
       ],
     },
     {
@@ -460,7 +462,9 @@ export const b20Lesson: Lesson = {
       why: 'The effect starts an interval and returns nothing, so unmount never stops it. The dependency array is already there and a key would only reset the clock, not stop the old timer.',
     },
     {
-      snippet: `function Total({ count }: { count: number }) {
+      snippet: `function Total() {
+  const [count, setCount] = useState(1);
+
   function applyDiscount() {
     const total = document.getElementById('total');
     if (total !== null) {
@@ -484,7 +488,7 @@ export const b20Lesson: Lesson = {
         'A function component cannot have an id in its JSX',
       ],
       answer: 0,
-      why: 'The DOM node has two writers: the event handler writes the text directly, and React writes the same text node from the rendered count. The next render restores React\'s value. The discount belongs in state, rendered by the same component.',
+      why: 'The DOM node has two writers: the event handler writes the text directly, and React writes the same text node from the rendered count. The next render with a new total restores React\'s value. The discount belongs in state, rendered by the same component.',
     },
   ],
   learnMore: `I am learning React (beginner level). Explain how to debug a small React app with React DevTools (Components, hooks, "rendered by", Highlight updates), the Profiler, StrictMode and the hooks lint rule, and how to read a React error message and its link.
@@ -499,13 +503,13 @@ export const b20Lesson: Lesson = {
   // "ask an AI agent" box below is built from.
   troubleshooting: {
     describe:
-      'Worked example, the seeded search race: expected the list to match the word in the search box. Actual: after typing "sho" then "shoe", the shoe results appear and the slower sho answer replaces them about 600 ms later, while the box still says "shoe".',
+      'Worked example, the seeded search race: expected the list to match the word in the search box. Actual: after typing "sho" then "shoe", the shoe results appear and the slower sho answer replaces them about half a second later, while the box still says "shoe".',
     locate:
       'The search results list under the search input. The input and its label say "shoe", so the list, not the input, holds the wrong data.',
     owner:
       'The search effect starts the request, and the results state owns the list. The component that starts a request owns deciding which answer may still write, so the effect must mark its own answer as wanted or unwanted.',
     inspect:
-      'React DevTools > Components: the app holds a results state and a status state; after the two queries the results hook holds the sho items. In the Timeline, two effect runs start two requests and two setState lines follow, the second with the older query\'s data.',
+      'React DevTools > Components: the app holds a results state and a status state; after the two queries the results hook holds the sho items. In the Timeline, the effect runs for "sho" and "shoe" each start a request and their answers add setState lines, the last ones with the older query\'s data.',
     order:
       'The effect for "sho" runs first and its answer is due after 600 ms; the effect for "shoe" runs next and its answer is due after 100 ms. The newer answer therefore lands first, and the older one lands second and writes last.',
     hypothesis:
