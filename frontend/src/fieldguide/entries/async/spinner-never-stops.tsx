@@ -19,7 +19,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Network',
           steps: [
-            'Open the browser DevTools Network tab and make the request fail: choose Offline, or block the request URL, then repeat the search.',
+            'In a real app (the lesson demo simulates its requests with a timer), open the browser DevTools Network tab and make the request fail: choose Offline, or block the request URL, then repeat the search.',
             'Read the request row: it finishes with a failure status, while the page shows no message and no loading indicator.',
           ],
         },
@@ -27,7 +27,7 @@ const entry: FieldGuideEntry = {
           tool: 'This lesson\'s Bad demo (lesson b19)',
           steps: [
             'Select "Bad: no loading or error state", set Delays to "First request slower" and tick "Fail the request".',
-            'Type a query and wait for the delay: the list stays empty and nothing on screen says the search is loading or that it failed.',
+            'Type a query of three letters or more and wait for the delay: the list stays empty and nothing on screen says the search is loading or that it failed.',
           ],
         },
         {
