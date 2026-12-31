@@ -36,19 +36,19 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The code tries to return focus before the dialog has gone, or focuses an element inside the dialog that is itself being removed. The focus call succeeds for a moment, then the node unmounts and the browser drops focus to the body anyway.',
+        'The code focuses an element inside the dialog that is itself being removed, or calls focus on the opener while it cannot take focus yet (disabled, or inert behind a modal dialog). In the first case the node unmounts and the browser drops focus to the body; in the second the call does nothing.',
       howToConfirm: [
         {
           tool: 'the Console and a breakpoint',
           steps: [
-            'Log document.activeElement immediately after the close handler runs and again one commit later; if it is the opener and then the body, the focus ran before the unmount.',
+            'Log document.activeElement right after the focus call and again after the dialog is gone: an element inside the dialog and then the body, or never the opener, shows the call was wasted.',
             'Put a breakpoint on the focus call and step forward until the dialog is removed from the Elements panel.',
           ],
         },
         {
           tool: 'Timeline (this lab)',
           steps: [
-            'Read the commit lines around the close: a focus setState line followed by a commit that unmounts the dialog shows the order.',
+            'Read the lines around the close: a setState line followed by a commit that unmounts the dialog shows when the dialog really goes.',
             'The return focus must come after that unmount commit, not before it.',
           ],
         },
