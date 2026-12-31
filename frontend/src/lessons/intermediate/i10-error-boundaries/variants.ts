@@ -77,7 +77,7 @@ export const boundaryMissesHandlerVariant: Variant = {
       note: 'the demo listens for the browser error itself and prevents the default uncaught report',
     },
     {
-      lines: [19, 36],
+      lines: [23, 42],
       note: 'the boundary that is supposed to catch the error: its fallback stays empty for this throw',
     },
   ],

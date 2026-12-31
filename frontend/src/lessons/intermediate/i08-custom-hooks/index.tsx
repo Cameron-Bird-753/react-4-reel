@@ -185,20 +185,20 @@ export const i08Lesson: Lesson = {
   review: [
     {
       snippet: `function useTimer(active) {
-    const [label] = useState('Seconds');
+  const [label] = useState('Seconds');
   if (active) {
     const [seconds, setSeconds] = useState(0);
     useEffect(() => {
       const id = setInterval(() => setSeconds((s) => s + 1), 1000);
       return () => clearInterval(id);
     }, []);
-        return label + ': ' + seconds;
+    return label + ': ' + seconds;
   }
   return label + ': 0';
 }
 
 function Stopwatch({ active }) {
-    const text = useTimer(active);
+  const text = useTimer(active);
   return <p>{text}</p>;
 }`,
       question:

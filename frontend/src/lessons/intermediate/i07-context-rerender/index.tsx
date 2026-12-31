@@ -207,21 +207,21 @@ function App() {
       why: 'App and the RoomList element stay the same, so props are not the cause. Board renders on each draft change and creates a new value object; React compares the context value by identity, sees a different object, and re-renders every consumer of that context, including RoomList.',
     },
     {
-            snippet: `function Board({ user, children }) {
+      snippet: `function Board({ user, children }) {
   const [draft, setDraft] = useState('');
   const value = useMemo(
     () => ({ user, draft, setDraft }),
     [user, draft],
   );
   return (
-        <ChatContext value={value}>
+    <ChatContext value={value}>
       {children}
       <Composer draft={draft} onDraft={setDraft} />
     </ChatContext>
   );
 }`,
       question:
-                'RoomList is passed in as children and reads only user from ChatContext, but it still re-renders on every keystroke. Why?',
+        'RoomList is passed in as children and reads only user from ChatContext, but it still re-renders on every keystroke. Why?',
       choices: [
         'The memoised value changes when draft changes, and RoomList is a consumer of that same context',
         'useMemo is broken in React 19',

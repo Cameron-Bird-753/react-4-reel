@@ -201,7 +201,7 @@ function WhatBreaks() {
         <p>
           <strong>Ask an AI agent.</strong> &quot;My React chat subscribes to a
           room in useEffect, but after switching rooms messages from the old
-          room keep arriving and the same message is delivered more than once.
+          room keep arriving and each tick adds more than one line.
           The effect depends on room. What is missing?&quot;
         </p>
       </details>
@@ -529,6 +529,6 @@ export const i12Lesson: Lesson = {
     hypothesis:
       'The effect returns nothing. Return the unsubscribe function from fakeSocket as the cleanup, switch rooms twice, and tick once: one subscription stays alive, labelled with the current room, and exactly one message arrives.',
     prevent:
-      'Pair every subscribe with an unsubscribe in the same effect, keep StrictMode on because the double setup exposes a missing cleanup on the first mount, and add a test that switches rooms and asserts one alive subscription and one copy per message.',
+      'Pair every subscribe with an unsubscribe in the same effect, keep StrictMode on because the double setup exposes a missing cleanup on the first mount, and add a test that switches rooms and asserts one alive subscription and one new message per tick.',
   },
 };

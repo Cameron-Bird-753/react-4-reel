@@ -66,7 +66,7 @@ function Technical() {
         In the Bad no-unsubscribe demo the effect depends on <code>room</code>{' '}
         but returns nothing. Switching rooms runs the effect again without
         closing the previous socket, so after two switches three subscriptions
-        are open and each message is delivered three times. In development,
+        are open and each tick adds three lines, one per socket. In development,
         StrictMode also runs an effect setup, cleanup and setup once on mount
         (since React 18), which is why the demo can show four open subscriptions
         with StrictMode on and three with it off. The Bad subscribe-in-render
@@ -181,7 +181,7 @@ export const i09Lesson: Lesson = {
       snippet: `function RoomFeed({ room }) {
   const [messages, setMessages] = useState([]);
 
-    useEffect(() => {
+  useEffect(() => {
     const socket = fakeSocket(room);
     socket.subscribe((message) =>
       setMessages((current) => current.concat(message)),

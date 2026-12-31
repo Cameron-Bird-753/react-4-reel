@@ -105,9 +105,9 @@ function WhatBreaks() {
       </p>
       <p>
         Why: the throw happens in <code>onClick</code>, after React has
-        rendered and committed the screen. A boundary only catches errors
-        thrown while React is rendering its subtree, so this one travels past
-        it to the browser&apos;s window. The demo&apos;s window error listener
+        rendered and committed the screen. A boundary catches errors thrown
+        while React renders its subtree or runs its effects, not in event
+        handlers, so this one travels past it to the browser&apos;s window. The demo&apos;s window error listener
         catches it there and calls <code>preventDefault</code>; the handler
         itself needs a <code>try/catch</code>, as the Good composer shows.
       </p>
@@ -142,7 +142,7 @@ export const i10Lesson: Lesson = {
       steps: [
         'Reproduce the error and read the Console: React 19 prints the error, then "The above error occurred in the <FragileReactions> component." and a sentence naming the boundary it used.',
         'Start at the component that threw and walk up the tree (in the source or in React DevTools) to the boundary the message names. Everything inside that boundary is replaced by the fallback.',
-        'In the Good variant that interval is one widget; in the Bad one-boundary-for-all variant it is the whole panel, which is why every widget disappears.',
+        'In the Good variant that part is one widget; in the Bad one-boundary-for-all variant it is the whole panel, which is why every widget disappears.',
       ],
     },
     {
