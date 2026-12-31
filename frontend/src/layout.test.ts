@@ -12,6 +12,7 @@
 
 import { expect, it } from 'vitest';
 import engineCssRaw from './engine/engine.css?raw';
+import fieldguideCssRaw from './fieldguide/fieldguide.css?raw';
 import indexCssRaw from './index.css?raw';
 import panelsCssRaw from './panels/panels.css?raw';
 
@@ -98,6 +99,11 @@ it('wraps long code lines instead of scrolling sideways', () => {
   // A zero basis (not auto) keeps a long line on the number's flex row; with
   // auto the item's max-content width would move it to its own row.
   expect(content).toMatch(/flex:\s*1 1 0(?:%|;)/);
+});
+
+it('wraps long links in a how-to-confirm step', () => {
+  const css = cssText(fieldguideCssRaw, './fieldguide/fieldguide.css');
+  expect(blockFor(css, '.entry-confirm')).toMatch(/overflow-wrap:\s*anywhere/);
 });
 
 it('puts the highlight note on its own row under its line', () => {

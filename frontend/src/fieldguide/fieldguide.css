@@ -261,6 +261,8 @@
 
 .entry-confirm {
   padding-left: 1.25rem;
+  /* Steps quote long react.dev links; without this a narrow window scrolls sideways. */
+  overflow-wrap: anywhere;
 }
 
 .entry-fix {
