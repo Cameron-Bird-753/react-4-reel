@@ -1,7 +1,7 @@
 // Lesson i04, Bad variant 2: the dialog opens and closes, but nothing puts
 // focus back on the button that opened it. When the dialog - and the Close
 // button inside it - leaves the DOM, focus falls back to <body>, so the next
-// Tab starts again at the top of the page
+// Tab moves on without returning to the opener
 // (docs/architecture/lessons-m13-spec.md section i04).
 import { useState } from '@lab/react';
 
@@ -27,8 +27,8 @@ export function NoFocusReturn() {
         </div>
       )}
       <p>
-        Close the dialog and press Tab: focus restarts at the top of the page instead
-        of the button that opened the dialog.
+        Close the dialog and press Tab: focus moves on from where the dialog was instead
+        of returning to the button that opened it.
       </p>
     </div>
   );

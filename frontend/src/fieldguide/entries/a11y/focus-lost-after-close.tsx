@@ -8,7 +8,7 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'focus-lost-after-close',
   symptom:
-    'After a dialog closes, focus is lost: the page body holds it, the next Tab starts at the top of the page instead of the control that opened the dialog, and a keyboard user has to walk back to where they were.',
+    'After a dialog closes, focus is lost: the page body holds it, the next Tab moves on from somewhere else instead of the control that opened the dialog, and a keyboard user has to walk back to where they were.',
   plainSymptom: 'Focus lost after closing a dialog',
   category: 'a11y',
   causes: [
@@ -21,7 +21,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select the Bad "focus lost when the dialog closes" variant, close the dialog, then log document.activeElement: it is the page body.',
             'Repeat with the Good variant: after Escape or Save, document.activeElement is the Edit product button that opened the dialog.',
-            'Put the mouse away, close the dialog with the keyboard and press Tab: focus starts again at the first control on the page instead of continuing near the opener.',
+            'Put the mouse away, close the dialog with the keyboard and press Tab: focus does not return to the Edit product button (Chrome moves on to the next control after the place where the dialog was).',
           ],
         },
         {
