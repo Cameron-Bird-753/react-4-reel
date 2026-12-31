@@ -23,8 +23,8 @@ export function NoDialogSemantics() {
       <h3>Ops Dashboard: an overlay without dialog semantics</h3>
       <p>
         Open the overlay. It looks like a dialog, but it is a div: the
-        accessibility tree has no dialog, focus stays on this page, Tab walks
-        the controls behind the overlay, and Escape does nothing.
+        accessibility tree has no dialog, focus stays on the button, Tab is not
+        kept inside the overlay, and Escape does nothing.
       </p>
 
       <button

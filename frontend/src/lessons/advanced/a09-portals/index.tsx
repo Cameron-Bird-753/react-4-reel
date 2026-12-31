@@ -120,8 +120,10 @@ function WhatBreaks() {
         Select the Bad &quot;an overlay without dialog semantics&quot; variant
         and open it. It looks like a dialog, but the Accessibility pane shows no
         dialog role and no accessible name for it; nothing announces that the
-        page behind is inactive. Focus stays on the button behind the overlay,
-        Tab walks the page controls, Escape does nothing, and closing it with
+        page behind is inactive. Focus stays on the button behind the overlay;
+        Tab reaches the overlay&apos;s field only because it comes next in the
+        page, and after Close it carries on to the controls behind. Escape does
+        nothing, and closing it with
         the mouse leaves focus on the page body.
       </p>
       <p>
@@ -162,7 +164,7 @@ export const a09Lesson: Lesson = {
     {
       tool: 'React DevTools tree (where it sits in React)',
       steps: [
-        'Select the dialog with the React DevTools picker and read "rendered by": it is the settings card component, although the DOM says otherwise.',
+        'Select the dialog with the React DevTools picker and read "rendered by": it is the demo component (WidgetDialogDemo), which also renders the settings card, although the DOM puts the dialog outside the card.',
         'Click the text inside the Good dialog and watch the bubbling log: the card handler runs from a click that happened in the portal layer.',
         'In the Bad variant the same click reaches the same handler, and this time the handler closes the dialog.',
       ],
@@ -171,7 +173,7 @@ export const a09Lesson: Lesson = {
       tool: 'Accessibility pane',
       steps: [
         'Inspect the Good dialog: the Accessibility pane shows role dialog, the name "Widget settings" and aria-modal true.',
-        'Inspect the Bad "an overlay without dialog semantics" panel: the pane shows a generic group with no dialog role and no name.',
+        'Inspect the Bad "an overlay without dialog semantics" panel: the pane shows no dialog role and no name (a plain div is generic and may be left out of the tree).',
         'Close the good dialog with Escape: focus returns to "Open widget settings". In the plain-div variant, focus never entered the overlay and does not come back.',
       ],
     },

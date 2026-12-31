@@ -75,8 +75,9 @@ it('the Good dialog has role and name, traps Tab and returns focus; an inside cl
   ).toBeDefined();
   expect(screen.getByRole('dialog', { name: 'Widget settings' })).toBeDefined();
 
-  // Escape closes it and focus returns to the button that opened it.
-  titleField.focus();
+  // The click on plain text left focus on the dialog, so Escape still reaches
+  // it; focus then returns to the button that opened the dialog.
+  expect(document.activeElement).toBe(dialog);
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).toBeNull();
   await waitFor(() => expect(document.activeElement).toBe(opener));

@@ -31,7 +31,7 @@ export const goodWidgetDialogVariant: Variant = {
       note: 'the click from inside the dialog arrives at the card through the React tree, although the dialog is not inside the card in the DOM',
     },
     {
-      lines: [137, 155],
+      lines: [137, 157],
       note: 'createPortal puts the dialog in a node this demo owns; role, aria-modal and aria-labelledby give it a name and a modality',
     },
   ],
@@ -66,7 +66,7 @@ export const noDialogSemanticsVariant: Variant = {
   label: 'an overlay without dialog semantics',
   kind: 'bad',
   summary:
-    'The overlay is a plain div: no role="dialog", no aria-modal, no accessible name and no focus handling. It looks like a dialog to the eye, but a screen reader announces nothing special, focus stays on the page behind it, Tab walks those controls and Escape does nothing.',
+    'The overlay is a plain div: no role="dialog", no aria-modal, no accessible name and no focus handling. It looks like a dialog to the eye, but a screen reader announces nothing special, focus stays on the button behind it, Tab is not kept inside it and Escape does nothing.',
   Demo: NoDialogSemantics,
   source: noSemanticsSource,
   highlights: [
@@ -79,7 +79,7 @@ export const noDialogSemanticsVariant: Variant = {
       note: 'the panel is a div too; only the text inside it says "Widget settings"',
     },
     {
-      lines: [61, 67],
+      lines: [72, 80],
       note: 'focus is never moved into the overlay, and closing it returns nothing to the opener',
     },
   ],

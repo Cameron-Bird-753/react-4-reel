@@ -95,7 +95,7 @@ export function WidgetDialogDemo() {
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     const active = document.activeElement;
-    if (event.shiftKey && active === first) {
+    if (event.shiftKey && (active === first || active === dialog)) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && active === last) {
@@ -152,6 +152,8 @@ export function WidgetDialogDemo() {
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby={TITLE_ID}
+                  // A click on plain text focuses the dialog, not the page body.
+                  tabIndex={-1}
                   data-testid="settings-dialog"
                   onKeyDown={onDialogKeyDown}
                   style={{
