@@ -2,9 +2,9 @@
 // (docs/architecture/lessons-m16-spec.md section 0 and section a10). The chart
 // accepts a ref to its DOM node as a plain prop, and the parent uses that node
 // to rewrite the heading by hand. React keeps its own record of the heading
-// from the last render, so the next render of the chart writes its own text
-// back and the parent's edit is gone. This is the b11 mistake again, reached
-// through a ref.
+// from the last render, so when the chart next renders a different heading it
+// writes its own text back and the parent's edit is gone. This is the b11
+// mistake again, reached through a ref.
 //
 // Typed TypeScript: typed props and refs, no `any`.
 import { useRef, useState } from '@lab/react';

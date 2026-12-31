@@ -95,8 +95,8 @@ function Technical() {
         <code>reset()</code>, and the parent&apos;s button calls it, so the
         parent never needs the chart&apos;s DOM. In the Bad copies the shared{' '}
         <code>id=&quot;name&quot;</code> means the second label focuses the
-        first input, and the parent&apos;s hand-written heading is gone after
-        the next chart render.
+        first input, and the parent&apos;s hand-written heading stays only
+        until the chart&apos;s point count changes.
       </p>
     </div>
   );

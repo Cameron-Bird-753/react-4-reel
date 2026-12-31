@@ -65,7 +65,7 @@ const entry: FieldGuideEntry = {
     changed: {
       r18: 'A function component that accepted a ref was wrapped in forwardRef: `const ChartPanel = forwardRef((props, ref) => ...)`, with the ref as the second argument.',
       r19: 'A function component receives ref as a regular prop: `function ChartPanel({ ref })`, and forwardRef is no longer needed; react.dev says it will be deprecated in a future release.',
-      note: 'The change is how the ref reaches the component. A ref that points at a DOM node still lets the parent edit markup by hand, and React still overwrites that edit on the next render.',
+      note: 'The change is how the ref reaches the component. A ref that points at a DOM node still lets the parent edit markup by hand, and React still overwrites that edit the next time it renders a different text there.',
     },
     newIn19: true,
     source: [

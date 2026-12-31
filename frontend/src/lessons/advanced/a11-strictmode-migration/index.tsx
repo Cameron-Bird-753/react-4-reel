@@ -187,7 +187,7 @@ export const a11Lesson: Lesson = {
       steps: [
         'In the Good variant, note the counters with StrictMode on: two setups, two attempts, one recorded event and one visibility listener. Toggle StrictMode off: one setup and one attempt, still one event.',
         'In the Bad "an analytics effect that is not idempotent" variant, count the log lines with StrictMode on: two sends of one page view. Toggle StrictMode off: one send. The difference tells you the effect is not idempotent, not that StrictMode is wrong.',
-        'Keep StrictMode on while you fix the effect. Turning it off hides the bug; Production builds run the effect once per mount, so this doubled count only shows in development.',
+        'Keep StrictMode on while you fix the effect. Turning it off hides the bug; production builds run the effect once per mount, so this doubled count only shows in development.',
       ],
     },
     {

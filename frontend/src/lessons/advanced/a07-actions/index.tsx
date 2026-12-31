@@ -163,7 +163,7 @@ export const a07Lesson: Lesson = {
     {
       tool: 'Timeline',
       steps: [
-        'Submit the Good form and read the Timeline in order: the pending flag and the optimistic name commit first, then a request starts, and after it stops a later commit swaps in the saved name or the error.',
+        'Submit the Good form and read the Timeline in order: the request starts first, then a commit shows the pending flag and the optimistic name, and after the request stops a later commit swaps in the saved name or the error.',
         'In the Bad "a name that never rolls back" variant the failure commit only adds the error line; no commit restores the saved name.',
         'In the Bad "two saves from one click" variant look for two "start request" lines from two submits, and one setState of the name per answer.',
       ],

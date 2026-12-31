@@ -84,9 +84,8 @@ function Technical() {
       <p>
         Both Bad demos remove the guarantee. The effect-copy demo subscribes,
         then copies <code>getSnapshot().jobsPerMinute</code> into the
-        widget&apos;s own state in an effect. The subscription is set up in an effect
-        and writes a second copy of the number; two widgets whose copies land
-        at different moments commit with different numbers. In this demo the
+        widget&apos;s own state each time the store notifies it. Two widgets
+        whose copies land at different moments commit with different numbers. In this demo the
         south widget&apos;s copy waits 80 ms; two copies written in the same
         tick would be batched into one commit and would agree. React has no idea
         those two state values belong to the same store, and it never re-checks

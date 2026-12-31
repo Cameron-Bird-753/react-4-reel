@@ -260,8 +260,9 @@ function WhatBreaks() {
         </p>
         <p>
           Evidence: the Timeline shows the effect run a second time, marked as
-          development-only (with no cleanup line, because the effect returns
-          none), and the analytics counter reads two sends.
+          development-only (SeededDashboardBugs#1; it has no cleanup line of
+          its own, because it returns none), and the analytics counter reads two
+          sends.
         </p>
         <p>
           Review comment: give the page view a stable id, record it once, and
@@ -354,7 +355,7 @@ function Analytics() {
       question:
         'A review of this component reports two analytics sends in development. Which review comment is the accurate one?',
       choices: [
-        'The mount effect is not idempotent: StrictMode runs setup twice, so the send needs a stable event id and a cleanup. Severity: medium.',
+        'The mount effect is not idempotent: StrictMode runs setup twice, so keep a record of sent event ids outside the component and check it before sending. Severity: medium.',
         'The empty dependency array is wrong; add the event object to the deps so the effect runs once.',
         'StrictMode is a development-only problem; turn it off in the app and the finding goes away.',
       ],
