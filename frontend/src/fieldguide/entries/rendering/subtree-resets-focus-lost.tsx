@@ -34,7 +34,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Type one character and read the lines in order: a render of the parent, a render of the input under a new instance number such as "NoteInput (2)", a commit, then "unmount NoteInput" for the old instance.',
             'The unmount line is the replacement: the old instance, with the focus and the text, is gone before the new one mounts.',
-            'Hide the form with CSS in the Good variant and check that no unmount line appears, so the state stays.',
+            'In the Good variant, type and watch the Timeline: no unmount line appears, so the text and the focus stay.',
           ],
         },
         {
