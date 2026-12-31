@@ -40,6 +40,8 @@ const PACKAGE_FILE: FixtureFile = {
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.1"
@@ -252,6 +254,16 @@ const REVIEWED_SEARCH_BOX_FILE: FixtureFile = {
 
 export type SearchResult = { id: string; name: string };
 
+function toSearchResults(value: unknown): SearchResult[] {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item?.id === 'string' && typeof item?.name === 'string')
+  ) {
+    throw new Error('The search response has the wrong shape');
+  }
+  return value;
+}
+
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -259,7 +271,6 @@ export function SearchBox() {
   useEffect(() => {
     let ignore = false;
     if (query.trim() === '') {
-      setResults([]);
       return;
     }
     fetch('/api/search?q=' + encodeURIComponent(query))
@@ -269,9 +280,10 @@ export function SearchBox() {
         }
         return response.json();
       })
-      .then((data: SearchResult[]) => {
+      .then((data: unknown) => {
+        const found = toSearchResults(data);
         if (!ignore) {
-          setResults(data);
+          setResults(found);
         }
       })
       .catch(() => {
@@ -284,6 +296,8 @@ export function SearchBox() {
     };
   }, [query]);
 
+  const shown = query.trim() === '' ? [] : results;
+
   return (
     <section>
       <label>
@@ -295,7 +309,7 @@ export function SearchBox() {
         />
       </label>
       <ul>
-        {results.map((result) => (
+        {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
         ))}
       </ul>
@@ -311,13 +325,22 @@ const SEEDED_SEARCH_BOX_FILE: FixtureFile = {
 
 export type SearchResult = { id: string; name: string };
 
+function toSearchResults(value: unknown): SearchResult[] {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item?.id === 'string' && typeof item?.name === 'string')
+  ) {
+    throw new Error('The search response has the wrong shape');
+  }
+  return value;
+}
+
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
 
   useEffect(() => {
     if (query.trim() === '') {
-      setResults([]);
       return;
     }
     fetch('/api/search?q=' + encodeURIComponent(query))
@@ -327,9 +350,11 @@ export function SearchBox() {
         }
         return response.json();
       })
-      .then((data: SearchResult[]) => setResults(data))
+      .then((data: unknown) => setResults(toSearchResults(data)))
       .catch(() => setResults([]));
   }, [query]);
+
+  const shown = query.trim() === '' ? [] : results;
 
   return (
     <section>
@@ -342,7 +367,7 @@ export function SearchBox() {
         />
       </label>
       <ul>
-        {results.map((result) => (
+        {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
         ))}
       </ul>
@@ -392,11 +417,19 @@ export function QuantityStepper({ onAdd }: { onAdd: (quantity: number) => void }
 
   return (
     <span>
-      <button type="button" onClick={() => setCount((value) => Math.max(1, value - 1))}>
+      <button
+        type="button"
+        aria-label="Decrease quantity"
+        onClick={() => setCount((value) => Math.max(1, value - 1))}
+      >
         -
       </button>
       {count}
-      <button type="button" onClick={() => setCount((value) => value + 1)}>
+      <button
+        type="button"
+        aria-label="Increase quantity"
+        onClick={() => setCount((value) => value + 1)}
+      >
         +
       </button>
       <button type="button" onClick={() => onAdd(count)}>
@@ -785,7 +818,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     id: 'stale-search-response',
     title: 'A slow search response overwrites a newer one',
     file: 'src/shop/SearchBox.tsx',
-    snippet: '.then((data: SearchResult[]) => setResults(data))',
+    snippet: '.then((data: unknown) => setResults(toSearchResults(data)))',
     category: 'async',
     entryId: 'old-results-appear',
     symptom:

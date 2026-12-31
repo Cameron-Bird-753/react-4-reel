@@ -108,7 +108,9 @@ function WhatBreaks() {
         <code>ChatMessageList</code>, renames <code>MessageRow</code> to{' '}
         <code>ChatRow</code> and adds a small hook. The summary says &quot;rename and
         refactor, no behaviour change&quot;. Most of the diff really is a rename, which is
-        what makes it convincing. Click &quot;Show what changed in behaviour&quot; and two
+        what makes it convincing. It shows one file only: before approving, also check that
+        every importer of <code>MessageList</code> was updated and that{' '}
+        <code>ChatRow.tsx</code> exists. Click &quot;Show what changed in behaviour&quot; and two
         findings appear. That reveal is the lesson&apos;s wrong result: a change that reads
         as harmless hides two user-visible bugs.
       </p>

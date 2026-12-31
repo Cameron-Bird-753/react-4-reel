@@ -61,7 +61,7 @@ export function LooksFineDiff() {
       <p>
         This pull request renames MessageList to ChatMessageList, renames MessageRow to
         ChatRow and adds one small hook. Nothing here looks dangerous. Read the diff,
-        then ask what it changes in behaviour.
+        then ask what it changes in behaviour, and who still imports MessageList.
       </p>
 
       <section aria-label="Unified diff">
