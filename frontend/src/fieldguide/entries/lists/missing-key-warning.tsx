@@ -23,7 +23,7 @@ const entry: FieldGuideEntry = {
         {
           tool: "this entry's demo and the Console",
           steps: [
-            'Select the Bad "missing key" variant and read the Console: React logs "Each child in a list should have a unique key prop" and a component stack.',
+            'Select the Bad "missing key" variant and read the Console: React logs "Each child in a list should have a unique key prop" and "Check the render method of `MissingKey`".',
             'Type a note in Tea Tin, then press "Sort by price": the note follows the old position, the same result as index keys.',
             'Select the Good variant and compare the Console: no warning, and the note stays with Tea Tin.',
           ],

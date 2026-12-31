@@ -171,7 +171,7 @@ export const b11Lesson: Lesson = {
       steps: [
         'Select the Bad "remove a React-owned node" variant and click "Remove banner", then "Hide banner".',
         'Read the error in the Console: the message names the failed removal (a NotFoundError / removeChild style), and the stack points into React\'s commit.',
-        'Expand the component stack in the Console: it names the demo component that rendered the node, which is the owner React expected to find it under.',
+        'Read the next line, "The above error occurred in the <div> component.": it names the element React tried to remove, here the banner. The full component stack, which also lists Banner, is info.componentStack in an error boundary (React 18 printed it in the Console).',
       ],
     },
   ],

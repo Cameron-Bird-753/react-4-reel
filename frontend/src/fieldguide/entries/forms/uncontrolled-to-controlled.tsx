@@ -20,8 +20,8 @@ const entry: FieldGuideEntry = {
           tool: 'Console',
           steps: [
             'Trigger the update that fills the field and read the warning in the Console.',
-            'The warning names the input and says the value changed from undefined to a defined value.',
-            'Follow the component stack link to the field whose state has no initial value.',
+            'The warning says an uncontrolled input became controlled because its value changed from undefined to a defined value. It does not name the field.',
+            'In Chrome, expand the warning and follow the link to your file where the input is created; or search for a value prop whose state has no initial value.',
           ],
         },
         {

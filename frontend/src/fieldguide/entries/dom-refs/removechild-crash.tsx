@@ -17,9 +17,9 @@ const entry: FieldGuideEntry = {
         'Code removed a node React rendered (with .remove(), replaceChildren or innerHTML), but React still believes the node is there. When a later state change asks React to remove that node, the commit calls removeChild on a parent that no longer has the child and throws.',
       howToConfirm: [
         {
-          tool: 'Console error text and the component stack',
+          tool: 'Console error text',
           steps: [
-            'Trigger the action and read the Console: the NotFoundError names removeChild, and the component stack names the component whose state change asked React to remove the node.',
+            'Trigger the action and read the Console: the NotFoundError names removeChild, and the next line ("The above error occurred in the <div> component", or "An error occurred in ..." without a boundary) names what React was removing, not who removed it first. An error boundary receives the components around it as info.componentStack.',
             'Open lesson b11 and run the Bad "remove a React-owned node" variant: "Remove banner" deletes the node, then "Hide banner" produces the same failure.',
             'Search your handlers for .remove(), replaceChildren, innerHTML and insertAdjacentHTML on nodes React renders.',
           ],
@@ -43,7 +43,7 @@ const entry: FieldGuideEntry = {
           tool: 'Console and the extension list',
           steps: [
             'Reproduce with all extensions disabled; if the crash disappears, an external tool edited the page.',
-            'Read the component stack: the failing component is in your tree, but no line of your code removed the node.',
+            'Read the element or component the Console names: React was removing it, but no line of your code removed that node first.',
             'Check the library\'s mounting point: a widget that renders over a React-owned element can move its children.',
           ],
         },

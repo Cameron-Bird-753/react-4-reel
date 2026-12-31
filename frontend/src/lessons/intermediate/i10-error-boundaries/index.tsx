@@ -138,7 +138,7 @@ export const i10Lesson: Lesson = {
   whatBreaks: WhatBreaks,
   spotIt: [
     {
-      tool: 'Console error with component stack',
+      tool: 'Console error: which component threw',
       steps: [
         'Reproduce the error and read the Console: React 19 prints the error, then "The above error occurred in the <FragileReactions> component." and a sentence naming the boundary it used.',
         'Start at the component that threw and walk up the tree (in the source or in React DevTools) to the boundary the message names. Everything inside that boundary is replaced by the fallback.',

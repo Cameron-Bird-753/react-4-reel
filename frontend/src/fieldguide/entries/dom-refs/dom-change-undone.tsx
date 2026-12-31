@@ -47,7 +47,7 @@ const entry: FieldGuideEntry = {
           tool: 'Console and the extension list',
           steps: [
             'Reproduce the problem with all browser extensions disabled, then with them on: if the error or the lost change needs an extension, the extension is editing the page.',
-            'Read the Console stack: a component stack with no matching line in your code points at an external edit.',
+            'If the Console shows a removeChild or insertBefore error, do not expect it to say who edited the page: its stack shows only React and browser code, whoever made the edit.',
             'Search your code for innerHTML, insertAdjacentHTML and direct node writes; a widget that renders inside a React-owned element is the usual culprit.',
           ],
         },
