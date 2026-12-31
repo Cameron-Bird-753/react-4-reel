@@ -153,7 +153,7 @@ export const i08Lesson: Lesson = {
     {
       tool: 'The hooks lint rule',
       steps: [
-        'Open the lesson folder in your editor and look for the react-hooks/rules-of-hooks squiggle on a useState, useEffect or custom hook call inside an if, a loop or after a return.',
+        'In your editor, look for the react-hooks/rules-of-hooks squiggle on a useState, useEffect or custom hook call inside an if, a loop or after a return. This app switches the rule off in its own *.bad.tsx files, so to see it for the Bad demo, copy that code into a file whose name does not end in .bad.tsx.',
         'Read the message: it names the hook and says it is called conditionally. That is the same bug the Bad hook-in-condition demo shows at runtime.',
         'Fix it by moving every hook call to the top of the component or custom hook, and guard only the value or the JSX that needs the condition.',
       ],
@@ -163,14 +163,14 @@ export const i08Lesson: Lesson = {
       steps: [
         'Open React DevTools > Components, select the component that changes, and open its Hooks panel.',
         'In the Good demo select each panel: both list the same hooks, and their state values change independently while the hook list stays the same.',
-        'In the Bad hook-in-condition demo trigger the toggle and watch the hook list: the draft state is missing after the toggle, which is the shift React reports.',
+        'In the Bad hook-in-condition demo read the hook list of ConditionalHooks before the toggle: three State entries. The toggle replaces that component with the error box, so compare the list with the table in the demo to see which slot would have moved.',
       ],
     },
     {
       tool: 'The error text',
       steps: [
         'Read the Console or the demo error box: "Rendered fewer hooks than expected" or "Rendered more hooks than during the previous render".',
-        'Follow the component stack under the message to the first frame in your own code; that component or custom hook is calling hooks a different number of times.',
+        'In the Console find the line "The above error occurred in the <ConditionalHooks> component" (your own component has its own name there); that component, or a custom hook it calls, is calling hooks a different number of times.',
         'Read that function top to bottom for a hook inside an if, a loop or after a return, then make the hook call unconditional.',
       ],
     },
@@ -185,20 +185,21 @@ export const i08Lesson: Lesson = {
   review: [
     {
       snippet: `function useTimer(active) {
+    const [label] = useState('Seconds');
   if (active) {
     const [seconds, setSeconds] = useState(0);
     useEffect(() => {
       const id = setInterval(() => setSeconds((s) => s + 1), 1000);
       return () => clearInterval(id);
     }, []);
-    return seconds;
+        return label + ': ' + seconds;
   }
-  return 0;
+  return label + ': 0';
 }
 
 function Stopwatch({ active }) {
-  const seconds = useTimer(active);
-  return <p>Seconds: {seconds}</p>;
+    const text = useTimer(active);
+  return <p>{text}</p>;
 }`,
       question:
         'Starting the stopwatch makes React throw "Rendered more hooks than during the previous render". Why?',
@@ -208,7 +209,7 @@ function Stopwatch({ active }) {
         'React does not allow useState or useEffect inside a custom hook',
       ],
       answer: 1,
-      why: 'The first render with active false calls no hooks inside useTimer. When active becomes true the same component calls two more hooks than before, so React cannot match their state to earlier slots and throws. The fix is to call both hooks unconditionally and use the active value inside them, or to return early from the effect after the hooks.',
+      why: 'With active false, useTimer calls only the first useState. When active becomes true the same component calls two more hooks than before, so React cannot match their state to earlier slots and throws. The fix is to call both hooks unconditionally and use the active value inside them, or to return early from the effect after the hooks.',
     },
     {
       snippet: `function useCartCount() {
@@ -247,7 +248,7 @@ function CartButton() {
   // The section names the inspect and prevent steps.
   troubleshooting: {
     inspect:
-      'Inspect: select the component in React DevTools > Components and open its Hooks panel. Compare the list before and after the action: a state hook disappears, appears or changes position, so the hook count is not the same on every render. In the Bad hook-in-condition demo the table shows the slot that changed owner before the error boundary appears.',
+      'Inspect: select the component in React DevTools > Components and open its Hooks panel. Note the list before the action. After the crash the component has been replaced by the error boundary, so compare that list with the code: which hook call would be skipped or added by the action? In the Bad hook-in-condition demo the table shows the slot that changes owner.',
     prevent:
       'Prevent: keep every hook call at the top level of the component or custom hook and let the react-hooks/rules-of-hooks lint rule fail the build. In the demo, move the draft useState out of the if and guard only the input; the hook list then stays the same while the draft box is shown or hidden.',
   },

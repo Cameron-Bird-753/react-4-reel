@@ -46,14 +46,14 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: a hook inside a condition" and click "Hide draft box".',
             'The table in the demo says slot 2 was "draft", now "scroll"; the error box and the Console then name the hook change: "Rendered fewer hooks than expected."',
-            'Read the component stack to the component whose hook count changed, then read that component top to bottom for a hook inside an if, a loop or after a return.',
+            'The Console line "The above error occurred in the <...> component" names the component whose hook count changed; read it top to bottom for a hook inside an if, a loop or after a return.',
           ],
         },
         {
           tool: 'React DevTools > Components',
-          steps: [
-            'Select the component and watch its Hooks panel while you trigger each state.',
-            'The number of listed hooks changes between renders, which matches the error. Move the hook above the condition, or split the conditional part into its own component.',
+                    steps: [
+            'Select the component and note its Hooks panel before you trigger the change. After the crash an error fallback (or a blank screen) has replaced it, so there is no second list to read.',
+            'Compare the list with the source: find the hook call that the change would skip or add. Move it above the condition, or split the conditional part into its own component.',
           ],
         },
       ],
