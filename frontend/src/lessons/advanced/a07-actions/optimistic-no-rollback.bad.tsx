@@ -5,7 +5,7 @@
 // answered, and the catch block forgets to put the old name back. When the
 // request fails, the screen keeps the name that was never saved. Typed
 // TypeScript: typed state and events, no `any`.
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from '@lab/react';
 import { fakeApi } from '../../../lab/services';
 
@@ -22,7 +22,7 @@ export function OptimisticNoRollback() {
     'idle',
   );
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextName =
       String(new FormData(event.currentTarget).get('widgetName') ?? '').trim() ||

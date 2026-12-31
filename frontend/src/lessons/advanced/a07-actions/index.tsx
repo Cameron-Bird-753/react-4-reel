@@ -217,7 +217,7 @@ export const a07Lesson: Lesson = {
   <button type="submit">Save</button>
 </form>
 
-async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
   event.preventDefault();
   await fakeApi('/settings', { name: readName(event) });
 }`,

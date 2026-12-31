@@ -23,7 +23,7 @@ import {
   useRef,
   useState,
 } from '@lab/react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, SubmitEvent } from 'react';
 import { fakeApi, fakeSocket } from '../../../lab/services';
 
 type Widget = {
@@ -285,7 +285,7 @@ export function SeededDashboardBugs() {
   const [rejectSave, setRejectSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
 
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextName = draftName.trim() || STARTING_NAME;
 

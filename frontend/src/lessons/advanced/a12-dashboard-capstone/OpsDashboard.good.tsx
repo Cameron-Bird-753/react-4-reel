@@ -20,7 +20,7 @@ import {
   useState,
   useSyncExternalStore,
 } from '@lab/react';
-import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, SubmitEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { fakeApi, fakeSocket } from '../../../lab/services';
 import type { SocketMessage } from '../../../lab/services';
@@ -216,7 +216,7 @@ export function OpsDashboard() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextName = draftName.trim() || STARTING_NAME;
     const previousName = savedName;

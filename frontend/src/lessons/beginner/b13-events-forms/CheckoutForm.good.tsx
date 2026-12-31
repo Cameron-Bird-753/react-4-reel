@@ -4,7 +4,7 @@
 // "Order B"), and each copy keeps its own values and its own order line
 // (docs/architecture/lessons-m7-spec.md section b13; docs/architecture/
 // lesson-spec.md sections 2 and 5). Typed TypeScript: typed props, no `any`.
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from '@lab/react';
 
 type OrderFormProps = {
@@ -16,7 +16,7 @@ function OrderForm({ title }: OrderFormProps) {
   const [quantity, setQuantity] = useState('1');
   const [order, setOrder] = useState('');
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     // Stop the browser from doing its own form submission (a page reload).
     event.preventDefault();
     setOrder(`Ordered ${Number(quantity)} x ${name}`);
