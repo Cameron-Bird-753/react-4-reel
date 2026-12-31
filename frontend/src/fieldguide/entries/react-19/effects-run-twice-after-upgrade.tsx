@@ -43,7 +43,7 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'React 19 changes StrictMode further: during development it double-invokes ref callback functions on their initial mount, to simulate a mounted component being replaced by a Suspense fallback. A ref callback that starts a subscription, a timer or a measurement runs twice if it does not return a cleanup.',
+        'React 19 changes StrictMode further: during development it double-invokes ref callback functions on their initial mount, to simulate a mounted component being replaced by a Suspense fallback. A ref callback that starts a subscription, a timer or a measurement is attached twice; if it returns no cleanup, the first one is never stopped.',
       howToConfirm: [
         {
           tool: 'the ref callback',

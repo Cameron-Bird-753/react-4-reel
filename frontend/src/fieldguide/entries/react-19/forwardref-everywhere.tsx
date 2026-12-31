@@ -37,13 +37,13 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The ref is passed to a function component that does not accept it. In React 18 this happened whenever a component that needed to forward a ref was not wrapped in forwardRef; in React 19 it happens when the component does not declare the ref prop at all. The parent\'s ref object is created but never attached, so ref.current is null.',
+        'The ref is passed to a function component that does not accept it. In React 18 this happened whenever a component that needed to forward a ref was not wrapped in forwardRef; in React 19 it happens when the component receives ref but never passes it on. The parent\'s ref object is created but never attached, so ref.current is null.',
       howToConfirm: [
         {
           tool: 'the parent and React DevTools',
           steps: [
             'Log or inspect the parent\'s ref after mount: ref.current is null even though the child is on screen.',
-            'Select the child in React DevTools and read its props: ref is missing, because the component does not declare it.',
+            'Read the child component\'s source: ref is never read from its props, or is never put on an element or passed to useImperativeHandle.',
             'Switch the parent to a ref callback and log its argument: it is never called for that component, which confirms the ref never reached a host element or a handle.',
           ],
         },
@@ -51,7 +51,7 @@ const entry: FieldGuideEntry = {
           tool: 'a temporary callback ref',
           steps: [
             'Pass `ref={(node) => console.log(node)}` to the child and watch the Console: no line for a component that ignores the prop.',
-            'Add the ref prop to the child and attach it to an element or to useImperativeHandle: the callback runs after the commit and receives the element or the handle.',
+            'Read ref from the child\'s props and attach it to an element or to useImperativeHandle: the callback runs after the commit and receives the element or the handle.',
           ],
         },
       ],
