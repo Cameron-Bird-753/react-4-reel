@@ -7,8 +7,8 @@
 // props, no `any`.
 import { useState } from '@lab/react';
 
-// The desk hands out the next ticket number; the initializer calls this once
-// per mount, so a later render reads the same value from state.
+// The desk hands out the next ticket number once per mount; later renders read
+// it from state. StrictMode runs the initializer twice, so it skips a number.
 let lastTicketNumber = 1000;
 
 function nextTicketNumber(): string {
