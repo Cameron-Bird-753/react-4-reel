@@ -35,6 +35,8 @@ Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-
 
 For b16-b20, too, DevTools panel steps were not clicked through.
 
+b12 follow-up: the text said React does not render after the same array is set again; the Timeline can show one render whose result React drops.
+
 React DevTools was not installed in the test browser, so steps that use it were not exercised.
 
 b11-b15: DevTools panel steps (Elements, Accessibility pane, React DevTools, Lighthouse) were not clicked through; accessibility roles were read from Chrome's accessibility tree and the Lighthouse and lint claims checked against their documentation.

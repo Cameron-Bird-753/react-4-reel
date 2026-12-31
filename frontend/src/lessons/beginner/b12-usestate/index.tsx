@@ -116,7 +116,9 @@ function WhatBreaks() {
       <p>
         Why: <code>items.push(...)</code> changes the array that is already in state, then{' '}
         <code>setItems(items)</code> passes that same array back. React compares the new value
-        with the old one by reference, sees the same array, and skips the render. The fix is
+        with the old one by reference, sees the same array, and does not update the screen. The
+        Timeline can still show one render line after the click: React sometimes calls the
+        component once more before it sees that nothing changed, and then drops the result. The fix is
         to make a new array from the old one, as the Good demo does with the spread syntax.
       </p>
 

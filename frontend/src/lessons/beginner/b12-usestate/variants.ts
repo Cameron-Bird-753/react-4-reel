@@ -67,7 +67,7 @@ export const mutateArrayVariant: Variant = {
   label: 'mutate the array',
   kind: 'bad',
   summary:
-    'The handler pushes the new todo into the array that is already in state and then sets that same array again. React compares the new value with the old one, sees the same array, and does not render, so the new item does not show until something else causes a render.',
+    'The handler pushes the new todo into the array that is already in state and then sets that same array again. React compares the new value with the old one, sees the same array, and does not update the screen, so the new item does not show until something else causes a render.',
   Demo: MutateArray,
   source: mutateArraySource,
   highlights: [
