@@ -14,7 +14,7 @@ export const goodOrderTotalVariant: Variant = {
   label: 'loads prices and adds up the order',
   kind: 'good',
   summary:
-    "Adding Tea, Bread and Jam shows a total of 9.00, and 'Load prices' fetches the fixture with fakeApi: the status goes from 'loading...' to 'loaded at <ms>', the Console gets one line per click and the on-screen log shows the same click.",
+    "Adding Tea, Bread and Jam shows a total of 9.00, and 'Load prices' fetches the fixture with fakeApi: the status goes from 'loading...' to 'loaded at <ms>', each Add click writes one line to the Console and each load writes two (sent and loaded), matching the on-screen log.",
   Demo: GoodOrderTotal,
   source: goodSource,
   highlights: [

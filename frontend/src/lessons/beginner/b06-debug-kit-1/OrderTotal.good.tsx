@@ -1,7 +1,7 @@
 // Lesson b06, Good variant: a small order whose total is the sum of the
 // products the learner adds. "Load prices" fetches the price list with fakeApi
-// and only the newest request may write it; every click also writes one line
-// to the Console and one to the on-screen log, so the learner can compare the
+// and only the newest request may write it; clicks also write matching lines
+// to the Console and to the on-screen log, so the learner can compare the
 // two (docs/architecture/curriculum.md, beginner track, lab clock;
 // docs/architecture/lesson-spec.md sections 2 and 5). Demo files stay plain
 // JavaScript inside a .tsx file: only the annotations the strict checker
