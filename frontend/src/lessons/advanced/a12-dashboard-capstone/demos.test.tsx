@@ -85,6 +85,18 @@ it('the Good dashboard has no duplicate ids and every label finds its own input'
   expect(document.activeElement).not.toBe(copyA);
 });
 
+it('the Good dialog still closes on Escape after a click on its plain text', async () => {
+  const user = userEvent.setup();
+  const Good = goodDashboardVariant.Demo;
+  render(<Good />);
+
+  await user.click(screen.getByRole('button', { name: 'Open widget settings' }));
+  await user.click(screen.getByRole('heading', { name: 'Widget settings' }));
+  await user.keyboard('{Escape}');
+
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 it('the Good analytics effect records one event with StrictMode on', async () => {
   const Good = goodDashboardVariant.Demo;
   render(

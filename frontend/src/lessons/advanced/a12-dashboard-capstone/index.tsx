@@ -32,9 +32,9 @@ function Plain() {
       <p>
         The review also needs an order. A note that the page shows the wrong
         number is more urgent than a note about a tidy-up, and a field a
-        keyboard user cannot reach is more urgent than a slow chart. The
-        seven-step method from the course is that order: describe what you
-        see, find the component, find who owns the value, inspect it, read the
+        keyboard user cannot reach is more urgent than a slow chart. Each note
+        is also worked out in a fixed order, the seven-step method from the
+        course: describe what you see, find the component, find who owns the value, inspect it, read the
         order of events, test one change, then prevent the bug from coming
         back.
       </p>
@@ -68,7 +68,7 @@ function Technical() {
         <code>memo</code> cannot compare props and every row re-renders (a02).
         The filter rebuilds the whole grid during the keystroke, with no
         deferred value or transition, so the input waits for work it does not
-        depend on (a05). A new promise is created during render and passed to
+        depend on (a05); with only eight rows the wait is too short to feel. A new promise is created during render and passed to
         <code>use</code>, so every Suspense retry starts the request again; a
         module-level guard stops it after ten attempts (a06). The hand-made
         optimistic name is written before the server answers, and the catch
@@ -82,8 +82,8 @@ function Technical() {
         twice (a11).
       </p>
       <p>
-        The Good dashboard shows the same features without those mistakes. Its
-        rows get stable props, the urgent filter value drives the input while a
+        The Good dashboard shows most of the same features without those mistakes. It has no
+        revenue widget and no burst button. Its rows get stable props, the urgent filter value drives the input while a
         deferred copy drives the list, the feed is read with
         <code>useSyncExternalStore</code>, the analytics effect dedupes by a
         stable event id and cleans up, and the dialog uses <code>useId</code>,
@@ -119,7 +119,8 @@ function WhatBreaks() {
       <p>
         The quickest evidence on screen: type in the filter and watch every row
         count another render; send a feed burst and read two different values at
-        once; open the settings overlay and Tab behind it; click the second
+        once (for 80 ms, so read the Timeline); open the settings overlay and Tab
+        past its Close button into the page behind; click the second
         &quot;Name&quot; label and watch focus jump to the first field; and
         turn StrictMode on to see the analytics count reach two. The Timeline
         marks the repeated effect run as dev-only, the DOM panel shows the
@@ -143,20 +144,20 @@ function WhatBreaks() {
         <p>
           Review comment: memo compares props with Object.is; the style object
           and the handler are new references each render. Pass a stable style
-          (or a boolean) and a useCallback handler, or move the row list into a
-          memoised component. Severity: medium.
+          (or a boolean) and a useCallback handler. Severity: medium.
         </p>
       </details>
       <details>
         <summary>Performance: the filter waits for the whole grid</summary>
         <p>
-          Symptom: a typed character appears only after the grid has been
-          rebuilt, so the box lags behind the keyboard.
+          Symptom: none you can feel with eight rows. A typed character can only
+          appear after the grid has rendered, so a large grid would make the box
+          lag behind the keyboard.
         </p>
         <p>
-          Evidence: the Timeline shows the input state update and the long grid
-          work in one commit; the delay meter on screen shows a long wait for
-          each keystroke.
+          Evidence: the code filters and renders the grid from the same state the
+          input uses, and the Timeline shows one commit for each keystroke, with
+          no separate, later render for the list.
         </p>
         <p>
           Review comment: the expensive list is part of the urgent render. Read
@@ -171,9 +172,9 @@ function WhatBreaks() {
           &quot;Stopped after 10 requests&quot;.
         </p>
         <p>
-          Evidence: the Timeline shows the repeated Suspense retry, and the
-          on-screen message reports ten requests started (they are simulated,
-          so the Network panel stays empty).
+          Evidence: the on-screen message reports ten requests started. The
+          Timeline does not list the retries, and the requests are simulated, so
+          the Network panel stays empty.
         </p>
         <p>
           Review comment: a promise created during render is a new thenable on
@@ -203,12 +204,12 @@ function WhatBreaks() {
         <summary>State and ownership: two feed widgets disagree inside one commit</summary>
         <p>
           Symptom: after a burst the north widget shows the new number while the
-          south widget still shows the old one.
+          south widget still shows the old one, for about 80 ms.
         </p>
         <p>
-          Evidence: both numbers on screen at once; the commit log line would be
-          the proof in the a08 lesson, and here the two widgets&apos; copies land
-          at different times.
+          Evidence: the Timeline shows the North copy commit first and the South
+          copy commit after its 80 ms timeouts; this dashboard has no commit log
+          like the one in lesson a08.
         </p>
         <p>
           Review comment: each widget copies the store in an effect, so the
@@ -225,8 +226,8 @@ function WhatBreaks() {
         </p>
         <p>
           Evidence: the Components tree and the browser Accessibility pane show
-          no dialog role or name; pressing Tab moves through the page behind the
-          overlay.
+          no dialog role or name; Tab is not kept inside, so after Close it moves
+          on through the page behind the overlay.
         </p>
         <p>
           Review comment: use role=&quot;dialog&quot;, aria-modal and a labelled
@@ -258,8 +259,9 @@ function WhatBreaks() {
           events.
         </p>
         <p>
-          Evidence: the Timeline marks the setup, cleanup and setup again as
-          development-only, and the analytics counter reads two sends.
+          Evidence: the Timeline shows the effect run a second time, marked as
+          development-only (with no cleanup line, because the effect returns
+          none), and the analytics counter reads two sends.
         </p>
         <p>
           Review comment: give the page view a stable id, record it once, and
@@ -287,7 +289,7 @@ export const a12Lesson: Lesson = {
     {
       tool: 'Describe (expected vs actual)',
       steps: [
-        'Write down what you expected and what the Bad dashboard actually shows before you touch anything: every row re-renders on a keystroke, one page view sends two analytics events, the feed shows two numbers after a burst.',
+        'Write down what you expected and what the Bad dashboard actually shows before you touch anything: every visible row re-renders on a keystroke, one page view sends two analytics events (StrictMode on), the feed shows two numbers for a moment after a burst.',
         'Write the exact steps: which variant, which control, how many clicks, and whether StrictMode is on. A finding without steps cannot be reproduced by the owner.',
       ],
     },
@@ -301,7 +303,7 @@ export const a12Lesson: Lesson = {
     {
       tool: 'React DevTools "rendered by"',
       steps: [
-        'Select a memoised row and follow "rendered by" up to the grid. The owner of the data is the grid, so a changed prop has to come from there.',
+        'Select a memoised row and follow "rendered by" up to the dashboard component, which builds the grid. It owns the data and the props, so a changed prop has to come from there.',
         'Compare the props the row receives with what the row displays: a new style object and a new handler are not data changes.',
       ],
     },
@@ -315,9 +317,9 @@ export const a12Lesson: Lesson = {
     {
       tool: 'Timeline, Console and the screen',
       steps: [
-        'Timeline: the analytics setup, cleanup and setup again appear as a development-only re-run; the filter keystroke and the grid work sit in one commit.',
+        'Timeline: with StrictMode on the analytics effect runs a second time, marked as a development-only re-run; a filter keystroke produces one commit.',
         'Screen: the revenue request starts again on every Suspense retry until the guard stops it and reports the count; the rejected save is the failed request that the optimistic name ignores. Both requests are simulated, so the Network panel does not list them.',
-        'Console: a rejected save or a Suspense retry should not be hidden by a clean console; read the warnings next to the behaviour you saw.',
+        'Console: here it stays quiet. The rejected save is caught and the repeated requests print nothing, so a clean console does not clear any of these findings.',
       ],
     },
     {
@@ -411,13 +413,13 @@ function Analytics() {
     describe:
       'Write down the expected and the actual result before touching code, with the exact steps: which variant, StrictMode on or off, how many keystrokes, which save is rejected. The Bad dashboard shows eight separate symptoms; a finding without steps and a screenshot or a counter value cannot be reproduced, so start with one symptom at a time (for example: "the second Name label focuses the first input").',
     locate:
-      'Use the React DevTools Components picker on the element that shows the wrong thing, then the Elements panel for the DOM behind it. For the duplicate ids the Elements panel shows two elements with id="widget-name"; for the dialog the Accessibility pane shows a div with no role; for the memo rows the picker lands on a row and "rendered by" points at the grid.',
+      'Use the React DevTools Components picker on the element that shows the wrong thing, then the Elements panel for the DOM behind it. For the duplicate ids the Elements panel shows two elements with id="widget-name"; for the dialog the Accessibility pane shows a div with no role; for the memo rows the picker lands on a row and "rendered by" points at the dashboard component that builds the grid.',
     owner:
-      'Walk up to the owner of the value. The memo row does not own its props: the grid builds the style object and the handler, so the owner is the grid. The feed widget does not own the reading: the store does, and the copy in the widget is a second owner. The optimistic name is owned by the settings component, so the rollback belongs there, not in the save button. The analytics event id is owned by the effect, so the dedupe belongs there.',
+      'Walk up to the owner of the value. The memo row does not own its props: the dashboard component builds the style object and the handler while it renders the grid, so it is the owner. The feed widget does not own the reading: the store does, and the copy in the widget is a second owner. The optimistic name is owned by the settings component, so the rollback belongs there, not in the save button. The analytics event id is owned by the effect, so the dedupe belongs there.',
     inspect:
-      'At the owner, read the hook values in React DevTools and the State and leaks panel: the feed widgets show their copied value next to the store value, the settings component keeps the new name after the failure, and the analytics effect has no id record. Compare the value before and after the action, not only at the end.',
+      'At the owner, read the hook values in React DevTools and the State and leaks panel: each feed widget holds its own copied number, the settings component keeps the new name after the failure, and the analytics effect has no id record. Compare the value before and after the action, not only at the end.',
     order:
-      'Read the order on the Timeline, in the Console and on screen. The Timeline shows the analytics setup, cleanup and setup again as a development-only re-run, and the filter keystroke and grid work in one commit. The revenue message counts the requests started by the retries, and the save error shows the rejected request. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
+      'Read the order on the Timeline, in the Console and on screen. With StrictMode on, the Timeline shows the analytics effect run a second time as a development-only re-run, and one commit for a filter keystroke. The revenue message counts the requests started by the retries, and the save error shows the rejected request. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
     hypothesis:
       'Write one sentence for one finding, change only that line, reset the demo and repeat the same steps. For example: "the south feed widget copies the store in an effect, so its value lands in a later commit"; fix that copy and the two numbers agree. Keep the other seven findings separate; a review with one cause per comment is easier to act on than one large rewrite.',
     prevent:
