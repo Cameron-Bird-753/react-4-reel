@@ -1,5 +1,5 @@
-// Lesson r07, Good variant: a CartPanel and its Testing Library test side by
-// side (docs/architecture/lessons-m11-spec.md section r07). Each test line is
+// Lesson r07, Good variant: a CartPanel and its Testing Library test in one
+// view (docs/architecture/lessons-m11-spec.md section r07). Each test line is
 // clickable: it outlines the part of the live UI the line acts on or asserts,
 // names that part, and says which behaviour the line proves. The CartPanel and
 // the test are fixture text in fixtures.ts, never imported as code. Typed
@@ -42,7 +42,7 @@ export function TestReader() {
     <div>
       <h2>Read the test beside the component</h2>
       <p>
-        The same CartPanel the test checks runs on the left; the test file is on the right.
+        The same CartPanel the test checks runs first; the test file is below it.
         Pick a test line and the part of the UI that the line proves is outlined and named.
       </p>
 

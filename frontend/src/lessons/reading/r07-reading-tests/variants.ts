@@ -13,7 +13,7 @@ export const goodTestReaderVariant: Variant = {
   label: 'test reader',
   kind: 'good',
   summary:
-    'A CartPanel and its Testing Library test side by side. Pick a test line and the demo outlines the part of the UI the line acts on or asserts, names it, and says which behaviour the line proves.',
+    'A CartPanel and its Testing Library test in one view. Pick a test line and the demo outlines the part of the UI the line acts on or asserts, names it, and says which behaviour the line proves.',
   Demo: TestReader,
   source: goodSource,
   highlights: [
@@ -46,19 +46,19 @@ export const testThatTestsNothingVariant: Variant = {
   source: badSource,
   highlights: [
     {
-      lines: [29, 50],
+      lines: [12, 59],
       note: 'the component under test; the mutation makes its count and total ignore the items',
     },
     {
-      lines: [52, 57],
+      lines: [83, 88],
       note: 'the test fixture that passes: a mock, a test id and an assertion without await',
     },
     {
-      lines: [59, 70],
+      lines: [90, 101],
       note: 'the simulated test run and the mutation toggle; after the break the suite still passes',
     },
     {
-      lines: [72, 83],
+      lines: [103, 113],
       note: 'the three findings, one per way the test proves nothing',
     },
   ],

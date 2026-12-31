@@ -43,8 +43,12 @@ export function CartPanel() {
 }
 `;
 
-export const CART_TEST_CODE = `import { fireEvent, render, screen, within } from '@testing-library/react';
+export const CART_TEST_CODE = `import '@testing-library/jest-dom/vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
 import { CartPanel } from './CartPanel';
+
+afterEach(cleanup);
 
 it('gets the product list by its accessible role', () => {
   render(<CartPanel />);
@@ -122,9 +126,12 @@ export const TEST_MAPPINGS: readonly TestMapping[] = [
 
 // The test fixture of the Bad variant: three tests that pass without checking
 // what the user sees.
-export const NOTHING_TEST_CODE = `import { fireEvent, render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
+export const NOTHING_TEST_CODE = `import '@testing-library/jest-dom/vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
 import { CartPanel } from './CartPanel';
+
+afterEach(cleanup);
 
 it('calls the add handler', () => {
   const onAdd = vi.fn();
@@ -140,8 +147,7 @@ it('renders the cart panel', () => {
 
 it('shows the total after loading', () => {
   render(<CartPanel />);
-  // The panel beside this fixture has no Load cart control: the async example
-  // is fixture-only, and the assertion below reads the pre-load state.
+  // Load cart fetches the saved cart, which arrives a moment later.
   fireEvent.click(screen.getByRole('button', { name: 'Load cart' }));
   expect(screen.getByText('Total: $0.00')).toBeDefined();
 });
@@ -170,6 +176,6 @@ export const NOTHING_FINDINGS: readonly TestFinding[] = [
     id: 'await',
     title: 'No await on an async result',
     detail:
-      'The third test clicks a "Load cart" control that exists only in the fixture; the Bad panel beside it has no async load, so the viewer shows this missing await in the test text rather than in the panel. The test immediately expects the empty total that is already on screen, so it passes before any async update and cannot fail when the load is wrong.',
+      'The third test clicks "Load cart", which brings the saved cart a moment later, and immediately expects the empty total that is already on screen. It passes before the load arrives, so it cannot fail when the load is wrong. In the demo, click Load cart and watch the total change after the test would already have finished.',
   },
 ];

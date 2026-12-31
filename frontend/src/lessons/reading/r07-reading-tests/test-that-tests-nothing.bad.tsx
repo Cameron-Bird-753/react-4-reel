@@ -4,19 +4,62 @@
 // test while the simulated test result still says the suite passes. The test
 // text is a fixture in fixtures.ts, never imported as code. Typed TypeScript:
 // typed state, no `any`.
-import { useState } from '@lab/react';
+import { useEffect, useState } from '@lab/react';
 import { NOTHING_FINDINGS, NOTHING_TEST_CODE } from './fixtures';
 
 const JAM_PRICE = 4;
 
-export function TestThatTestsNothing() {
+type CartPanelProps = {
+  onAdd?: () => void;
+  mutated?: boolean;
+};
+
+// The component under test. The three tests pass against it, mutated or not.
+export function CartPanel({ onAdd, mutated = false }: CartPanelProps) {
   const [items, setItems] = useState<string[]>([]);
-  const [mutated, setMutated] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // A simulated request: the saved cart arrives a moment after Load cart.
+  useEffect(() => {
+    if (!loading) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setItems(['jam', 'jam']);
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   // The mutation: the count and the total stop following the items, so the
-  // component on screen is visibly wrong while the test fixture still passes.
+  // component on screen is visibly wrong while the tests still pass.
   const shownCount = mutated ? 0 : items.length;
   const total = mutated ? 0 : items.length * JAM_PRICE;
+
+  function addJam() {
+    setItems((current) => [...current, 'jam']);
+    onAdd?.();
+  }
+
+  return (
+    <section aria-label="Cart panel" data-testid="cart-panel">
+      <h4>Shop cart</h4>
+      <p>
+        Cart: {shownCount} {shownCount === 1 ? 'item' : 'items'}
+      </p>
+      <p role="status">Total: ${total.toFixed(2)}</p>
+      <button type="button" data-testid="add-button" onClick={addJam}>
+        Add Jam to cart
+      </button>{' '}
+      <button type="button" onClick={() => setLoading(true)}>
+        Load cart
+      </button>
+    </section>
+  );
+}
+
+export function TestThatTestsNothing() {
+  const [mutated, setMutated] = useState(false);
 
   return (
     <div>
@@ -28,19 +71,7 @@ export function TestThatTestsNothing() {
 
       <section aria-label="Component under test">
         <h3>Component under test</h3>
-        <section aria-label="Cart panel">
-          <h4>Shop cart</h4>
-          <p>
-            Cart: {shownCount} {shownCount === 1 ? 'item' : 'items'}
-          </p>
-          <p role="status">Total: ${total.toFixed(2)}</p>
-          <button
-            type="button"
-            onClick={() => setItems((current) => [...current, 'jam'])}
-          >
-            Add Jam to cart
-          </button>
-        </section>
+        <CartPanel mutated={mutated} />
         {mutated && (
           <p className="copy-fallback">
             The component is broken: adding a product no longer changes the count or the

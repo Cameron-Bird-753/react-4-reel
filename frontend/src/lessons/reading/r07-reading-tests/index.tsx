@@ -31,7 +31,7 @@ function Plain() {
         suite turns green, and the feature can be broken underneath.
       </p>
       <p>
-        The Good demo puts a CartPanel and its test side by side. Click a test line and the
+        The Good demo puts a CartPanel and its test together. Click a test line and the
         part of the screen that line proves is outlined and named. The Bad demo shows three
         tests that pass, then breaks the component with a mutation toggle while the
         simulated test result still says the suite passes.
@@ -191,7 +191,7 @@ expect(screen.getByText('Your cart is empty')).toBeDefined();`,
       question:
         'Why can this test pass while the load is broken, and what is the fix?',
       choices: [
-        'It asserts the empty state that is already on screen and never awaits the result; it should await screen.findByText for the loaded cart, or waitFor around the assertion',
+        'It asserts the empty state that is already on screen and never awaits the result; it should await screen.findByText for the loaded cart, or put an assertion about the loaded cart inside waitFor',
         'It is fine: getByText throws when the text is missing, so the test proves the empty state',
         'It needs a longer timeout on the test and no other change',
       ],
