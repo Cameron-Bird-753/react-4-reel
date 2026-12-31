@@ -31,8 +31,8 @@ function Plain() {
         the value the screen is drawn from &mdash; who owns it? A changed key &mdash; the
         name React uses to recognise a row in a list &mdash; does each row keep its
         identity? A new dependency &mdash; a value the effect reads &mdash; does the list
-        match what the effect uses? Then run the branch and watch the panels for what the
-        diff suggests.
+        match what the effect uses? Then, in a real project, run the branch and check what
+        the diff suggests.
       </p>
       <p>
         The Good demo shows a small Chat diff. Pick one of the four questions and the lines
@@ -106,7 +106,7 @@ function WhatBreaks() {
       <p>
         Select &quot;Bad: looks fine&quot;. The diff renames <code>MessageList</code> to{' '}
         <code>ChatMessageList</code>, renames <code>MessageRow</code> to{' '}
-        <code>ChatRow</code> and extracts a small hook. The summary says &quot;rename and
+        <code>ChatRow</code> and adds a small hook. The summary says &quot;rename and
         refactor, no behaviour change&quot;. Most of the diff really is a rename, which is
         what makes it convincing. Click &quot;Show what changed in behaviour&quot; and two
         findings appear. That reveal is the lesson&apos;s wrong result: a change that reads
@@ -114,20 +114,21 @@ function WhatBreaks() {
       </p>
       <h4>Hidden change 1: an interval with no cleanup</h4>
       <p>
-        The extracted <code>usePresenceRefresh</code> starts{' '}
+        The new <code>usePresenceRefresh</code> starts{' '}
         <code>setInterval(refreshPresence, 5000)</code> in an effect and returns nothing.
-        On screen the Chat keeps refreshing presence while it is open, which looks like the
-        feature. In the panels the effect run adds an interval to &quot;Alive
-        resources&quot; and no cleanup ever removes it, so each mount adds another timer
-        and the calls continue after the panel unmounts.
+        The demo only shows the diff text, so none of this runs here. In the running app
+        the Chat would refresh presence while it is open, which looks like the feature,
+        but no cleanup ever clears the timer, so each mount would add another one and the
+        calls would continue after the panel unmounts.
       </p>
       <h4>Hidden change 2: the list key became the index</h4>
       <p>
-        The same rename moves the row key from <code>message.id</code> to{' '}
+        The same change moves the row key from <code>message.id</code> to{' '}
         <code>index</code>. While the list only grows at the end, nothing looks wrong. Add
         a message at the top or reorder the list and each row keeps the component state of
         its old position, so an open editor, a hover or focus lands on a different message.
-        The Timeline shows the rows staying mounted while their content shifts.
+        React keeps the rows mounted and only changes their content, so nothing remounts
+        to give the mistake away.
       </p>
       <p>
         The Good variant asks the same four questions of a clean change. Its effect returns
@@ -162,16 +163,16 @@ export const r08Lesson: Lesson = {
       ],
     },
     {
-      tool: 'The branch, run with the panels',
+      tool: 'The branch, run in the browser',
       steps: [
-        'Check out the branch and open the Chat panel. Watch the Timeline for effect runs and cleanups; an interval with no cleanup stays in "Alive resources" after the panel unmounts.',
+        'The lesson only shows diff text, so do this on a real project: check out the branch, open the changed screen, then leave it. A log line in the timer callback that keeps printing after the screen closes is an interval with no cleanup.',
         'Add a message at the top or reorder the list, then watch the rows. With index keys, a row keeps the state of its old position and React DevTools shows the keys on the moved rows.',
-        'Compare what you saw with the diff: the panels confirm the behaviour, and the comment names the line and the evidence instead of a guess.',
+        'Compare what you saw with the diff: the running app confirms the behaviour, and the comment names the line and the evidence instead of a guess.',
       ],
     },
   ],
   versions: {
-    same: 'Reading a diff is the same in React 18 and 19: a unified diff is a text format, and the four behaviour questions (effect cleanup, state owner, key identity, dependency list) do not depend on a version API. React\'s Thinking in React page describes the top-down read of a component that this review applies to each hunk.',
+    same: 'Reading a diff is the same in React 18 and 19: a unified diff is a text format, and the four behaviour questions (effect cleanup, state owner, key identity, dependency list) do not depend on a version API. React\'s Thinking in React page explains how to decide which component owns each piece of state, which is what the second question checks.',
     source: 'https://react.dev/learn/thinking-in-react',
   },
   review: [
@@ -186,7 +187,7 @@ export const r08Lesson: Lesson = {
         'Rename setInterval to startPresenceTimer; a clearer name removes the leak',
       ],
       answer: 0,
-      why: 'The effect starts an interval and returns no cleanup, so the timer is never cleared. One finding at that line asks for the cleanup and names the leak the State and leaks panel would show after unmount; a name and an empty deps list change nothing.',
+      why: 'The effect starts an interval and returns no cleanup, so the timer is never cleared. One finding at that line asks for the cleanup and names the leak: the timer keeps running after unmount; a name and an empty deps list change nothing.',
     },
     {
       snippet: `-      {messages.map((message) => (
@@ -200,13 +201,13 @@ export const r08Lesson: Lesson = {
         'messages.map: map always needs the array index as the second argument, or the rows are not keyed',
       ],
       answer: 0,
-      why: 'The rename from MessageRow to ChatRow is only a name; React compares the component by position and type, so the rows still match. The key change is the behaviour change: index keys tie a row to its position, so a moved message can show another message\'s state, focus or open editor.',
+      why: 'The rename from MessageRow to ChatRow is only a name; React matches rows by key and component type, and a renamed function is still the same type from one render to the next. The key change is the behaviour change: index keys tie a row to its position, so a moved message can show another message\'s state, focus or open editor.',
     },
   ],
   learnMore: `I am learning React (reading level). Explain how to read a React diff or pull request by behaviour. I understand function components, props, state, effects, cleanup, keys and dependency arrays.
 1. Explain it in plain language first, then technically.
 2. Show a good diff and 2 diffs that look like renames or refactors but change behaviour, and what goes wrong in each.
-3. Show how I would confirm the change by running the branch and watching the panels.
+3. Show how I would confirm the change by running the branch and watching it in the browser.
 4. Note anything that differs between React 18 and 19.
 5. Give me a short diff to review with a hidden behaviour change, and wait for my answer.`,
   concepts: ['ownership', 'identity', 'effects-sync'],
@@ -216,6 +217,6 @@ export const r08Lesson: Lesson = {
     order:
       'Order: read the hunk in file order, then the order of events the change introduces - render, commit, effect run, cleanup. In the Bad diff the interval is started on mount and no cleanup follows, so the order has no stop step; in the Good diff the cleanup runs before the next subscription and on unmount.',
     prevent:
-      'Prevent: comment on the line, not the file, one finding per comment; ask for the cleanup, the owner or the key that the behaviour needs; and add a test or a panel check that fails without it. Review the behaviour lines of a rename separately from the rename itself, so a name change cannot cover a changed effect or key.',
+      'Prevent: comment on the line, not the file, one finding per comment; ask for the cleanup, the owner or the key that the behaviour needs; and add a test or a check in the browser that fails without it. Review the behaviour lines of a rename separately from the rename itself, so a name change cannot cover a changed effect or key.',
   },
 };

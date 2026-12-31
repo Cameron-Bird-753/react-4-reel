@@ -10,12 +10,14 @@
 export const GOOD_CHAT_DIFF = `diff --git a/src/chat/MessageList.tsx b/src/chat/MessageList.tsx
 --- a/src/chat/MessageList.tsx
 +++ b/src/chat/MessageList.tsx
-@@ -1,6 +1,7 @@
+@@ -1,17 +1,32 @@
 -import { useState } from 'react';
+-import { subscribeToRoom } from './room';
 +import { useEffect, useState } from 'react';
- import { subscribeToRoom } from './room';
++import { MessageComposer } from './MessageComposer';
++import { sendMessage, subscribeToRoom } from './room';
  import type { Message } from './types';
-@@ -9,8 +10,22 @@ export function MessageList({ room }: { room: string }) {
+ 
  export function MessageList({ room }: { room: string }) {
    const [messages, setMessages] = useState<Message[]>([]);
 +  const [draft, setDraft] = useState('');
@@ -61,28 +63,28 @@ export const GOOD_CUES: readonly DiffCue[] = [
   {
     id: 'effect',
     question: 'New effect - is there a cleanup?',
-    ranges: [[14, 17]],
+    ranges: [[16, 19]],
     note: 'The effect starts a subscription and returns its unsubscribe. A new effect is a resource with an owner: this one stops on a room change and on unmount, so nothing keeps running after the component leaves.',
   },
   {
     id: 'state',
     question: 'New state - who owns it?',
     ranges: [
-      [12, 12],
-      [28, 35],
+      [14, 14],
+      [30, 37],
     ],
     note: 'The draft has one owner, MessageList. MessageComposer receives the value and the change handler; it keeps no copy of its own, so the typed text cannot drift between two components.',
   },
   {
     id: 'key',
     question: 'Key change - does identity survive?',
-    ranges: [[22, 25]],
+    ranges: [[24, 27]],
     note: 'The rows move from index keys to message.id keys, so a message that arrives above or is reordered keeps its component state and its focus instead of inheriting the state of a position.',
   },
   {
     id: 'deps',
     question: 'New dependency - is the deps list right?',
-    ranges: [[17, 17]],
+    ranges: [[19, 19]],
     note: 'The dependency list is [room], which is the value the effect reads. A new room re-runs the effect and a new cleanup stops the old subscription, so the list matches what the effect actually uses.',
   },
 ];
@@ -120,13 +122,13 @@ export const GOOD_REVIEW_COMMENTS: readonly ReviewComment[] = [
 export const HARMLESS_LOOKING_DIFF = `diff --git a/src/chat/RoomPanel.tsx b/src/chat/RoomPanel.tsx
 --- a/src/chat/RoomPanel.tsx
 +++ b/src/chat/RoomPanel.tsx
-@@ -1,7 +1,9 @@
--import { useState } from 'react';
-+import { useEffect, useState } from 'react';
- import { Messages } from './messages';
+@@ -1,12 +1,21 @@
+-import { MessageRow } from './MessageRow';
++import { useEffect } from 'react';
++import { ChatRow } from './ChatRow';
 +import { refreshPresence } from './presence';
  import type { Message } from './types';
-@@ -14,10 +16,24 @@ export function MessageList({ messages }: { messages: Message[] }) {
+ 
 -export function MessageList({ messages }: { messages: Message[] }) {
 +export function ChatMessageList({ messages }: { messages: Message[] }) {
 +  usePresenceRefresh();
@@ -161,12 +163,12 @@ export const HIDDEN_CHANGES: readonly HiddenChange[] = [
     id: 'interval',
     title: 'An interval with no cleanup',
     detail:
-      'The refactor extracts usePresenceRefresh, which starts setInterval(refreshPresence, 5000) in an effect and returns nothing. Every mount adds another timer, and the timer keeps calling after the panel unmounts. It looks like a tidy helper and is a leaked resource.',
+      'The pull request adds a hook, usePresenceRefresh, which starts setInterval(refreshPresence, 5000) in an effect and returns nothing. Every mount adds another timer, and the timer keeps calling after the panel unmounts. It looks like a tidy helper and is a leaked resource.',
   },
   {
     id: 'index-key',
     title: 'The list key changed to the index',
     detail:
-      'The rename also moved the key from message.id to index. When a message arrives at the top or the list is reordered, each row keeps the state of its old position instead of its message, so an open editor, a focus or a hover can land on the wrong message.',
+      'The same change moved the key from message.id to index. When a message arrives at the top or the list is reordered, each row keeps the state of its old position instead of its message, so an open editor, a focus or a hover can land on the wrong message.',
   },
 ];
