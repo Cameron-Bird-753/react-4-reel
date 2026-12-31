@@ -90,7 +90,7 @@ function WhatBreaks() {
         far&quot; climbs with every second instead of staying at its mount
         value. The Timeline shows an <code>effect run NoDepsArrayClock#1 (no
         deps array)</code> line after every render and every tick, with a{' '}
-        <code>cleanup</code> and a new interval start before each one. React
+        <code>cleanup</code> before it and a new interval start after it. React
         DevTools shows the same hook being set up again and again.
       </p>
       <p>
@@ -108,8 +108,8 @@ function WhatBreaks() {
         &quot;Tick every&quot; to 5 s. The select and the line &quot;Tick
         every: 5 s&quot; update, but the clock still adds 1 every second and the
         line &quot;Effect still adds: 1 s&quot; does not move. The Timeline shows
-        the mount run and its dev-only StrictMode re-run, but no{' '}
-        <code>deps changed</code> line appears after the change.
+        the mount run (plus a dev-only re-run when StrictMode is on), but no{' '}
+        <code>deps changed: 0</code> line appears after the change.
       </p>
       <p>
         Why: the effect reads <code>step</code>, but the dependency array is
@@ -127,7 +127,9 @@ function WhatBreaks() {
         runs (endless loop)&quot;. The Timeline fills with{' '}
         <code>effect run ObjectInDepsClock#1 (deps changed: 0)</code> lines even
         though the step never changed. Without the guard the page would keep
-        rendering until React stopped it with a maximum-update-depth error.
+        rendering: a loop made by an effect does not throw, and development
+        React only logs a &quot;Maximum update depth exceeded&quot; warning in
+        the Console.
       </p>
       <p>
         Why: <code>const options = {'{ step }'}</code> builds a new object on
@@ -159,10 +161,10 @@ export const b17Lesson: Lesson = {
     {
       tool: 'Timeline: "deps changed" lines (with Pause)',
       steps: [
-        'In the Good variant, open the Timeline and press Pause, then step through the lines: the effect has one "first run" line on mount plus StrictMode\'s dev-only re-run and cleanup, and ticking the clock adds only render, commit and setState lines.',
+        'In the Good variant, open the Timeline and press Pause, then step through the lines: the effect has one "first run" line on mount (with StrictMode on, also a dev-only cleanup and re-run), and ticking the clock adds only render, commit and setState lines.',
         'Change the step to 5 s: a new "effect run StepClock#1 (deps changed: 0)" line appears after the render that changed the select, plus a cleanup for the old interval.',
         'In the Bad "no dependency array" variant, every tick adds an "effect run ... (no deps array)" line, so the list grows with the clock.',
-        'In the Bad "missing dependency" variant, changing the step adds no effect run line at all: the only effect-run lines are the mount run and its dev-only StrictMode re-run.',
+        'In the Bad "missing dependency" variant, changing the step adds no effect run line at all: the only effect run line is the mount run (plus its dev-only re-run when StrictMode is on).',
       ],
     },
     {
@@ -177,7 +179,7 @@ export const b17Lesson: Lesson = {
       tool: 'Console logs in the effect',
       steps: [
         'Add console.log("effect", step) as the first line inside the Good effect (in your own copy) and open the Console: it prints on mount (twice in development StrictMode), not on every tick, and again only when the step changes.',
-        'In the Bad "missing dependency" variant the same log would print twice with 1 at mount and never again, while the select shows 5: the running effect is stuck on the first value.',
+        'In the Bad "missing dependency" variant the same log would print 1 at mount (twice with StrictMode on) and never again, while the select shows 5: the running effect is stuck on the first value.',
         'In the Bad "no dependency array" variant the log prints after every tick, one line per second.',
       ],
     },
