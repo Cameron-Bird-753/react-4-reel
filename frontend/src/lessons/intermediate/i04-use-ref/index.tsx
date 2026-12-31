@@ -80,7 +80,10 @@ function Technical() {
         A <Term id="mutable-value">mutable value</Term> kept in a ref is deliberately
         outside the render output. The render counter in the Good demo is a
         diagnostic: it changes on every render, and nothing on screen waits for that
-        change, so a render of its own would be wasted. If a value is shown and must
+        change, so a render of its own would be wasted. It does bend a rule, though: the
+        counter is written and read during render, which react.dev's useRef page says
+        not to do, and with StrictMode on it counts both development passes. That is
+        tolerable only for a diagnostic like this one. If a value is shown and must
         update, it belongs in state; that is exactly what the Bad &quot;ref instead of
         state&quot; variant gets wrong. The rule of thumb is ownership: state owns what
         the screen shows, a ref owns what only the code needs to remember.
@@ -112,8 +115,9 @@ function WhatBreaks() {
       <p>
         Select &quot;Bad: focus lost when the dialog closes&quot;. Open the dialog,
         then press the Close button. The dialog disappears and focus falls to the page
-        body; press Tab and the browser starts again from the first control on the
-        page, not from the Edit product button.
+        body; press Tab and focus does not go back to the Edit product button. Chrome
+        carries on from the place where the removed dialog was, to the next control
+        after it; other browsers or a screen reader may start somewhere else.
       </p>
       <p>
         Why: the dialog and its Close button are removed while one of them holds
@@ -242,7 +246,7 @@ export const i04Lesson: Lesson = {
   // The section names the describe and inspect steps.
   troubleshooting: {
     describe:
-      'Describe: expected, after opening the dialog focus sits in the first field, Tab stays inside, Escape closes it and focus returns to the Edit product button. Actual, in the no-focus-return variant, closing the dialog leaves focus on the page body and the next Tab starts at the top of the page; in the ref-read variant the render shows "Cannot read properties of null (reading \'value\')"; in the ref-counter variant the screen keeps showing 0 after clicks.',
+      'Describe: expected, after opening the dialog focus sits in the first field, Tab stays inside, Escape closes it and focus returns to the Edit product button. Actual, in the no-focus-return variant, closing the dialog leaves focus on the page body and the next Tab does not return to the Edit product button; in the ref-read variant the render shows "Cannot read properties of null (reading \'value\')"; in the ref-counter variant the screen keeps showing 0 after clicks.',
     inspect:
       'Inspect: read document.activeElement in the Console after each step (the input, the opener, or body). In React DevTools > Components open the demo and read its hooks: useRef shows the current object, so a DOM ref is null during the first render and an object with current set after the commit; the ref counter shows 2 while the screen shows 0. In the Elements > Accessibility pane confirm the dialog role and where the focused element is, and in the source check whether the ref is read during render, written in an event handler, or read after the commit in an effect.',
   },

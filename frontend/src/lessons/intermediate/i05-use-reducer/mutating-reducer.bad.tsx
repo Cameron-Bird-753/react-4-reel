@@ -1,6 +1,6 @@
 // Lesson i05, Bad variant 2: the reducer changes the state object in place and
 // returns that same object. React compares the old and new state with Object.is,
-// sees the same reference and skips the re-render, so the screen keeps the
+// sees the same reference and bails out, so the screen keeps the
 // numbers from the last committed render
 // (docs/architecture/lessons-m13-spec.md section i05).
 import { useReducer } from '@lab/react';
@@ -33,7 +33,7 @@ export function MutatingReducer() {
       </button>
       <p>
         Click Add one: the reducer runs and changes the object, but it returns the
-        same object, so React sees no change and does not re-render the screen.
+        same object, so React sees no change and does not update the screen.
       </p>
     </div>
   );

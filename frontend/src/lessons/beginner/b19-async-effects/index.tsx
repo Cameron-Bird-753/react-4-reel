@@ -17,8 +17,8 @@ function Plain() {
         and the post does not promise to keep the order the letters were written in.
       </p>
       <p>
-        The search box in this lesson works like that post. Every word you type sends a
-        request, and each request takes its own time. A request for <code>sho</code> can
+        The search box in this lesson works like that post. From the third letter on, every
+        letter you type sends a request, and each request takes its own time. A request for <code>sho</code> can
         come back after the request for <code>shoe</code>. If the screen shows every
         answer as it arrives, the older answer lands last and the list no longer matches
         the word in the box.
@@ -83,16 +83,18 @@ function WhatBreaks() {
       <h3>Bad: last response wins</h3>
       <p>
         Select the Bad &quot;last response wins&quot; variant, set Delays to &quot;First
-        request slower&quot; and type <code>sho</code>, then <code>shoe</code>. The list
-        shows the shoe results first. About half a second later the sho results replace
+        request slower&quot; and type <code>shoe</code> without pausing. The search
+        starts at three letters, so this sends a request for <code>sho</code> and then
+        one for <code>shoe</code> (press Reset before you try again). The list shows
+        the shoe results first. About half a second later the sho results replace
         them, while the search box still says <code>shoe</code> and the line above the
         list still says &quot;Results for shoe&quot;.
       </p>
       <p>
         Why: the effect has no ignore flag and no abort, so both answers call{' '}
         <code>setItems</code>. The older request finishes last, so its answer is the last
-        writer. The Timeline shows two setState lines and the second one carries the data
-        of the earlier query.
+        writer. The Timeline shows the setState lines for both answers, and the last ones
+        carry the data of the earlier query.
       </p>
 
       <h3>Bad: no loading or error state</h3>
@@ -139,23 +141,23 @@ export const b19Lesson: Lesson = {
     {
       tool: 'Network (browser DevTools)',
       steps: [
-        'Open the browser DevTools and select the Network tab, then throttle the connection so one response is slow.',
-        'Select the Bad "last response wins" variant, set Delays to "First request slower" and type "sho", then "shoe".',
-        'Read the request list: the older request finishes after the newer one, and the response in the panel carries the word from the box at the time it was sent.',
+        'This demo simulates its requests with a timer, so the Network tab lists nothing for them. In a real app, open the browser DevTools Network tab and throttle the connection so the answers are slow.',
+        'Type two queries quickly and read the request list: each request carries the word the box held when it was sent.',
+        'Compare when each one finishes: if the older request finishes after the newer one, its answer is stale.',
       ],
     },
     {
       tool: 'The slow-network slider (this lab)',
       steps: [
         'Set Delays to "Random" and drag the Slow network slider to the right; the slider adds its wait to every request, and the fixed modes add their own wait on top of it.',
-        'Repeat a search and watch the order in the Timeline: the taller the slider, the wider the window in which a second query can overtake the first.',
+        'Repeat a search and watch the order in the Timeline: the slider adds the same wait to every request, so it gives you more time (for example to click Unmount) but does not by itself change which answer arrives first.',
         'Set the slider back to 0 ms when you want the fixed modes to be the only delay.',
       ],
     },
     {
       tool: 'Timeline: response order (with Pause)',
       steps: [
-        'Clear the Timeline, turn on Pause, then type "sho" and "shoe" with "First request slower".',
+        'Press Reset, set Delays to "First request slower", clear the Timeline, turn on Pause, then type "shoe" without pausing: it sends a request for "sho" and one for "shoe".',
         'Reveal the events one at a time: each effect run starts a request resource, and each answer that is allowed to write state adds a setState line.',
         'In the Bad variant the setState for the older query comes last; in the Good variants there is no setState after the newer answer, and the abort variant adds a resource-stop line when the cleanup aborts.',
       ],
@@ -163,7 +165,7 @@ export const b19Lesson: Lesson = {
     {
       tool: 'State & leaks (the Leaks tab)',
       steps: [
-        'Select the Bad "set state after unmount" variant, set "First request slower", type a query and click Unmount while the request is pending.',
+        'Select the Bad "set state after unmount" variant, set "First request slower", type a query of three letters or more and click Unmount while the request is pending.',
         'Read the Alive resources list: the request still says it is owned by the unmounted component, so it is shown as a leak.',
         'In the Good abort variant the same steps show the request stopping at Unmount, before it can resolve.',
       ],

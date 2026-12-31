@@ -68,7 +68,7 @@ export const mutatingReducerVariant: Variant = {
   label: 'reducer mutates the state',
   kind: 'bad',
   summary:
-    'The reducer changes the state object in place and returns that same object. React compares the old and new state by reference, sees the same object and skips the re-render, so the screen keeps the count from the last committed render.',
+    'The reducer changes the state object in place and returns that same object. React compares the old and new state by reference, sees the same object and bails out: it may still call the component, but it does not update the screen, so the screen keeps the count from the last committed render.',
   Demo: MutatingReducer,
   source: mutatingReducerSource,
   highlights: [
@@ -78,7 +78,7 @@ export const mutatingReducerVariant: Variant = {
     },
     {
       lines: [23, 30],
-      note: 'the screen reads the count from the committed render, which the skipped update never replaced',
+      note: 'the screen still shows the count from the first render, because React bailed out and never updated it',
     },
   ],
 };

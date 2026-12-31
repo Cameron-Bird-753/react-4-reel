@@ -116,9 +116,8 @@ function WhatBreaks() {
       </p>
       <p>
         Why: nothing in those five components reads the user, yet each one must
-        list it in its props type and forward it. A new field on the user, or a
-        second value such as a theme, has to be threaded through the same five
-        layers. Composition lets a layout place children without knowing their
+        list it in its props type and forward it. A second value such as a theme has to
+        be threaded through the same five layers. Composition lets a layout place children without knowing their
         props, and context lets a deep consumer read a value that is provided
         once above it.
       </p>

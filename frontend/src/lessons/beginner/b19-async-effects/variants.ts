@@ -71,12 +71,12 @@ export const lastResponseWinsVariant: Variant = {
   label: 'last response wins',
   kind: 'bad',
   summary:
-    "With Delays set to 'First request slower', typing 'sho' then 'shoe' lets the older answer arrive last: the list shows the sho results while the search box says shoe, because nothing checks which request is current.",
+    "With Delays set to 'First request slower', typing 'shoe' without pausing sends 'sho' and then 'shoe' and lets the older answer arrive last: the list shows the sho results while the search box says shoe, because nothing checks which request is current.",
   Demo: LastResponseWins,
   source: lastResponseWinsSource,
   prediction: {
     question:
-      'Set Delays to "First request slower", then type "sho" and then "shoe". When both answers have arrived, which results does the list show?',
+      'Set Delays to "First request slower", then type "shoe" without pausing. The search starts at three letters, so this sends "sho" and then "shoe". When both answers have arrived, which results does the list show?',
     choices: ['Results for "shoe"', 'Results for "sho"', 'No results, the list stays empty'],
     answer: 1,
     explain:

@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { runUntracked } from '../lab/resources';
 
 const FLASH_MS = 600;
 const SHORT_TEXT_MAX = 40;
@@ -144,11 +145,14 @@ export function DomPanel({ container }: DomPanelProps) {
 
     function flashNode(node: Element, className: string, observer: MutationObserver): void {
       node.classList.add(className);
-      const timer = window.setTimeout(() => {
-        node.classList.remove(className);
-        // Drop the mutation record our own class removal just queued.
-        observer.takeRecords();
-      }, FLASH_MS);
+      // Untracked: the panel's own timer is not a demo resource.
+      const timer = runUntracked(() =>
+        window.setTimeout(() => {
+          node.classList.remove(className);
+          // Drop the mutation record our own class removal just queued.
+          observer.takeRecords();
+        }, FLASH_MS),
+      );
       flashTimersRef.current.push(timer);
     }
 

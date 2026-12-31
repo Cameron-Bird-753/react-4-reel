@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { labResources, startTracking } from '../lab/resources';
 import { Counter } from '../lessons/__fixtures__/counter';
 import { ListDemo } from '../lessons/__fixtures__/list';
 import { DemoLab } from './DemoLab';
@@ -139,4 +140,43 @@ it('flashes an added node for 600 ms and writes the word in the log', async () =
   await waitFor(() => expect(added.classList.contains('dom-flash-added')).toBe(false), {
     timeout: 2000,
   });
+});
+
+it('does not report its own flash timer as a demo resource', () => {
+  const host = document.createElement('div');
+  host.className = 'dom-test-host';
+  const button = document.createElement('button');
+  host.append(button);
+  document.body.append(host);
+  // A real browser can run the observer while the demo event is still being
+  // handled; this fake delivers the record from inside the click handler.
+  let deliver: MutationCallback = () => {};
+  vi.stubGlobal(
+    'MutationObserver',
+    class {
+      constructor(callback: MutationCallback) {
+        deliver = callback;
+      }
+      observe() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    },
+  );
+  labResources.clear();
+  const stop = startTracking(host);
+  try {
+    render(<DomPanel container={host} />);
+    button.addEventListener('click', () => {
+      const record = { type: 'attributes', target: button, attributeName: 'title' };
+      deliver([record as unknown as MutationRecord], new MutationObserver(() => {}));
+    });
+    fireEvent.click(button);
+    expect(button.classList.length).toBeGreaterThan(0);
+    expect(labResources.getSnapshot().resources).toEqual([]);
+  } finally {
+    stop();
+    vi.unstubAllGlobals();
+  }
 });

@@ -111,8 +111,9 @@ function WhatBreaks() {
         draft&quot;. The field is empty. The Timeline shows{' '}
         <code>unmount DraftNote</code> when the draft is hidden and a fresh{' '}
         <code>render DraftNote</code> (shown as <code>DraftNote (2)</code>) when
-        it comes back; in the State tab the draft value disappears with the
-        component.
+        it comes back; in the State tab the old value is listed under{' '}
+        <code>DraftNote (unmounted)</code>, and the new instance starts with an
+        empty one.
       </p>
       <p>
         Why: <code>{'{showDraft && <DraftNote />}'}</code> renders nothing while
@@ -178,7 +179,7 @@ export const b16Lesson: Lesson = {
       steps: [
         'Type in the Good variant and open the State & leaks tab: the draft shows the text you typed.',
         'Hide and show the draft: the value is still there; press "Switch customer" and the NoteForm state is new and empty.',
-        'In the Bad "unmount loses the draft" variant the value disappears from the State tab as soon as the draft is hidden, because the component is gone.',
+        'In the Bad "unmount loses the draft" variant, hiding the draft moves the value under "DraftNote (unmounted)" in the State tab: it belongs to a component that is gone, and "Show draft" creates a new DraftNote with an empty draft.',
       ],
     },
   ],

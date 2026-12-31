@@ -61,9 +61,12 @@ function WhatBreaks() {
     <div>
       <h3>Bad: no interval cleanup</h3>
       <p>
-        Every mount adds another interval. The clock ticks twice as fast after the lab
-        remounts it, and after Unmount the State &amp; leaks panel keeps the interval alive
-        as a leak while the Timeline shows no cleanup for it.
+        Every mount starts another interval and none is ever cleared. After Unmount the
+        State &amp; leaks panel keeps the interval alive as a leak, the Timeline shows no
+        cleanup for it, and it goes on logging setState Clock lines. With StrictMode off,
+        a remounted clock still ticks once per second, because it is a new instance and
+        the old interval updates the removed one. With StrictMode on, the extra setup puts
+        two intervals on the same clock, so it ticks twice as fast.
       </p>
       <p>
         Why: the effect starts an interval and returns nothing, so React has nothing to run
@@ -72,8 +75,9 @@ function WhatBreaks() {
 
       <h3>Bad: resize listeners pile up</h3>
       <p>
-        Every mount adds another window resize listener, so one resize event updates the
-        width several times. After Unmount the State &amp; leaks panel lists the listeners
+        Every mount adds another window resize listener, so one resize event runs all of
+        them: the Timeline shows a setState Clock line for each, including listeners left
+        by removed clocks. After Unmount the State &amp; leaks panel lists the listeners
         as leaks.
       </p>
       <p>
@@ -128,7 +132,7 @@ export const b18Lesson: Lesson = {
       tool: 'React DevTools > Components',
       steps: [
         'Select Clock in the Components tree and read the Hooks panel.',
-        'The same hook appears again after every mount if its cleanup never ran.',
+        'It shows state and effects, not running intervals or listeners, so use State & leaks to find what was never stopped.',
         'The lab adds its own Ref and effect hooks to that list, so count the hooks your file declares, not every row.',
       ],
     },
@@ -170,14 +174,15 @@ let attached: HTMLDivElement | null = null;
       snippet: `useEffect(() => {
   const handle = setInterval(() => setCount((value) => value + 1), 1000);
 }, []);`,
-      question: 'The clock ticks faster after every remount. What is missing?',
+      question:
+        'With StrictMode on the clock counts twice per second, and the interval keeps running after unmount. What is missing?',
       choices: [
         'A cleanup that calls clearInterval(handle)',
         'A call to clearInterval before setInterval',
         'A key on the Clock component',
       ],
       answer: 0,
-      why: 'The effect starts an interval and returns nothing, so every mount adds another interval and unmount never stops one.',
+      why: 'The effect starts an interval and returns nothing, so every setup adds another interval (StrictMode runs setup twice) and unmount never stops one.',
     },
     {
       snippet: `useEffect(() => {
@@ -205,13 +210,13 @@ let attached: HTMLDivElement | null = null;
   pitfalls: ['clock-runs-faster', 'handler-fires-many-times', 'late-update-after-unmount'],
   troubleshooting: {
     describe:
-      'Expected: the clock ticks once per second. Actual: after Unmount and Mount in the lab it ticks twice per second, and after Unmount it keeps counting in the log.',
+      'Expected: one tick per second, and nothing left running after Unmount. Actual: with StrictMode on the clock ticks twice per second, and after Unmount the Timeline keeps logging setState Clock lines.',
     locate:
       'The Clock component in the demo; the State & leaks tab shows the extra interval.',
     owner:
       'Clock owns the interval it starts in its effect. Nothing outside Clock can clear that handle, so Clock has to return the cleanup.',
     inspect:
-      'React DevTools > Components > Clock > Hooks: after two mounts there are two interval handles. State & leaks lists both intervals after Unmount.',
+      'State & leaks lists every interval that outlived its clock, marked "LEAK: owner unmounted". React DevTools does not show running intervals.',
     order:
       'Timeline: effect run Clock#1 (first run) appears twice with no cleanup between them; after the unmount line the interval still fires.',
     hypothesis:

@@ -256,8 +256,8 @@ function WhatBreaks() {
         <summary>4. Closing the room details loses your place (i04)</summary>
         <p>
           <strong>Symptom.</strong> Open the room details, then press Close. The
-          dialog disappears, but the next Tab starts at the top of the page
-          instead of the button that opened the dialog; the browser reports
+          dialog disappears, but the next Tab does not go to the button that opened the
+          dialog; the browser reports
           focus on the page body.
         </p>
         <p>
@@ -296,8 +296,8 @@ function WhatBreaks() {
         </p>
         <p>
           <strong>Ask an AI agent.</strong> &quot;My React dialog moves focus to
-          its first field when it opens, but after I close it the next Tab starts
-          at the top of the page. How do I return focus to the button that
+          its first field when it opens, but after I close it focus is on the page body,
+          not on the opener. How do I return focus to the button that
           opened the dialog?&quot;
         </p>
       </details>

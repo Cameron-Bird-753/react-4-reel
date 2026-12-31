@@ -20,7 +20,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Read the first line: it names the object and often its keys, which is enough to recognise which value was rendered by mistake.',
             'Click the file:line link to open the component that produced the JSX, and find the expression in curly braces.',
-            'Compare with the same place in the Good variant: it renders a property of the object, not the object.',
+            'Compare with a place that renders correctly: it renders a property of the object, not the object.',
           ],
         },
         {
@@ -40,7 +40,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Console',
           steps: [
-            'Read the error detail: it usually says "found: object" rather than showing a readable date.',
+            'Read the error detail: it says "found: [object Date]" rather than showing a readable date.',
             'Log the value with console.log(value instanceof Date, value) next to the JSX: the first argument prints true for a Date.',
             'Look at the state or prop where the date was stored: the field holds a Date object, not a string.',
           ],

@@ -7,26 +7,27 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'clock-runs-faster',
   symptom:
-    'Clock runs faster each time it is reopened, and keeps ticking after it is closed',
+    'Clock runs too fast, for example twice as fast with StrictMode on, and keeps ticking after it is closed',
   plainSymptom: 'Clock runs faster each time',
   category: 'effects',
   causes: [
     {
-      cause: 'The interval is never cleared, so every mount starts another one',
+      cause:
+        'The interval is never cleared, so every mount starts another one. The clock gets faster each time only if those intervals update state that survives the remount (state in a parent or a store). In this demo the state is inside the clock, so it runs twice as fast with StrictMode on, and no faster after later remounts',
       howToConfirm: [
         {
           tool: 'State & leaks (this entry\'s demo)',
           steps: [
-            'Select "Bad: no interval cleanup" and watch the clock speed up after each mount.',
-            'Open the Timeline: a new interval starts on every mount, with no cleanup line before it.',
+            'Select "Bad: no interval cleanup", turn StrictMode on and watch the clock count twice per second.',
+            'Open the Timeline: a new interval starts on every mount, and Unmount shows no cleanup for it.',
             'Click Unmount and read the Alive resources list: the intervals still say "LEAK: owner unmounted".',
           ],
         },
         {
-          tool: 'React DevTools > Components',
+          tool: 'the component source',
           steps: [
-            'Select Clock and read the Hooks panel.',
-            'After two mounts there are two interval handles, and unmount removes neither.',
+            'Find the effect that calls setInterval.',
+            'Check that it returns a function that calls clearInterval with the same handle.',
           ],
         },
       ],

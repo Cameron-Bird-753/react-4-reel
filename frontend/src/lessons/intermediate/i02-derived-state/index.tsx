@@ -213,10 +213,10 @@ useEffect(() => {
   // The section names the order, hypothesis and prevent steps.
   troubleshooting: {
     order:
-      'Order: click Add teapot once and read the Timeline. In the sync-with-effect variant the order is render SyncWithEffect, commit, effect run #2 (deps changed: 0), setState for the total, render, commit. The first commit is the one the user saw with the old total; the second render exists only because the effect wrote the calculation into state.',
+      'Order: click Add teapot once and read the Timeline. In the sync-with-effect variant the order is render SyncWithEffect, commit, effect run #1 (deps changed: 0), setState for the total, render, commit. The first commit is the one the user saw with the old total; the second render exists only because the effect wrote the calculation into state.',
     hypothesis:
       'Hypothesis: the total is a state copy, not a calculation. Change one thing: delete the useState for the total and the effect that fills it, and calculate the subtotal in the render body. If the number stays correct and the extra render disappears, the second owner was the cause; if the value is still wrong, the calculation itself reads the wrong data.',
     prevent:
-      'Prevent: calculate derived values during render and keep useState for data the user or a request actually changes. Add a test that counts real render passes for one change (the i02 demo tests do this), or the hooks lint rule that flags a state value written only by an effect. Reach for useMemo only when a measurement shows the calculation is expensive.',
+      'Prevent: calculate derived values during render and keep useState for data the user or a request actually changes. Add a test that counts real render passes for one change (the i02 demo tests do this), or the react-hooks set-state-in-effect lint rule, which flags an effect that calls a state setter directly. Reach for useMemo only when a measurement shows the calculation is expensive.',
   },
 };

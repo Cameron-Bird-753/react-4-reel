@@ -24,7 +24,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select the Bad "ref read during render" variant: the panel shows the null read it caught, "Cannot read properties of null (reading \'value\')".',
             'Select the Good variant and log document.activeElement after opening the dialog: the effect ran after the commit, so focus is already in the first field.',
-            'In the Console, log the ref object itself during render and after the commit to see current go from null to the input.',
+            'In Sources, add a logpoint for inputRef.current on the line of the Bad demo that reads it, reset the demo, then type one character: it logs null first and the input element afterwards.',
           ],
         },
         {

@@ -16,7 +16,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Timeline (lesson b18)',
           steps: [
-            'Select "Bad: late update after unmount" and use the slow network slider to keep the request in flight.',
+            'Select "Bad: late update after unmount" and drag the Slow network slider to the right to keep the request in flight.',
             'Click Unmount, then wait for the request to finish.',
             'A setState line appears after the unmount line: the response still called setLaps.',
           ],

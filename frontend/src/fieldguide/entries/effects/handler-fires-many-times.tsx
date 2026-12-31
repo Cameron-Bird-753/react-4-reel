@@ -17,7 +17,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline (lesson b18)',
           steps: [
             'Select "Bad: resize listeners pile up" and resize the window once.',
-            'Open the Timeline: each mount added another listener, and the width line updates once per listener.',
+            'Open the Timeline: each mount added another listener, and one resize logs a setState Clock line for each listener.',
             'Click Unmount and read the Alive resources list: the listeners say "LEAK: owner unmounted".',
           ],
         },

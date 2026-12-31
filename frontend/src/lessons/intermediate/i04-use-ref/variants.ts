@@ -24,7 +24,7 @@ export const goodEditDialogVariant: Variant = {
   highlights: [
     {
       lines: [22, 26],
-      note: 'the render counter is a ref: it is a diagnostic, so changing it must not cause a render',
+      note: 'the render counter is a ref: it is a diagnostic, so changing it must not cause a render (reading it during render bends the ref rule; acceptable only for this diagnostic)',
     },
     {
       lines: [28, 39],
@@ -62,7 +62,7 @@ export const noFocusReturnVariant: Variant = {
   label: 'focus lost when the dialog closes',
   kind: 'bad',
   summary:
-    'The dialog opens and closes, but nothing puts focus back on the button that opened it. When the dialog and its Close button leave the DOM, focus falls to the page body, so the next Tab starts at the top of the page.',
+    'The dialog opens and closes, but nothing puts focus back on the button that opened it. When the dialog and its Close button leave the DOM, focus falls to the page body, so the next Tab does not return to that button.',
   Demo: NoFocusReturn,
   source: noFocusReturnSource,
   highlights: [

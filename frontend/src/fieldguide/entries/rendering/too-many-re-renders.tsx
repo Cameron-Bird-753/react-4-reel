@@ -16,11 +16,11 @@ const entry: FieldGuideEntry = {
         'A state setter is called during render, directly or through a function called in the JSX. Each render schedules another render, so React stops the loop after a fixed number and throws.',
       howToConfirm: [
         {
-          tool: 'Timeline (this lesson\'s demos)',
+          tool: 'Console (your own app)',
           steps: [
-            'Press Reset on the Bad variant and read the first lines: render, then a setState line, then another render, repeating with no click in between.',
-            'Compare with the Good variant: renders happen only after an interaction.',
-            'If the app is too busy to read, turn on Pause and reveal one line at a time.',
+            'Read the error message and the component it names.',
+            'In your own copy, put console.log at the top of that component\'s body and reload: it prints many times with no click in between, then React gives up with the error.',
+            'Remove the log once the loop is fixed.',
           ],
         },
         {
@@ -36,7 +36,7 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'An effect sets state on every run, and one of its dependencies is rebuilt on every render (an object, an array or an inline function). The render creates a new dependency, the effect runs, its setter renders again, and the loop continues.',
+        'An effect sets state on every run, and one of its dependencies is rebuilt on every render (an object, an array or an inline function). The render creates a new dependency, the effect runs, its setter renders again, and the loop continues. With useEffect this loop does not show "Too many re-renders" and does not throw: development React logs "Maximum update depth exceeded" in the Console and the renders keep going.',
       howToConfirm: [
         {
           tool: 'Timeline and the hooks lint rule',
