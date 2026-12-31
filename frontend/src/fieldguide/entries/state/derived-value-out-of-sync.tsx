@@ -25,7 +25,7 @@ const entry: FieldGuideEntry = {
           tool: 'React DevTools hooks',
           steps: [
             'Select the component in React DevTools > Components and read the Hooks panel in call order: there is an items hook and a separate total hook.',
-            'Change the data (add or remove an item) and read both hooks straight after the action: items already has the new list while total still shows the previous value.',
+            'Change the data (add or remove an item) and read both hooks: both show new values, because the effect has already run. The old total lasts for one commit only, so use the Profiler or a log to see it.',
             'Read the component source: total is never calculated in the render body, only written inside a useEffect.',
           ],
         },
@@ -34,7 +34,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Open the Timeline and do the action that changes the list.',
             'Read the order: the render shows the old total, then an effect run starts, then a setState line for the total, then a second render with the new value.',
-            'The extra render and the gap between the two hook values are the confirmation: the total has two owners, items and the effect.',
+            'The extra render that only copies the total is the confirmation: the total has two owners, items and the effect.',
           ],
         },
         {
