@@ -34,7 +34,7 @@ function Plain() {
         count is written where a list should be, so the page shows a naked 0. In the
         other, the code calls the Counter function itself instead of asking React to
         make a Counter; then the counter&apos;s memory is stored in the wrong place and
-        the next click makes React stop with an error.
+        React stops with an error on the very first click.
       </p>
     </div>
   );
