@@ -1327,7 +1327,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'forwardRef',
     plain: 'The React 18 wrapper that let a function component receive a ref from its parent.',
     technical:
-      'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead, and forwardRef is deprecated.',
+      'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead; react.dev says forwardRef will be deprecated in a future release.',
   },
   idempotent: {
     term: 'Idempotent',

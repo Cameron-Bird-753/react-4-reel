@@ -41,8 +41,9 @@ function Plain() {
       <p>
         Handing the parent the whole television, wires included, is the second
         Bad demo. The parent scrawls over the chart&apos;s heading directly. It
-        looks fixed for a moment, but React has its own picture of that heading
-        and paints its version again on the next render, so the scrawl vanishes.
+        looks fixed for a while, but React has its own picture of that heading
+        and writes its version again when the chart&apos;s own number changes,
+        so the scrawl vanishes.
       </p>
     </div>
   );
@@ -53,7 +54,8 @@ function Technical() {
     <div>
       <p>
         <Term id="use-id">useId</Term> returns a string that is stable for the
-        life of a component instance and unique on the page. It is the answer to
+        life of a component instance and unique within one React root (several
+        roots on one page each need an identifierPrefix). It is the answer to
         markup that needs an id but is rendered many times: build the label
         htmlFor, the input id and any hint or description id from the same
         value, so the association is correct in every copy and a duplicated
@@ -70,8 +72,8 @@ function Technical() {
         second argument rather than in props. In React 19 a function component
         receives <code>ref</code> as a regular prop,
         <code>function ChartPanel({'{ ref }'})</code>, and{' '}
-        <code>forwardRef</code> is no longer needed and is deprecated. The
-        runtime change is small; the prop type says what the ref carries, for
+        <code>forwardRef</code> is no longer needed; react.dev says it will be
+        deprecated in a future release. The runtime change is small; the prop type says what the ref carries, for
         example <code>ref?: Ref&lt;ChartHandle&gt;</code>.
       </p>
       <p>
@@ -109,7 +111,8 @@ function WhatBreaks() {
         the second copy&apos;s &quot;Name&quot; label. Focus jumps to the first
         copy&apos;s input, and the second input stays unfocused. In the Elements
         panel both inputs show <code>id=&quot;name&quot;</code> and both labels
-        show <code>htmlFor=&quot;name&quot;</code>; in the Accessibility pane
+        show <code>for=&quot;name&quot;</code> (the page&apos;s name for JSX{' '}
+        <code>htmlFor</code>); in the Accessibility pane
         the second input has no name of its own.
       </p>
       <p>
@@ -162,8 +165,8 @@ export const a10Lesson: Lesson = {
       tool: 'Elements panel (duplicate ids)',
       steps: [
         'Open the Bad "two widgets share one id" variant and search the Elements panel for id="name": two inputs match, so the document has a duplicate id.',
-        'Inspect the second label: its htmlFor is "name" too, and the Elements panel highlights the first input as the element that id resolves to.',
-        'In the Good variant, select each input in turn: their ids differ, and each label\'s htmlFor matches the input next to it.',
+        'Inspect the second label: its for attribute is "name" too. In the Console, document.getElementById("name") returns only the first input.',
+        'In the Good variant, select each input in turn: their ids differ, and each label\'s for attribute matches the input next to it.',
       ],
     },
     {
@@ -179,8 +182,8 @@ export const a10Lesson: Lesson = {
     same: 'useId is available in React 18 and React 19 and does the same job in both: it returns a stable, unique id for the component instance, for attributes such as htmlFor and aria-describedby. useImperativeHandle also works the same way in both versions: it defines the object that ref.current becomes, and the parent calls only the methods that object exposes.',
     changed: {
       r18: 'A function component that accepted a ref was wrapped in forwardRef: `const ChartPanel = forwardRef((props, ref) => ...)`, and the ref arrived as the second argument, not in props.',
-      r19: 'A function component receives ref as a regular prop: `function ChartPanel({ ref })`, and `forwardRef` is no longer needed; it is deprecated in React 19.',
-      note: 'The difference is how the ref reaches the component, not how useImperativeHandle exposes methods. A DOM node passed through a ref can still be edited by hand, and React still overwrites that edit on the next render.',
+      r19: 'A function component receives ref as a regular prop: `function ChartPanel({ ref })`, and `forwardRef` is no longer needed; react.dev says it will be deprecated in a future release.',
+      note: 'The difference is how the ref reaches the component, not how useImperativeHandle exposes methods. A DOM node passed through a ref can still be edited by hand, and React still overwrites that edit the next time it renders a different text there.',
     },
     newIn19: true,
     source: [
@@ -219,7 +222,7 @@ function Widget() {
     },
     {
       snippet: `function ChartPanel({ ref }: { ref?: Ref<HTMLDivElement> }) {
-  const [points, setPoints] = useState(defaultPoints);
+  const [points, setPoints] = useState([4, 7, 3, 9]);
   return (
     <section ref={ref}>
       <h4>{'Chart: ' + points.length + ' points'}</h4>

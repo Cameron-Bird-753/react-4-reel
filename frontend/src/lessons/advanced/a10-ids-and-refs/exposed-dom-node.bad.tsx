@@ -67,8 +67,8 @@ export function ExposedDomNode() {
       <h3>Ops Dashboard: the parent rewrites the chart&apos;s DOM</h3>
       <p>
         The parent only needs to reset the chart, so it takes the chart&apos;s
-        DOM node and rewrites its heading. The screen changes for a moment, then
-        the chart renders again and React writes its own text back: the parent
+        DOM node and rewrites its heading. The screen changes, until the chart
+        next renders a new point count and React writes its own text back: the parent
         edited a node React still believes it owns.
       </p>
 

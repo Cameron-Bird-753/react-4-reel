@@ -1,7 +1,7 @@
 // Field Guide entry: forwardRef everywhere, or a ref that never arrives
 // (lesson a10, docs/architecture/lesson-spec.md section 11 and the seed line
 // "`forwardRef` everywhere / ref not passed"). React 19 passes `ref` to a
-// function component as a regular prop, so the React 18 wrapper is deprecated;
+// function component as a regular prop, so the React 18 wrapper is not needed;
 // a component that does not declare the ref prop still never sees the ref.
 import type { FieldGuideEntry } from '../../entries';
 
@@ -14,7 +14,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'The component still uses the React 18 forwardRef wrapper. React 19 passes ref to a function component as a regular prop, so `forwardRef((props, ref) => ...)` is no longer needed and is deprecated: it adds a wrapper, hides the ref from the props type, and keeps the old second-argument shape in code that could read `function ChartPanel({ ref })`.',
+        'The component still uses the React 18 forwardRef wrapper. React 19 passes ref to a function component as a regular prop, so `forwardRef((props, ref) => ...)` is no longer needed (react.dev says it will be deprecated in a future release): it adds a wrapper, hides the ref from the props type, and keeps the old second-argument shape in code that could read `function ChartPanel({ ref })`.',
       howToConfirm: [
         {
           tool: 'the component file and a project search',
@@ -29,7 +29,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Read the "ref as a prop" section of the React 19 release post (https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop).',
             'Compare its before and after examples with the component: the after example declares ref in props and drops forwardRef.',
-            'The forwardRef reference page marks the API as deprecated in React 19 (https://react.dev/reference/react/forwardRef).',
+            'The forwardRef reference page says it is no longer necessary in React 19 and will be deprecated in a future release (https://react.dev/reference/react/forwardRef).',
           ],
         },
       ],
@@ -64,7 +64,7 @@ const entry: FieldGuideEntry = {
     same: 'useImperativeHandle works the same way in React 18 and React 19: it defines the object that ref.current becomes, and the parent can call only the methods that object exposes.',
     changed: {
       r18: 'A function component that accepted a ref was wrapped in forwardRef: `const ChartPanel = forwardRef((props, ref) => ...)`, with the ref as the second argument.',
-      r19: 'A function component receives ref as a regular prop: `function ChartPanel({ ref })`, and forwardRef is no longer needed; it is deprecated in React 19.',
+      r19: 'A function component receives ref as a regular prop: `function ChartPanel({ ref })`, and forwardRef is no longer needed; react.dev says it will be deprecated in a future release.',
       note: 'The change is how the ref reaches the component. A ref that points at a DOM node still lets the parent edit markup by hand, and React still overwrites that edit on the next render.',
     },
     newIn19: true,
