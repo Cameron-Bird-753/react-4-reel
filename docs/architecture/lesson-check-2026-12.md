@@ -1,6 +1,6 @@
 # Lesson check, 2026-12
 
-The batches so far cover beginner lessons b01-b20, intermediate lessons i01-i12 and advanced lessons a01-a06.
+The batches so far cover beginner lessons b01-b20, intermediate lessons i01-i12 and advanced lessons a01-a12.
 
 | Lesson | Checked in browser | Problems found | Fixed |
 | --- | --- | --- | --- |
@@ -42,6 +42,12 @@ The batches so far cover beginner lessons b01-b20, intermediate lessons i01-i12 
 | a04 | yes | flushSync outside a handler was said to do nothing (the callback runs, it only does not flush); the scroll button renders twice against "once per action"; a review question did not say the values change. | yes |
 | a05 | yes | With the input in a transition (or fed a deferred value) fast typing loses letters, which the text called late or batched; the delay meter does not climb; the blocking filter commits twice per keystroke and there is no chart component to sort in the Profiler; async transitions need startTransition again after await. Open: at 390px the page scrolls sideways by 17px. | yes (the open item: no) |
 | a06 | yes | Network steps described requests the simulated service does not send (also in a12 and the suspends-forever entry); the loading line stays up, it does not keep coming back; React 19 sibling pre-warming was missing from the 18 vs 19 note. | yes |
+| a07 | yes | Text, spotting steps and the demo sent the learner to the Network panel for simulated requests; the Timeline has no "request effects"; a code highlight missed useFormStatus. | yes |
+| a08 | yes | A review snippet without a delay could not show two different numbers (the updates are batched); the endless getSnapshot snippet ends in "Maximum update depth exceeded"; the Field Guide said one commit per store update. | yes |
+| a09 | yes | After a click on plain text in the Good dialog, Escape did nothing and Shift+Tab left the dialog; in the plain-div variant Tab first goes into the overlay; "rendered by" does not name a settings card component; a highlight pointed at the wrong lines. | yes |
+| a10 | yes | forwardRef was called deprecated (react.dev: will be deprecated later); the Elements panel shows for, not htmlFor; a review snippet used an undefined value; the hand-written heading stays until the point count changes, not until the next render. | yes |
+| a11 | yes | The Bad Timeline has no cleanup line; the Good demo also sends again after a remount; propTypes is ignored on every component; ref callbacks in StrictMode were missing (the Field Guide said they are called twice; without a cleanup there are three calls). | yes |
+| a12 | yes | There is no delay meter or felt lag in the filter; the Timeline does not list the Suspense retries and the Console stays quiet; the Good dashboard lacks the revenue widget; Escape stopped working after a text click or a save; several highlights were off; the sandbox hint asked for a cleanup with nothing to clean. Open: the filter bug cannot be observed with eight rows. | yes (the open item: no) |
 
 Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-appear and hooks-count-changed repeated errors found in b03, b04, b07 and b08; fixed too. For b13, the entries number-input-gives-string and uncontrolled-to-controlled were fixed as well.
 
@@ -56,3 +62,5 @@ React DevTools was not installed in the test browser, so steps that use it were 
 b11-b15: DevTools panel steps (Elements, Accessibility pane, React DevTools, Lighthouse) were not clicked through; accessibility roles were read from Chrome's accessibility tree and the Lighthouse and lint claims checked against their documentation.
 
 a01-a06: React DevTools, the Performance panel and the browser Network panel were not clicked through; claims about them were checked by reading and, for requests, by the page's resource timing list. The React Compiler is not installed: compiler claims were checked with the compiler lint rules of eslint-plugin-react-hooks 7.1.1 (temporary config, not committed) and react.dev, not by compiling. React 18 was not run. The sandbox was not used and not every quiz or review snippet was run; the a05 deferred-input snippet was reproduced in the browser with an equivalent component. Typing was simulated with DevTools protocol key events. Open: lessons after a06 were not searched thoroughly for Network steps about simulated requests (a12 was fixed).
+
+a07-a12: checked in headless Chrome; the accessibility tree was read through the DevTools protocol. React DevTools, the Elements, Accessibility, Performance and Network panels, and a screen reader were not used, so claims about them were checked by reading. React 18 was not run. Not every quiz or review snippet was run (the a08 getSnapshot snippet, a string ref and ref callbacks in StrictMode were run in the sandbox). Both a12 sandbox exercises were run with their starting code and a solution, StrictMode on and off. Open: at a 390px window the long react.dev source links make the a07 (29px) and a08 (73px) pages scroll sideways.
