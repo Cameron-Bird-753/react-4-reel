@@ -1,6 +1,6 @@
 # Lesson check, 2026-12
 
-The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i06.
+The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i12.
 
 | Lesson | Checked in browser | Problems found | Fixed |
 | --- | --- | --- | --- |
@@ -30,12 +30,20 @@ The batches so far cover beginner lessons b01-b20 and intermediate lessons i01-i
 | i04 | yes | Chrome does not restart Tab at the top of the page after the dialog is removed (also in i12 and a Field Guide entry); the Good demo reads a ref in render, against the lesson rule, without saying so; a Field Guide step logged a ref from the Console. | yes |
 | i05 | yes | The Timeline shows a render and a commit after a dispatch that returns the same object, the text said neither; the panel marked later renders "(dev-only re-run)" with StrictMode off (engine fix with a test); a Field Guide step said a failed request leaves both flags true. | yes |
 | i06 | yes | A new field on the user was said to need changes in all five forwarding components. | yes |
+| i07 | yes | A quiz snippet rendered RoomList inside Board, so it re-rendered whatever the context did, and used an undefined `user`; a Timeline step compared renders that never happen ("type nothing"); the Timeline has no "composer" line. | yes |
+| i08 | yes | The first quiz snippet did not throw (a component that called no hook before does not get the hook-count error); the lint rule is off in `*.bad.tsx`, so the lesson folder shows no squiggle; DevTools and stack steps asked for things that are gone after the crash. Open: the lab wrapper adds "change in the order of Hooks" and "final argument" Console errors to the Bad hook-in-condition demo (also in i12 and the Field Guide). | yes (the open item: no) |
+| i09 | yes | Each leaked socket writes its own message, not a copy; State & leaks does not list sockets opened during render; one quiz list could never grow and another described a warning React does not print. | yes |
+| i10 | yes | React 19 and 18 Console output was misdescribed; "render errors are the only kind" a boundary sees; DevTools steps started from the unmounted widget; a Bad heading read like the Good variant; two code highlights were off. | yes |
+| i11 | yes | The bug never showed: the tooltip fitted above the message in both variants. The Good variant also read the parent ref before React attached it, so its first tooltip stayed in the wrong place. The heavy loop took about 10 ms (now about 300 ms here). A quiz answer claimed an endless render chain. A demo test did not wait for a passive effect. | yes |
+| i12 | yes | The Bad room list displayed the draft, so it had to re-render; the Profiler flamegraph was described as one row per commit (also in the glossary); Highlight updates and hook-list claims were wrong. Open: the Good chat has no reactions widget or draft-box button (the text now says so). | yes (the open item: no) |
 
 Field Guide entries function-shows-old-value, ts-happy-app-crashes, old-results-appear and hooks-count-changed repeated errors found in b03, b04, b07 and b08; fixed too. For b13, the entries number-input-gives-string and uncontrolled-to-controlled were fixed as well.
 
 For b16-b20, too, DevTools panel steps were not clicked through.
 
 b12 follow-up: the text said React does not render after the same array is set again; the Timeline can show one render whose result React drops.
+
+i07-i12: React DevTools, the Memory and Performance panels and Sources breakpoints were not used; claims about them (including which boxes Highlight updates draws) were checked by reading only. React 18 behaviour was not run; the i10 logging note follows the React 19 blog post. Not every quiz snippet was run; the i08 hook-count behaviour was reproduced in the browser with an equivalent component. Open: at a 390px window the long react.dev source links make the i07, i09 and i11 pages scroll sideways (i07 by 95px).
 
 React DevTools was not installed in the test browser, so steps that use it were not exercised.
 
