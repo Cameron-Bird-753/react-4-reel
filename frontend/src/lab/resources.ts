@@ -77,12 +77,30 @@ function addRecord(type: ResourceType, label: string, owner: Who | null): number
   return id;
 }
 
+// How to really stop a tracked timer, listener or socket, by record id, while
+// its session is active. What is still here when the session ends is a leak of
+// the demo and moves to `leftovers`: it keeps running, so a remount still shows
+// the bug, until DemoLab calls `stopLeftovers`.
+let disposers = new Map<number, () => void>();
+let leftovers: Array<() => void> = [];
+
+// Called when the learner leaves the demo for good (Reset, StrictMode switch,
+// another variant or page), so an old leak does not run on in the next demo.
+export function stopLeftovers(): void {
+  const pending = leftovers;
+  leftovers = [];
+  for (const dispose of pending) {
+    dispose();
+  }
+}
+
 function stopRecord(id: number): void {
   const record = records.get(id);
   if (!record || !record.alive) {
     return;
   }
   record.alive = false;
+  disposers.delete(id);
   labBus.emit({ kind: 'resource-stop', id });
   rebuild();
   notify();
@@ -153,13 +171,27 @@ export function trackResource(
   type: ResourceType,
   label: string,
   owner: Who | null,
+  dispose?: () => void,
 ): TrackedResource | null {
   const context = trackingContext();
   if (!context.tracked) {
     return null;
   }
   const id = addRecord(type, label, owner);
-  return { id, stop: () => stopRecord(id) };
+  const record = records.get(id);
+  if (dispose) {
+    disposers.set(id, dispose);
+  }
+  return {
+    id,
+    // Ids restart with a new session: a late stop from an older session must
+    // not stop the new record that has the same id.
+    stop: () => {
+      if (records.get(id) === record) {
+        stopRecord(id);
+      }
+    },
+  };
 }
 
 // Used by `services.ts` for the timers that implement a request delay or a
@@ -348,6 +380,9 @@ function addListener(
   }
   const id = addRecord('listener', `${hostName} ${type} listener`, context.owner);
   trackedListeners.push({ host, type, listener: typedListener, capture, id });
+  disposers.set(id, () => {
+    (host.removeEventListener as HostFunction).call(host, type, typedListener, capture);
+  });
   return result;
 }
 
@@ -395,6 +430,7 @@ function startTimeout(original: HostFunction, args: unknown[]): unknown {
   };
   timer.handle = original(wrapped, delay, ...rest);
   rememberTimer(timer.handle, id);
+  disposers.set(id, () => clearTimeout(timer.handle as ReturnType<typeof setTimeout>));
   return timer.handle;
 }
 
@@ -408,6 +444,7 @@ function startInterval(original: HostFunction, args: unknown[]): unknown {
   const id = addRecord('interval', `setInterval ${ms} ms`, context.owner);
   const handle = original(handler, delay, ...rest);
   rememberTimer(handle, id);
+  disposers.set(id, () => clearInterval(handle as ReturnType<typeof setInterval>));
   return handle;
 }
 
@@ -432,6 +469,8 @@ function stopTracking(): void {
   activeSession = null;
   session.restore();
   session.removeGuards();
+  leftovers.push(...disposers.values());
+  disposers = new Map();
   timerHandles = new Map();
   trackedListeners = [];
   inContainerEvent = false;

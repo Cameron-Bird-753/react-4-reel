@@ -83,3 +83,17 @@ it('the shared-state-assumption variant shows two different values', async () =>
   // The Digest reads the state of its own call to the hook: still two.
   expect(screen.getByText('Digest messages: 2')).toBeDefined();
 });
+
+it('the hook-in-condition variant logs only the errors plain React logs', async () => {
+  render(
+    <DemoLab Demo={hookInConditionVariant.Demo} controls={['mount', 'strict']} />,
+  );
+  await screen.findByRole('heading', { name: 'One toggle, two hook lists' });
+  fireEvent.click(screen.getByRole('button', { name: 'Hide draft box' }));
+  await screen.findByRole('alert');
+
+  const logged = vi.mocked(console.error).mock.calls.map((call) => call.map(String).join(' '));
+  expect(logged.join('\n')).toMatch(/Rendered fewer hooks than expected/);
+  // The lab wrapper's own hooks must not add these two warnings.
+  expect(logged.join('\n')).not.toMatch(/change in the order of Hooks|final argument/);
+});

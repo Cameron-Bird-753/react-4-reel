@@ -5,7 +5,7 @@ import { useEffect } from '@lab/react';
 import type { TraceEvent } from './bus';
 import { labBus } from './bus';
 import { traceComponent } from './jsx-runtime';
-import { labResources, startTracking } from './resources';
+import { labResources, startTracking, trackResource } from './resources';
 import type { Resource } from './resources';
 import type { ResourceType } from './bus';
 import { labValues } from './values';
@@ -351,4 +351,40 @@ it('matches a removed listener by type, function and capture flag', () => {
 
   removeCapturedListener?.(true);
   expect(resources()[0].alive).toBe(false);
+});
+
+it('ignores a late stop from an older session when the id is in use again', () => {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const track = (label: string) => {
+    let resource: ReturnType<typeof trackResource> = null;
+    const onClick = () => {
+      resource = trackResource('request', label, null);
+    };
+    const button = document.createElement('button');
+    button.addEventListener('click', onClick);
+    container.append(button);
+    button.click();
+    return resource as ReturnType<typeof trackResource>;
+  };
+
+  const stopFirst = startTracking(container);
+  const old = track('request /old');
+  stopFirst();
+  labResources.clear();
+
+  const stopSecond = startTracking(container);
+  const current = track('request /new');
+  expect(current?.id).toBe(old?.id);
+
+  old?.stop();
+  expect(labResources.getSnapshot().resources).toMatchObject([
+    { label: 'request /new', alive: true },
+  ]);
+  current?.stop();
+  expect(labResources.getSnapshot().resources).toMatchObject([
+    { label: 'request /new', alive: false },
+  ]);
+  stopSecond();
+  container.remove();
 });

@@ -27,7 +27,7 @@ import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import type { Control } from '../engine/types';
 import { labBus } from '../lab/bus';
 import { traceComponent } from '../lab/jsx-runtime';
-import { labResources, startTracking } from '../lab/resources';
+import { labResources, startTracking, stopLeftovers } from '../lab/resources';
 import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
 import { DomPanel } from './DomPanel';
@@ -198,6 +198,17 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
       });
     };
   }, [demoMounted, strict, resetToken, Demo]);
+
+  // Unmount and Mount keep what the demo leaked running: that is the bug the
+  // cleanup lessons show. Reset, a StrictMode change, another variant or
+  // another page end it. This effect comes after the session effect, so its
+  // cleanup is queued after the old session has retired.
+  useEffect(
+    () => () => {
+      enqueueSessionTask(stopLeftovers);
+    },
+    [strict, resetToken, Demo],
+  );
 
   const shows = (control: Control) => controls?.includes(control) ?? false;
 
