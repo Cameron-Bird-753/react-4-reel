@@ -1,8 +1,8 @@
 // Lesson r05, Bad variant: a plausible generated SearchPanel
 // (docs/architecture/lessons-m8-spec.md section r05). The names and comments
-// read like a finished component, but four bugs hide under them: an effect with
-// no cleanup, index keys, a div button and an as cast on API data. "Run review"
-// runs the checklist and shows the four findings, each linked to its Field
+// read like a finished component, but five bugs hide under them: an effect with
+// no cleanup, unhandled old or failed answers, index keys, a div button and an as cast on API data. "Run review"
+// runs the checklist and shows the five findings, each linked to its Field
 // Guide entry. The SearchPanel is fixture text in fixtures.ts, never imported
 // as code. Typed TypeScript: typed props and state, no `any`.
 import { useState } from '@lab/react';
@@ -23,7 +23,7 @@ export function PlausibleButWrong() {
       <p>
         This generated SearchPanel has good names and helpful comments. Run the checklist
         before reading the comments: a reviewer who trusts the shape of the code finds
-        nothing, and a reviewer who checks each category finds four problems.
+        nothing, and a reviewer who checks each category finds five problems.
       </p>
 
       <section aria-label="Generated code">
@@ -64,7 +64,7 @@ export function PlausibleButWrong() {
         <section aria-label="Findings">
           <h3>Findings</h3>
           <p>
-            The four findings below are the bugs the clean SearchPanel avoids. Each one
+            The five findings below are the bugs the clean SearchPanel avoids. Each one
             links the Field Guide entry that explains how to confirm and fix it.
           </p>
           <ol>

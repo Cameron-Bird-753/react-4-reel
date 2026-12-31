@@ -2,7 +2,7 @@
 // (docs/architecture/lesson-spec.md section 1 and lessons-m8-spec.md section
 // r05): the lesson page shows the title, the two variants, the summary box, the
 // seven sections and the reading checklist; the Good checklist passes every
-// item; and with the Bad variant, "Run review" shows the four findings with
+// item; and with the Bad variant, "Run review" shows the five findings with
 // their Field Guide links, which is the section's "E2E wrong result". The
 // section adds no Field Guide entry, so there is no new-entry search here.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -85,7 +85,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
   expect(within(checklist).getByText(/The cleanup sets ignore and aborts the request/)).toBeDefined();
 });
 
-it('Bad plausible but wrong shows four findings after Run review (E2E wrong result)', async () => {
+it('Bad plausible but wrong shows five findings after Run review (E2E wrong result)', async () => {
   render(<App />);
   goTo('#/lesson/r05');
   await screen.findByRole('heading', { name: 'Review the generated SearchPanel' });
@@ -108,11 +108,12 @@ it('Bad plausible but wrong shows four findings after Run review (E2E wrong resu
   fireEvent.click(within(root).getByRole('button', { name: 'Run review' }));
 
   const findings = within(root).getByRole('region', { name: 'Findings' });
-  expect(within(findings).getAllByRole('heading', { level: 4 })).toHaveLength(4);
+  expect(within(findings).getAllByRole('heading', { level: 4 })).toHaveLength(5);
   expect(
     within(findings).getAllByRole('link').map((link) => link.getAttribute('href')),
   ).toEqual([
     '#/field-guide/late-update-after-unmount',
+    '#/field-guide/old-results-appear',
     '#/field-guide/typed-text-jumps-row',
     '#/field-guide/cant-reach-with-tab',
     '#/field-guide/ts-happy-app-crashes',
