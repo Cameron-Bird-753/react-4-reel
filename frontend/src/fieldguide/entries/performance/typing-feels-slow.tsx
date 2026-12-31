@@ -26,7 +26,7 @@ const entry: FieldGuideEntry = {
           tool: 'the input delay meter (lesson a05)',
           steps: [
             'Open the a05 Good filter, type a few characters and read the delay meter: it stays near zero while the chart list dims and catches up.',
-            'Switch to the Bad "the blocking filter" variant and type the same characters: the meter shows a large delay, and the text in the box appears only after the chart work.',
+            'Switch to the Bad "the blocking filter" variant and type the same characters: the meter reads tens of milliseconds (about one chart build) on every keystroke, and the text in the box appears only after the chart work.',
           ],
         },
         {
