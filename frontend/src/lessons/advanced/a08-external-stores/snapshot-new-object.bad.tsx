@@ -1,7 +1,7 @@
 // Lesson a08, Bad variant: getSnapshot returns a new object on every call
 // (docs/architecture/lessons-m16-spec.md section 0 and section a08). React
 // calls getSnapshot to read the store, compares the result with the previous
-// one and finds it "changed" every time, so it re-renders for ever. In
+// one and finds it "changed" every time, so it re-renders over and over. In
 // development React prints "The result of getSnapshot should be cached to
 // avoid an infinite loop". The guard stops the loop after 50 checks so the
 // page stays usable; the message on screen is the lesson's wrong result.
@@ -43,7 +43,7 @@ export function SnapshotNewObject() {
       <p>
         The store&apos;s getSnapshot builds a fresh object on every call. React
         reads the store, compares the result with the previous one, sees a
-        &quot;new&quot; value and renders again, for ever. The Console shows:
+        &quot;new&quot; value and renders again, over and over. The Console shows:
         &quot;The result of getSnapshot should be cached to avoid an infinite
         loop&quot;.
       </p>
