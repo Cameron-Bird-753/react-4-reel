@@ -40,8 +40,8 @@ function Plain() {
         the first, a div with onClick only works with the mouse. In the second,
         tabIndex and an Enter handler are a half-fix: Tab reaches it, but Space
         still does nothing and it is still not a button. In the third, an anchor
-        without an href is not a link and not focusable, and outline: none removes
-        the focus indicator for everything else.
+        without an href is not a link and not focusable, and its outline: none would
+        hide the focus indicator on that element if it could take focus.
       </p>
     </div>
   );
@@ -55,7 +55,8 @@ function Technical() {
         the button role, sits in the sequential focus order, and the browser turns
         Enter and Space into a click. An <code>&lt;a&gt;</code> with a valid{' '}
         <code>href</code> has the link role and is focusable; without{' '}
-        <code>href</code> it is a plain inline box with no role and no tab stop. A{' '}
+        <code>href</code> it is a plain inline box with no tab stop, and HTML gives it no link
+        role (Chrome may still report &quot;link&quot; when it has a click handler). A{' '}
         <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code> has the generic role,
         so an onClick handler on it is invisible to the keyboard and to assistive
         technology. <Term id="semantic-html">Semantic HTML</Term> means using the
@@ -124,16 +125,17 @@ function WhatBreaks() {
       <p>
         Select the Bad &quot;link without href&quot; variant and press Tab from the
         top of the demo: focus lands on &quot;View cart&quot; and skips
-        &quot;Add to cart&quot;. The Accessibility pane shows no link role for the
-        anchor. The inline <code>outline: none</code> also removes the focus
-        indicator from every element that does take focus.
+        &quot;Add to cart&quot;. In Chrome the Accessibility pane can still call the
+        anchor a link, because it has a click handler, but it is not focusable. Its
+        inline <code>outline: none</code> applies to this anchor only: &quot;View
+        cart&quot; keeps its focus outline.
       </p>
       <p>
         Why: <code>href</code> is what makes an anchor a link and puts it in the
         Tab order. Without it the anchor is a plain inline box with an onClick
-        handler, useful only to the mouse. Removing the outline hides keyboard
-        focus rather than removing focus, so the element still takes it and the
-        user cannot see it.
+        handler, useful only to the mouse. The <code>outline: none</code> is a second
+        mistake waiting: if someone adds an <code>href</code>, the link takes focus
+        and the user cannot see it.
       </p>
     </div>
   );
@@ -157,7 +159,7 @@ export const b14Lesson: Lesson = {
       steps: [
         'Click at the top of the page, then press Tab repeatedly through the Good demo: each control gets a visible outline.',
         'Switch to the Bad "div with onClick" variant and Tab again: focus goes from "Details" to "View cart" without stopping on "Add to cart".',
-        'With the div focused by mouse, press Enter and Space: nothing happens, because the div handles no keys.',
+        'Click the div with the mouse (the count goes up), then press Enter and Space: the count does not change, because the div cannot take focus and handles no keys.',
         'Switch to the Good demo, focus "Add to cart" and press Enter, then Space: the cart count changes both times.',
       ],
     },
@@ -166,22 +168,22 @@ export const b14Lesson: Lesson = {
       steps: [
         'Open the Elements panel, select the Good "Add to cart" button and read the Accessibility pane: role button, name "Add to cart: Dawn Watch", and it is focusable.',
         'Select the Bad div and compare: role generic, no button name, not focusable, and no keyboard behaviour.',
-        'Select the Bad anchor without href: no link role and no tab stop, even though it has an onClick handler.',
+        'Select the Bad anchor without href: it is not focusable and has no tab stop. Chrome may still show the role link because of its onClick handler, so check focusable, not only the role.',
       ],
     },
     {
       tool: 'Lighthouse accessibility audit',
       steps: [
         'Open DevTools > Lighthouse, choose the Accessibility category and run the audit on the page.',
-        'Read the failing items: a click handler on a non-interactive element, a control without an accessible name, and a missing or invisible focus indicator are reported with the element.',
-        'Fix the finding with the semantic element, then rerun the audit and watch the item disappear.',
+        'Read the failing items, such as a control without an accessible name. The automatic audits do not detect a click handler on a div or a removed focus outline, so a high score does not clear these Bad demos.',
+        'Fix a finding with the semantic element, then rerun the audit and watch the item disappear.',
       ],
     },
     {
       tool: 'eslint-plugin-jsx-a11y lint rule set (not installed in this repo, owner decision 2026-12-04)',
       steps: [
         'In a code base that installs eslint-plugin-jsx-a11y, the click-events-have-key-events and no-static-element-interactions rules flag a div with onClick.',
-        'The anchor-is-valid rule flags an anchor with onClick and no href, and the focusable rules flag an interactive element with outline: none.',
+        'The anchor-is-valid rule flags an anchor with onClick and no href, but no rule in the plugin reads CSS, so outline: none is not reported.',
         'This repo does not install the plugin; until it does, the keyboard check and the Accessibility pane are the way to catch these bugs.',
       ],
     },

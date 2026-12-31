@@ -1,7 +1,7 @@
 // Lesson b14, Bad variant: an <a> used as a button without an href, and
-// outline: none removes the focus indicator. An anchor with no href has no link
-// role and is not in the Tab order, so keyboard users never reach it, and the
-// inline style hides focus from anyone who does (docs/architecture/
+// outline: none removes its focus indicator. An anchor with no href is not a
+// real link and is not in the Tab order, so keyboard users never reach it; the
+// inline style would hide its focus if it could take any (docs/architecture/
 // lessons-m7-spec.md section b14; docs/architecture/lesson-spec.md sections 5
 // and 11). Typed TypeScript: typed props, no `any`.
 import { useState } from '@lab/react';

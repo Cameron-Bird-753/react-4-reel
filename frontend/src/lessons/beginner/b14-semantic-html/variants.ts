@@ -96,7 +96,7 @@ export const linkWithoutHrefVariant: Variant = {
   label: 'link without href',
   kind: 'bad',
   summary:
-    'The "Add to cart" anchor has no href, so it has no link role and no place in the Tab order. The inline outline: none also removes the focus indicator, so keyboard users cannot reach it and cannot see where they are.',
+    'The "Add to cart" anchor has no href, so it is not a real link and has no place in the Tab order: keyboard users cannot reach it. Its inline outline: none would also hide the focus indicator on it.',
   Demo: LinkWithoutHref,
   source: linkWithoutHrefSource,
   highlights: [
@@ -106,7 +106,7 @@ export const linkWithoutHrefVariant: Variant = {
     },
     {
       lines: [20, 20],
-      note: 'outline: none removes the only visible focus indicator',
+      note: 'outline: none hides this element\'s focus indicator, which would matter as soon as it could take focus',
     },
     {
       lines: [26, 26],
