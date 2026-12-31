@@ -125,7 +125,7 @@ it('shows the title, three variants, the summary box and the seven sections at #
   expect(within(root).getByText('Messages received: 0')).toBeDefined();
 });
 
-it('the no-unsubscribe variant shows a message three times after two switches (E2E wrong result)', async () => {
+it('the no-unsubscribe variant shows three messages per tick after two switches (E2E wrong result)', async () => {
   render(<App />);
   goTo('#/lesson/i09');
   await flushMicrotasks();
@@ -162,7 +162,7 @@ it('the no-unsubscribe variant shows a message three times after two switches (E
   await flushMicrotasks();
   expect(within(root).getByText('Subscriptions started: 3')).toBeDefined();
 
-  // One tick reaches every open socket: the same message arrives three times.
+  // One tick reaches every open socket: three messages arrive.
   await tick(NO_UNSUBSCRIBE_INTERVAL_MS);
   expect(within(root).getByText('Messages received: 3')).toBeDefined();
   expect(

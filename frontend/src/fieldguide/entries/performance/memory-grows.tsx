@@ -20,7 +20,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: no cleanup: sockets pile up" and switch the room twice.',
             'Open the State & leaks panel: three "socket room ..." subscriptions are alive under the same component.',
-            'Wait for a message: it arrives once per open subscription, and after Unmount the entries say LEAK: owner unmounted.',
+            'Wait a second: one line arrives for each open subscription, rooms you left included, and after Unmount the entries say LEAK: owner unmounted.',
           ],
         },
         {
