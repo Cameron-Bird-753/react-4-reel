@@ -13,13 +13,13 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'Two items feed the same key value. React uses the key as the identity of a row, so it cannot hold two rows with the same identity: one of them is dropped or merged. This happens when a product id is repeated in the data, when a name is used as the key and two products share a name, or when a new item is given an id that already exists.',
+        'Two items feed the same key value. React uses the key as the identity of a row, so it cannot tell the two apart. Both may show at first, but after an update a row can be duplicated, left out or given the other row\u2019s state. This happens when a product id is repeated in the data, when a name is used as the key and two products share a name, or when a new item is given an id that already exists.',
       howToConfirm: [
         {
           tool: 'the Console',
           steps: [
             'Read the warning: React says it encountered two children with the same key and prints the duplicated value, for example "Encountered two children with the same key, `tea-tin`".',
-            'Count the items in the data and the rows on screen: the duplicate key means one row is missing or reused.',
+            'Add, remove or reorder items, then compare the items in the data with the rows on screen: rows can be missing, doubled or show another row\u2019s state.',
           ],
         },
         {
