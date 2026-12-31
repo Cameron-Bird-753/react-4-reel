@@ -6,20 +6,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from '@lab/react';
 import type { RefObject } from 'react';
 
-// The tooltip's height in the demo's stylesheet. A measured height of 0 only
-// happens where there is no layout at all (the test environment); the design
-// height keeps the demo deterministic there.
-const DESIGN_TOOLTIP_HEIGHT = 44;
+// The tooltip's fixed height, taller than the room above the message, so it has
+// to go below. A measured height of 0 only happens where there is no layout at
+// all (the test environment); this value keeps the demo deterministic there.
+const DESIGN_TOOLTIP_HEIGHT = 80;
+const TOOLTIP_HEIGHT = `${DESIGN_TOOLTIP_HEIGHT}px`;
 const TOOLTIP_GAP = 6;
 const LOOP_MS = 1500;
 
 type Placement = 'above' | 'below';
 
-type BubbleProps = {
-  messageRef: RefObject<HTMLLIElement | null>;
-};
-
-function TooltipBubble({ messageRef }: BubbleProps) {
+function TooltipBubble() {
   const tooltipRef = useRef<HTMLDivElement>(null);
   // The first guess is above the message. The layout effect measures and
   // corrects it before the browser paints, so the guess never reaches a frame.
@@ -27,7 +24,10 @@ function TooltipBubble({ messageRef }: BubbleProps) {
 
   useLayoutEffect(() => {
     const tooltip = tooltipRef.current;
-    const message = messageRef.current;
+    // The message row is the tooltip's parent. A ref on that row would still be
+    // null here on the first mount: React runs a child's layout effects before
+    // it attaches the parent's ref.
+    const message = tooltip?.parentElement;
     if (!tooltip || !message) {
       return;
     }
@@ -35,7 +35,7 @@ function TooltipBubble({ messageRef }: BubbleProps) {
     const roomAbove = message.offsetTop - height - TOOLTIP_GAP;
     const next: Placement = roomAbove >= 0 ? 'above' : 'below';
     setPlacement((current) => (current === next ? current : next));
-  }, [messageRef]);
+  }, []);
 
   return (
     <div
@@ -45,8 +45,8 @@ function TooltipBubble({ messageRef }: BubbleProps) {
       data-placement={placement}
       style={
         placement === 'above'
-          ? { position: 'absolute', left: '12px', bottom: '100%' }
-          : { position: 'absolute', left: '12px', top: '100%' }
+          ? { position: 'absolute', left: '12px', height: TOOLTIP_HEIGHT, bottom: '100%' }
+          : { position: 'absolute', left: '12px', height: TOOLTIP_HEIGHT, top: '100%' }
       }
     >
       Sent at 09:41
@@ -95,7 +95,6 @@ function useWrongPlaceFrames(panelRef: RefObject<HTMLDivElement | null>): number
 export function Tooltip() {
   const [open, setOpen] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
-  const messageRef = useRef<HTMLLIElement>(null);
 
   // The slowed loop: the tooltip appears and disappears again, so the
   // measurement and the correction repeat and a wrong frame would be easy to
@@ -121,7 +120,7 @@ export function Tooltip() {
         className="chat-window"
         style={{
           position: 'relative',
-          height: '150px',
+          height: '200px',
           overflow: 'hidden',
           border: '1px solid #888',
           padding: '8px',
@@ -133,11 +132,10 @@ export function Tooltip() {
             <span>Rin: are we still on for the review?</span>
           </li>
           <li
-            ref={messageRef}
             style={{ listStyle: 'none', marginLeft: '-1.25rem', position: 'relative', paddingTop: '4px' }}
           >
             <span>Mira: yes, at noon.</span>
-            {open && <TooltipBubble messageRef={messageRef} />}
+            {open && <TooltipBubble />}
           </li>
         </ol>
       </div>

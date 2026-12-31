@@ -55,8 +55,14 @@ it('the Good tooltip runs its measurement in a layout effect before the repositi
     name: 'The tooltip measures before the browser paints',
   });
 
-  const layoutRuns = effectsOnBus('TooltipBubble', true);
+    const layoutRuns = effectsOnBus('TooltipBubble', true);
   expect(layoutRuns.length).toBeGreaterThan(0);
+  // The first mount already places the tooltip: the measurement must not
+  // depend on a parent ref, which React has not attached at that moment.
+  expect(document.querySelector('[data-role="tooltip"]')?.getAttribute('data-placement')).toBe(
+    'below',
+  );
+
 
   const events = labBus.getEvents();
   const firstLayoutIndex = events.indexOf(layoutRuns[0]);

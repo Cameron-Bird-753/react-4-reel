@@ -84,7 +84,7 @@ function WhatBreaks() {
         Select &quot;Bad: measure in useEffect after the paint&quot; and watch
         the chat window. The tooltip first appears above the message, where the
         top edge of the window cuts it off, and then jumps below. The line
-        &quot;Frames shown in the wrong place&quot; climbs by one on every
+        &quot;Frames shown in the wrong place&quot; climbs with every
         open, and the Timeline shows a <code>commit</code> line, then a plain{' '}
         <code>effect run</code> line, then another commit that moves the
         tooltip.
@@ -107,8 +107,9 @@ function WhatBreaks() {
       <p>
         Why: React has to finish every layout effect before it lets the browser
         paint. A large loop in that phase keeps the previous screen on display,
-        so the new message and tooltip cannot appear until the loop is done. The
-        measurement needed a few property reads; the extra calculation is work
+        so the chat window
+        cannot appear until the loop is done. A
+        measurement needs only a few property reads; a long calculation is work
         that does not have to happen before the paint.
       </p>
 
@@ -193,14 +194,14 @@ export const i11Lesson: Lesson = {
   return <div ref={boxRef}>Wide panel content</div>;
 }`,
       question:
-        'The panel re-renders twice after every change and the app feels slow as content grows. What is wrong?',
+        'The panel renders an extra time whenever its width changes, and it measures the DOM after every render. What is wrong?',
       choices: [
-        'The layout effect has no dependency array, so it runs after every render and setWidth schedules another render',
+        'The layout effect has no dependency array, so it measures after every render, and each new width makes React render again before the paint',
         'useLayoutEffect cannot read offsetWidth; only useEffect can measure the DOM',
         'A ref is null inside a layout effect, so the measurement always returns 0',
       ],
       answer: 0,
-      why: 'Without a dependency array the layout effect runs after every render. It sets width, which schedules another render, whose layout effect runs again, and so on in a chain of extra renders before and after the paint. Add the dependency the measurement depends on (or compare the measured value with the current state before setting it); keep the effect out of the page entirely if the width is only needed in an event handler.',
+      why: 'Without a dependency array the layout effect runs after every render and reads the layout again, before the browser can paint. Whenever the measured width differs from the state, React renders once more; it stops when the two are equal, because setting the same value changes nothing. List the values that can change the width as dependencies, and if the width is only needed in an event handler, measure it there instead.',
     },
   ],
   learnMore: `I am learning React (intermediate level). Explain useLayoutEffect and when to use it instead of useEffect. I understand components, props, state, rendering, effects and the dependency array.

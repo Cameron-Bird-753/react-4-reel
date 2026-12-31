@@ -21,15 +21,15 @@ export const goodTooltipVariant: Variant = {
   source: goodSource,
   highlights: [
     {
-      lines: [28, 39],
+      lines: [25, 38],
       note: 'the measurement and the placement run in useLayoutEffect, so the correction happens after the DOM update and before the browser paints',
     },
     {
-      lines: [22, 26],
+      lines: [19, 23],
       note: 'the first guess is above the message; the layout effect replaces it before it can reach the screen',
     },
     {
-      lines: [103, 106],
+      lines: [102, 105],
       note: 'the slowed loop opens and closes the tooltip, so the measurement repeats and a wrong frame would be easy to see',
     },
   ],
@@ -45,15 +45,15 @@ export const measureInEffectVariant: Variant = {
   source: measureInEffectSource,
   highlights: [
     {
-      lines: [26, 37],
+      lines: [23, 34],
       note: 'bad: useEffect runs after the paint, so the first guess above the message is painted before the correction',
     },
     {
-      lines: [19, 23],
+      lines: [16, 19],
       note: 'the placement state starts at the wrong guess for the top of the chat window',
     },
     {
-      lines: [58, 84],
+      lines: [56, 88],
       note: 'the browser-only frame probe counts the frames in which the tooltip is painted outside the chat window',
     },
   ],
@@ -64,7 +64,7 @@ export const heavyLayoutEffectVariant: Variant = {
   label: 'a heavy layout effect blocks the paint',
   kind: 'bad',
   summary:
-    'A large calculation runs inside useLayoutEffect. React has to finish every layout effect before it lets the browser paint, so the chat window and its tooltip appear only after the loop ends; the timing line shows how long the layout effect delayed the paint.',
+    'A large calculation runs inside useLayoutEffect. React has to finish every layout effect before it lets the browser paint, so the chat window appears only after the loop ends; the timing line shows how long the layout effect delayed the paint.',
   Demo: HeavyLayoutEffect,
   source: heavyLayoutEffectSource,
   highlights: [

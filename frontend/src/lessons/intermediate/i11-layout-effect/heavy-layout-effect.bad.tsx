@@ -6,7 +6,7 @@ import { useLayoutEffect, useState } from '@lab/react';
 
 // Big enough to be visible in a browser, small enough that the test suite stays
 // fast. The result is shown, so the loop cannot be optimised away.
-const WORK_ITERATIONS = 4_000_000;
+const WORK_ITERATIONS = 120_000_000;
 
 function heavyCalculation(): number {
   let checksum = 0;
