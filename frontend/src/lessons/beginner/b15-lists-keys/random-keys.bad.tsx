@@ -1,7 +1,7 @@
 // Lesson b15, Bad variant: key={Math.random()} gives every row a new identity
-// on every render. Typing in the filter or in a note re-renders the list, React
-// throws the old rows away and builds new ones, and the input that had focus is
-// removed, so the learner loses focus after one character
+// on every render. Typing in the filter or in a note re-renders the list, and
+// React throws the old rows away and builds new ones. A note input that had
+// focus is removed, so the learner loses focus after one character
 // (docs/architecture/lessons-m7-spec.md section b15; docs/architecture/
 // lesson-spec.md sections 5 and 11). Typed TypeScript: typed props, no `any`.
 import { useState } from '@lab/react';
