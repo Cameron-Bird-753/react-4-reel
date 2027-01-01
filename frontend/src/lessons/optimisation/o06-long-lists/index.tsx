@@ -99,11 +99,11 @@ function Orders({ orders }) { // 20,000 orders
 }`,
       question: 'Opening this page takes several seconds. The team added memo and nothing changed. Why?',
       choices: [
-        'The slow part is the first render, and memo can only skip later ones',
         'The key should be the index',
+        'The slow part is the first render, and memo can only skip later ones',
         'memo needs useCallback to work',
       ],
-      answer: 0,
+      answer: 1,
       why: 'All 20,000 rows are made when the page opens. Show fewer: pages, a filter first, or windowing.',
     },
     {

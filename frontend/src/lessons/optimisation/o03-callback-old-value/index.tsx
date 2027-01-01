@@ -97,11 +97,11 @@ export const o03Lesson: Lesson = {
 }, []);`,
       question: 'Users say that an old version of their text is saved. Why?',
       choices: [
-        'draft is not in the dependency list, so the function keeps the draft of the first render',
         'await makes React lose the state',
+        'draft is not in the dependency list, so the function keeps the draft of the first render',
         'setSaved should come before api.save',
       ],
-      answer: 0,
+      answer: 1,
       why: 'The function was made in the first render and never again. With [draft] in the list it always saves the text that is on the screen.',
     },
     {

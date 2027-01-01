@@ -127,11 +127,11 @@ function Page() {
 }`,
       question: 'List is in memo and onPick is stable. Why does List still render on every key?',
       choices: [
-        'options is a new object on each render, so one prop always differs',
         'useCallback with an empty list does not work',
         'memo does not work next to an input',
+        'options is a new object on each render, so one prop always differs',
       ],
-      answer: 0,
+      answer: 2,
       why: 'memo needs all props to be equal. One new object is enough to make the comparison fail. Move the options object out of the component, or pass dense as a boolean.',
     },
   ],

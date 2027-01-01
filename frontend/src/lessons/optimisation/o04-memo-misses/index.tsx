@@ -102,11 +102,11 @@ export const o04Lesson: Lesson = {
 }`,
       question: 'points is the same array on each render. Does useMemo save anything?',
       choices: [
-        'No: style is a new object on each render, so it always misses',
         'Yes, because points is the same',
         'Yes, but only from the third render on',
+        'No: style is a new object on each render, so it always misses',
       ],
-      answer: 0,
+      answer: 2,
       why: 'All dependencies must be equal. Make style inside the factory and list [points, color].',
     },
     {
@@ -116,11 +116,11 @@ export const o04Lesson: Lesson = {
 }, [items]);`,
       question: 'What is wrong here?',
       choices: [
-        'The tracking is a side effect; it runs whenever React calculates, not when the cart is viewed',
         'reduce is not allowed in useMemo',
+        'The tracking is a side effect; it runs whenever React calculates, not when the cart is viewed',
         'items should not be in the list',
       ],
-      answer: 0,
+      answer: 1,
       why: 'The factory must only calculate. With StrictMode the event is sent twice, and it is sent again after each change of the items. Send it from an effect or from the click that opens the cart.',
     },
   ],

@@ -95,11 +95,11 @@ export const o01Lesson: Lesson = {
 }`,
       question: 'The page is slow whenever the parent of Report renders. What would you change first?',
       choices: [
-        'Keep the result of calculateStats with useMemo and [rows], after checking that it is the slow part',
         'Add useCallback to the title',
+        'Keep the result of calculateStats with useMemo and [rows], after checking that it is the slow part',
         'Wrap Summary in memo',
       ],
-      answer: 0,
+      answer: 1,
       why: 'The comment gives the measurement: calculateStats takes 120 ms. The useMemo on the title saves nothing. With [rows] the calculation runs only when the rows change, as long as the parent passes the same array.',
     },
     {
@@ -110,11 +110,11 @@ export const Divider = memo(DividerBase);
 // ... 37 more`,
       question: 'A pull request adds memo to forty small components. What is the best question to ask?',
       choices: [
-        'Which recording shows that these components are slow, and what did it look like after the change?',
         'Why was memo not added to all the others too?',
         'Can we use useMemo instead?',
+        'Which recording shows that these components are slow, and what did it look like after the change?',
       ],
-      answer: 0,
+      answer: 2,
       why: 'Without a measurement nobody knows whether anything got faster. Small components render in almost no time, so forty memos add code and may leave the slow part as it was.',
     },
   ],

@@ -107,11 +107,11 @@ export const o05Lesson: Lesson = {
 }`,
       question: 'Opening the help is slow, because HugeTable renders. What is the simplest good fix?',
       choices: [
-        'Move isOpen, the button and the panel into their own Help component',
         'Wrap Layout in memo',
         'Put isOpen into a context',
+        'Move isOpen, the button and the panel into their own Help component',
       ],
-      answer: 0,
+      answer: 2,
       why: 'Then only Help renders when it opens. memo on Layout would not help, because its children are new each time. A context would still have its state somewhere above.',
     },
     {
