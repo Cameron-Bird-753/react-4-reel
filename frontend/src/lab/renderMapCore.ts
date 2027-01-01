@@ -143,7 +143,7 @@ export type Call = {
   hooks: HookEntry[];
   hookCount: number;
   // By props object, in the order of the output.
-  places: Map<object, Place>;
+  places: ReadonlyMap<object, Place>;
   orderKnown: boolean;
   committed: boolean;
 };
@@ -228,6 +228,10 @@ function sameProps(previous: Props, next: Props): boolean {
     names.every((name) => Object.hasOwn(next, name) && Object.is(previous[name], next[name]))
   );
 }
+
+// Most components show no other component: one empty map for all of them, and
+// none to make for each row of a long list.
+const NO_PLACES: ReadonlyMap<object, Place> = new Map();
 
 function sizeOf(commit: MapCommit): number {
   return commit.renders.length + commit.same.length + commit.unknown.length;
@@ -420,6 +424,22 @@ export function createRenderMap(
         }
       }
     }
+    // How often a box has this element already. Counted once per box: a list can
+    // get thousands of new boxes in one commit.
+    const counts = new Map<Rec, Map<object, number>>();
+    const taken = (rec: Rec, props: object) => {
+      let count = counts.get(rec);
+      if (!count) {
+        count = new Map();
+        for (const { last } of rec.kids) {
+          if (last) {
+            count.set(last.props, (count.get(last.props) ?? 0) + 1);
+          }
+        }
+        counts.set(rec, count);
+      }
+      return count.get(props) ?? 0;
+    };
     for (const [props, twins] of byProps) {
       if (tops.has(props) && twins.length === 1) {
         twins[0].placeKnown = true;
@@ -428,8 +448,7 @@ export function createRenderMap(
       const around = showing(props);
       const places = around.map((rec) => rec.last?.places.get(props));
       const key = places[0]?.key ?? null;
-      const taken = around[0]?.kids.filter((kid) => kid.last?.props === props).length ?? 0;
-      const known = around.length === 1 && (places[0]?.count ?? 0) - taken >= twins.length;
+      const known = around.length === 1 && (places[0]?.count ?? 0) - taken(around[0], props) >= twins.length;
       for (const rec of twins) {
         rec.key = places.every((place) => place?.key === key) ? key : null;
         // React calls the box around it first.
@@ -534,8 +553,12 @@ export function createRenderMap(
     call.pass.first = null;
     // Only what is on the page: a render that React threw away shows nothing.
     for (const props of call.places.keys()) {
-      const others = showing(props).filter((other) => other !== rec);
-      placers.set(props, [...others, rec]);
+      const before = placers.get(props);
+      if (!before) {
+        placers.set(props, [rec]);
+      } else if (before.length > 1 || before[0] !== rec) {
+        placers.set(props, [...showing(props).filter((other) => other !== rec), rec]);
+      }
     }
     endTurnLater();
   }
@@ -650,7 +673,7 @@ export function createRenderMap(
       props,
       hooks: [],
       hookCount: 0,
-      places: new Map(),
+      places: NO_PLACES,
       orderKnown: true,
       committed: false,
     };
@@ -680,11 +703,30 @@ export function createRenderMap(
   // Finds the components in what a component returned. They sit directly inside
   // it, with only HTML elements, fragments and types without a box in between.
   function output(call: Call, content: unknown): void {
+    if (typeof content !== 'object' || content === null) {
+      return;
+    }
+    const places = new Map<object, Place>();
+    search(call, content, places);
+    if (places.size > 0) {
+      call.places = places;
+    }
+  }
+
+  function search(call: Call, content: unknown, places: Map<object, Place>): void {
     const todo: unknown[] = [content];
     // What sits inside a type without a box, and what was given to it in other
     // props than `children`. That comes last: it can be a lot of plain data.
-    const inside = new WeakSet<object>();
+    let inside: Set<object> | null = null;
     const given: unknown[] = [];
+    const follow = (value: unknown, behind: boolean) => {
+      if (typeof value === 'object' && value !== null) {
+        if (behind) {
+          inside = (inside ?? new Set()).add(value);
+        }
+        todo.push(value);
+      }
+    };
     let late = false;
     let seen = 0;
     while (seen < MAX_OUTPUT) {
@@ -700,16 +742,14 @@ export function createRenderMap(
         continue;
       }
       seen += 1;
-      const indirect = inside.has(item);
-      const add = (value: unknown, behind: boolean) => {
-        if (behind && typeof value === 'object' && value !== null) {
-          inside.add(value);
-        }
-        todo.push(value);
-      };
+      const indirect: boolean = inside !== null && inside.has(item);
       if (Array.isArray(item)) {
         for (let index = Math.min(item.length, MAX_OUTPUT) - 1; index >= 0; index -= 1) {
-          add(item[index], indirect);
+          const part: unknown = item[index];
+          if (indirect && typeof part === 'object' && part !== null) {
+            inside?.add(part);
+          }
+          todo.push(part);
         }
         continue;
       }
@@ -717,14 +757,14 @@ export function createRenderMap(
         // A portal. Its fields are not public: if they change, the parts in
         // portals get "place not known" and the test of this file fails.
         if ('containerInfo' in item && 'children' in item) {
-          add(item.children, indirect);
+          follow(item.children, indirect);
         }
         continue;
       }
       const props = item.props as Props;
       const type = item.type as unknown;
       if (typeof type === 'string' || type === React.Fragment || isContext(type)) {
-        add(props.children, indirect);
+        follow(props.children, indirect);
         continue;
       }
       const drawn =
@@ -732,7 +772,7 @@ export function createRenderMap(
           ? drawnTypes.get(type as object)
           : undefined;
       if (drawn) {
-        place(call, props, drawn, item.key, !indirect);
+        place(places, props, drawn, item.key, !indirect);
         // Only the type without a box knows where it shows this one.
         call.orderKnown &&= !late;
         continue;
@@ -740,34 +780,34 @@ export function createRenderMap(
       noteNotDrawn(type);
       for (const name of Object.keys(props)) {
         if (name !== 'children' && typeof props[name] === 'object' && props[name] !== null) {
-          inside.add(props[name]);
+          inside = (inside ?? new Set()).add(props[name]);
           given.push(props[name]);
         }
       }
-      add(props.children, true);
+      follow(props.children, true);
     }
   }
 
   function place(
-    call: Call,
+    places: Map<object, Place>,
     props: Props,
     drawn: Drawn,
     rawKey: string | null,
     direct: boolean,
   ): void {
-    const known = call.places.get(props);
+    const known = places.get(props);
     if (known) {
       known.count += 1;
       known.direct &&= direct;
       return;
     }
-    call.places.set(props, {
+    places.set(props, {
       props,
       name: drawn.name(),
       memo: drawn.memo,
       key: rawKey === null ? null : cut(String(rawKey)),
       count: 1,
-      index: call.places.size,
+      index: places.size,
       direct,
     });
   }
