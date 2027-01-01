@@ -56,7 +56,42 @@ mislead. Times in scenes are marked as examples.
 | `transition-lanes` | How can typing stay smooth while a list is slow? | a05 | o06 |
 | `windowing` | Why is a long list slow even with memo? | o06 | |
 
-Pages: `#/visuals` (all scenes as cards: title, question, lessons) and `#/visuals/<id>`. A lesson named in a scene shows a **Watch it**
+Second set (2026-12-31, in `scenes/beginner/`, `scenes/intermediate/`, `scenes/advanced/`, each with its own list):
+
+| Id | Question it answers | Main lesson | Also in |
+|---|---|---|---|
+| `event-loop` | Why does a timer of 0 ms run last? | b04 |  |
+| `click-bubbles` | How can one listener hear every button? | b05 |  |
+| `props-down-events-up` | How can a child change something its parent owns? | b08 | b09 |
+| `one-value` | Why does the header say 0 when the cart has 2 items? | b09 |  |
+| `behind-reacts-back` | Why does my change to the page disappear? | b11 |  |
+| `controlled-input` | Why does my input not let me type? | b13 |  |
+| `button-or-div` | What is wrong with a div that I can click? | b14 |  |
+| `hide-or-remove` | Why is my text gone, or still there? | b16 |  |
+| `effect-when` | What does the list at the end of useEffect do? | b17 |  |
+| `one-owner` | Why do two parts of my page show different things? | i01 |  |
+| `derived-value` | Why is my total one step behind? | i02 |  |
+| `ref-box` | Why does the page stay at 0 when my ref changes? | i04 |  |
+| `reducer-machine` | How can my page show "loading" and "error" together? | i05 |  |
+| `context-jump` | How can a deep component read a value that nobody passes to it? | i06 |  |
+| `context-readers` | Why does the room list render when I type a message? | i07 |  |
+| `subscribe-listen` | Why do messages from the old room keep coming? | i09 |  |
+| `error-climb` | Why did one small error empty the whole page? | i10 |  |
+| `before-paint` | Why does my tooltip jump to another place? | i11 |  |
+| `same-or-new` | Why is my typed note gone after I switch the view? | a01 |  |
+| `compiler-cache` | What does the React Compiler add to my code? | a03 |  |
+| `suspense-boundary` | What stays on the screen while one part waits? | a06 |  |
+| `optimistic-save` | What should the page show while a save is on its way? | a07 |  |
+| `tearing` | Why do two widgets show different numbers for the same thing? | a08 |  |
+| `portal-two-trees` | Why does the card hear a click in a dialog that is somewhere else? | a09 |  |
+| `one-id-each` | Why does a label put the cursor in the wrong field? | a10 |  |
+| `ref-handle` | What should a parent get when it holds a ref to my component? | a10 |  |
+| `strict-drill` | Why does my effect run twice in development? | a11 |  |
+
+A lesson page shows every scene that it is the main lesson of, else the first one that names it. `#/visuals` groups the cards by the track of
+the main lesson.
+
+Pages: `#/visuals` (all scenes as cards: title, question) and `#/visuals/<id>`. A lesson named in a scene shows a **Watch it**
 section directly under the jump list, closed by default except for its main scene, with a link to the page. The section is in the
 jump list and the section rail only when the lesson has a scene; choosing it there also opens it. The home page and the top bar link `Visuals`.
 
