@@ -1,11 +1,11 @@
 // The recorder of the render map (docs/architecture/render-map-spec.md). The
 // demos here are written with the lab's `jsx`, as the JSX runtime does for demo
 // files; some tests use the real lesson demos.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { memo, useContext, useReducer, useState } from '@lab/react';
+import { memo, useContext, useMemo, useReducer, useState } from '@lab/react';
 import { ConditionalPositionShift } from '../lessons/advanced/a01-reconciliation/conditional-position-shift.bad';
 import { WidgetSwap } from '../lessons/advanced/a01-reconciliation/WidgetSwap.good';
 import { FilteredGrid } from '../lessons/advanced/a02-memoisation/Grid.good';
@@ -45,7 +45,9 @@ async function settle(): Promise<MapSnapshot> {
 
 async function show(Demo: React.ComponentType) {
   const Traced = traceComponent(Demo);
-  const view = render(<Traced />);
+  const element = <Traced />;
+  labRenderMap.top(element);
+  const view = render(element);
   await settle();
   return view;
 }
@@ -63,11 +65,11 @@ function reasonText(map: MapSnapshot, reason: MapReason): string {
     case 'first':
       return 'first';
     case 'state':
-      return `state ${reason.hook}: ${reason.from} -> ${reason.to}`;
+      return `state ${reason.hook}: ${reason.from} -> ${reason.to}${reason.rendering ? ' while rendering' : ''}`;
     case 'context':
       return `context ${reason.hook}`;
     case 'props':
-      return `props from ${reason.by === null ? '?' : label(map, reason.by)}: ${reason.changed
+      return `${reason.earlier ? 'older ' : ''}props from ${reason.by === null ? '?' : label(map, reason.by)}: ${reason.changed
         .map((change) => `${change.name}=${change.now}`)
         .join(', ')}`;
   }
@@ -292,6 +294,33 @@ it('counts a call that React threw away without a commit', async () => {
   expect(labBus.getEvents().filter((event) => event.kind === 'render')).toHaveLength(3);
 });
 
+it.each([false, true])('knows the cause after a call that React threw away, strict %s', async (strict) => {
+  function Form() {
+    const [n, setN] = useState(0);
+    const [same, setSame] = useState('a');
+    return jsx('div', {
+      children: [
+        jsx('button', { onClick: () => setN((value) => value + 1), children: `add ${n}` }, 'x'),
+        jsx('button', { onClick: () => setSame('b'), children: `same ${same}` }, 'y'),
+      ],
+    });
+  }
+  const element = React.createElement(traceComponent(Form));
+  render(strict ? <React.StrictMode>{element}</React.StrictMode> : element);
+  await settle();
+  fireEvent.click(screen.getByText(/^same/));
+  await settle();
+  // React calls it for this one, sees no change and commits nothing.
+  fireEvent.click(screen.getByText(/^same/));
+  let map = await settle();
+  expect(map.commits).toHaveLength(2);
+  expect(map.nodes[0]).toMatchObject({ rendered: 2, calls: 3 });
+  fireEvent.click(screen.getByText(/^add/));
+  map = await settle();
+  expect(last(map)).toEqual(['Form: state 1: 0 -> 1']);
+  expect(map.nodes[0]).toMatchObject({ rendered: 3, calls: 4 });
+});
+
 it('gives StrictMode no extra calls, commits or removals', async () => {
   const Inner = memo(function Inner() {
     return null;
@@ -418,4 +447,288 @@ it('stays within its bounds and keeps the counts right', async () => {
     '6', '7', '8', '9',
   ].slice(-map.nodes.length + 1));
   expect(map.nodes.length).toBeLessThanOrEqual(5);
+});
+
+// ----- what the map must not claim -----
+
+const quietOnes = (map: MapSnapshot, at = -1) => {
+  const commit = map.commits.at(at);
+  return {
+    same: commit?.same.map((id) => label(map, id)),
+    unknown: commit?.unknown.map((id) => label(map, id)),
+  };
+};
+
+it('has evidence for a skipped box, or says that there is none', async () => {
+  const calls: string[] = [];
+  const Part = ({ name }: { name: string }) => {
+    calls.push(name);
+    return null;
+  };
+  const Skipped = memo(Part);
+  const Asked = memo(Part, () => true);
+  class Frozen extends React.Component<{ children: React.ReactNode }> {
+    shouldComponentUpdate() {
+      return false;
+    }
+    render() {
+      return this.props.children;
+    }
+  }
+  const same = jsx(Part, { name: 'same' }, 'same');
+  function App() {
+    const [n, setN] = useState(0);
+    return jsx('div', {
+      children: [
+        jsx('button', { onClick: () => setN(n + 1), children: 'go' }, 'go'),
+        same,
+        jsx(Skipped, { name: 'memo' }, 'memo'),
+        jsx(Asked, { name: `asked ${n}` }, 'asked'),
+        jsx(Frozen, { children: jsx(Part, { name: 'frozen' }, 'frozen') }, 'f'),
+        jsx(Frozen, { children: jsx(Skipped, { name: 'frozen memo' }, 'frozen memo') }, 'g'),
+        jsx(React.Activity, { mode: 'hidden', children: jsx(Part, { name: 'hidden' }, 'hidden') }, 'a'),
+      ],
+    });
+  }
+  await show(App);
+  calls.length = 0;
+  fireEvent.click(screen.getByRole('button'));
+  await waitFor(() => expect(labRenderMap.getSnapshot().commits.at(-1)?.renders[0].id).not.toBe(1));
+  const map = await settle();
+  const click = map.commits.findIndex((commit) => commit.n > 1 && commit.renders.some(({ id }) => id === 1));
+  // React called the hidden one later, and none of the others.
+  expect(calls).toEqual(['hidden']);
+  expect(lines(map, map.commits[click])).toEqual(['App: state 1: 0 -> 1']);
+  expect(quietOnes(map, click)).toEqual({ same: ['same'], unknown: ['frozen', 'frozen memo', 'hidden'] });
+  // App did not render in that later commit.
+  expect(last(map)).toEqual(['hidden: older props from App: ']);
+});
+
+it('does not say "the same element" or "App rendered" around a part that waits (Suspense)', async () => {
+  const calls: string[] = [];
+  let go = () => {};
+  const wait = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  function Slow({ n }: { n: number }) {
+    if (n > 0) {
+      React.use(wait);
+    }
+    return jsx('i', { children: `slow ${n}` });
+  }
+  function Sibling() {
+    calls.push('Sibling');
+    return null;
+  }
+  function App() {
+    const [n, setN] = useState(0);
+    return jsx('div', {
+      children: [
+        jsx('button', { onClick: () => setN(1), children: 'go' }, 'x'),
+        jsx(React.Suspense, { fallback: 'wait', children: [jsx(Slow, { n }, 's'), jsx(Sibling, {}, 'b')] }, 'y'),
+      ],
+    });
+  }
+  await show(App);
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button'));
+  });
+  let map = await settle();
+  expect(last(map)).toEqual(['App: state 1: 0 -> 1']);
+  expect(quietOnes(map)).toEqual({ same: [], unknown: ['s', 'b'] });
+  calls.length = 0;
+  await act(async () => go());
+  map = await settle();
+  expect(screen.getByText('slow 1')).toBeTruthy();
+  expect(calls).toEqual(['Sibling']);
+  expect(last(map)).toEqual(['s: older props from App: n=value', 'b: older props from App: ']);
+});
+
+it.each([false, true])('tells state set while rendering apart from the cause, strict %s', async (strict) => {
+  function Follow({ page }: { page: number }) {
+    const [shown, setShown] = useState(page);
+    const [own, setOwn] = useState(0);
+    if (shown !== page) {
+      setShown(page);
+    }
+    if (own === 1) {
+      setOwn(2);
+    }
+    return jsx('button', { onClick: () => setOwn(1), children: `own ${own} page ${shown}` });
+  }
+  function App() {
+    const [page, setPage] = useState(0);
+    return jsx('div', {
+      children: [jsx('button', { onClick: () => setPage(1), children: 'next' }, 'x'), jsx(Follow, { page }, 'f')],
+    });
+  }
+  const Traced = traceComponent(App);
+  const element = <Traced />;
+  labRenderMap.top(element);
+  render(strict ? <React.StrictMode>{element}</React.StrictMode> : element);
+  await settle();
+  fireEvent.click(screen.getByText('next'));
+  let map = await settle();
+  expect(last(map)).toEqual([
+    'App: state 1: 0 -> 1',
+    'f: props from App: page=value + state 1: 0 -> 1 while rendering',
+  ]);
+  fireEvent.click(screen.getByText(/^own/));
+  map = await settle();
+  expect(screen.getByText('own 2 page 1')).toBeTruthy();
+  expect(last(map)).toEqual(['f: state 2: 0 -> 1 + state 2: 1 -> 2 while rendering']);
+  expect(map.nodes.map((node) => node.calls - node.rendered)).toEqual([0, 0]);
+});
+
+it('knows an element from an earlier render (two cached elements change places)', async () => {
+  function Part({ name }: { name: string }) {
+    return jsx('b', { children: name });
+  }
+  function App() {
+    const [turned, setTurned] = useState(false);
+    const one = useMemo(() => jsx(Part, { name: 'one' }), []);
+    const two = useMemo(() => jsx(Part, { name: 'two' }), []);
+    return jsx('div', {
+      children: jsx(React.Fragment, {
+        children: [
+          jsx('button', { onClick: () => setTurned(true), children: 'turn' }, 'x'),
+          jsx('p', { children: turned ? two : one }, 'p'),
+          jsx('q', { children: turned ? one : two }, 'q'),
+        ],
+      }),
+    });
+  }
+  await show(App);
+  fireEvent.click(screen.getByRole('button'));
+  expect(last(await settle())).toEqual([
+    'App: state 1: false -> true',
+    'Part: older props from App: name=value',
+    'Part (2): older props from App: name=value',
+  ]);
+});
+
+it('gives no place when a class shows the same element too', async () => {
+  const Leaf = traceComponent(() => null);
+  const shared = jsx(Leaf, {});
+  class Hidden extends React.Component {
+    render() {
+      return shared;
+    }
+  }
+  const Seen = () => jsx('div', { children: shared });
+  const Twice = () => jsx('div', { children: [jsx('p', { children: shared }, 1), jsx('p', { children: shared }, 2)] });
+  const App = () => jsx('div', { children: [jsx(Hidden, {}, 'h'), jsx(Seen, {}, 's')] });
+  const view = await show(App);
+  let map = labRenderMap.getSnapshot();
+  expect(map.nodes.filter((node) => !node.placeKnown)).toHaveLength(2);
+  expect(map.nodes.every((node) => node.parent === null || node.parent < node.id)).toBe(true);
+  view.unmount();
+  labRenderMap.clear();
+  // Twice in one component is still one certain place.
+  await show(Twice);
+  map = labRenderMap.getSnapshot();
+  expect(map.nodes.map((node) => node.parent)).toEqual([null, 1, 1]);
+});
+
+it('forgets what it knew about an element at the top of a file', async () => {
+  const Leaf = traceComponent(() => null);
+  const shared = jsx(Leaf, {});
+  const Before = () => jsx('div', { children: shared });
+  const After = () => jsx('div', { children: shared });
+  await show(Before);
+  // The old demo is still there when the new session starts.
+  labRenderMap.clear();
+  await show(After);
+  const map = labRenderMap.getSnapshot();
+  expect(map.nodes.map((node) => [node.name, node.parent, node.placeKnown])).toEqual([
+    ['After', null, true],
+    ['Anonymous', 1, true],
+  ]);
+});
+
+it('calls nothing the top of the tree when the demo starts with a class', async () => {
+  const Leaf = () => null;
+  class Root extends React.Component {
+    render() {
+      return [jsx(Leaf, {}, 'a'), jsx(Leaf, {}, 'b')];
+    }
+  }
+  await show(Root as unknown as React.ComponentType);
+  const map = labRenderMap.getSnapshot();
+  expect(map.nodes.map((node) => node.placeKnown)).toEqual([false, false]);
+  expect(map.notDrawn).toEqual([{ name: 'Root', kind: 'class' }]);
+});
+
+it('finds the children of a provider with a big value, and of a type without a box', async () => {
+  const Data = React.createContext<unknown>(null);
+  const big = Array.from({ length: 30_000 }, (_, id) => ({ id }));
+  const List = React.forwardRef((props: { rows: unknown; children?: React.ReactNode }, ref: React.Ref<HTMLDivElement>) => (
+    <div ref={ref}>{props.children}</div>
+  ));
+  const Leaf = () => null;
+  const App = () =>
+    jsx(Data.Provider, {
+      value: big,
+      children: [jsx(List, { rows: big, children: jsx(Leaf, {}, 'in') }, 'l'), jsx(Leaf, {}, 'out')],
+    });
+  await show(App);
+  const map = labRenderMap.getSnapshot();
+  expect([parentOf(map, 'in'), parentOf(map, 'out')]).toEqual(['App', 'App']);
+});
+
+it('leaves `element.type` of a memo component and the names as they are in React', () => {
+  const Row = memo(function Row() {
+    return null;
+  });
+  expect(jsx(Row, {}).type).toBe(Row);
+  // The name that React prints in its messages.
+  expect((Row as unknown as { type: { name: string } }).type.name).toBe('Row');
+  const Named = memo(() => null);
+  Named.displayName = 'Given';
+  expect((Named as unknown as { type: { name: string } }).type.name).toBe('Given');
+});
+
+it('does not keep the props and values of a component that left', async () => {
+  // Public Node API; the garbage collector has to run now, not some day.
+  type Node = { getBuiltinModule(name: string): { setFlagsFromString(flag: string): void } & { runInNewContext(code: string): () => void } };
+  const node = (globalThis as unknown as { process: Node }).process;
+  node.getBuiltinModule('node:v8').setFlagsFromString('--expose_gc');
+  const gc = node.getBuiltinModule('node:vm').runInNewContext('gc');
+  // A recorder of its own: State & leaks keeps values until Reset.
+  const own = createRenderMap(React);
+  const kept: WeakRef<object>[] = [];
+  const Heavy = own.quiet(
+    ({ data }: { data: object }) => {
+      const [value] = React.useState(() => ({ big: 'value' }));
+      own.hook('state', value);
+      if (kept.length < 2) {
+        kept.push(new WeakRef(data), new WeakRef(value));
+      }
+      return null;
+    },
+    'Heavy',
+    false,
+    false,
+  );
+  own.draws(Heavy, 'Heavy', false);
+  let bump = () => {};
+  const App = own.quiet(
+    () => {
+      const [n, setN] = React.useState(0);
+      bump = () => setN((before) => before + 1);
+      return n < 2 ? <Heavy data={{ big: 'props' }} /> : null;
+    },
+    'App',
+    false,
+    false,
+  );
+  render(<App />);
+  // Several renders, so React itself has let go of the old tree.
+  for (let index = 0; index < 5; index += 1) {
+    await act(async () => bump());
+  }
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  gc();
+  expect(own.getSnapshot().nodes.map((item) => item.name)).toEqual(['App', 'Heavy']);
+  expect(kept.map((ref) => typeof ref.deref())).toEqual(['undefined', 'undefined']);
 });

@@ -79,7 +79,7 @@ How the shim knows which component calls a hook (no stack parsing):
 - Same behaviour as React: same return values; `useState` setter and `useReducer` dispatch are wrapped once per real function (`WeakMap`), so they are stable across renders; refs, memo and callback identities unchanged. No extra React hooks inside traced hooks (only the wrapper has internal hooks).
 - Events: setters emit `set-state` (from = value of the last render), dispatch emits `dispatch`; effects emit `effect-run` before running the user's function and `cleanup` before running the returned cleanup; values go to `labValues` on each render.
 - `lab/owner.ts`: `getCurrentOwner(): Who | null` returns the instance while a traced effect function or its cleanup runs, else `null` (the resource tracker uses it, §8).
-- `src/lab/react.test.tsx`: the key-set test stays; the identity test becomes "the eight hooks and `memo` (a note for the render map) are traced (differ from React's) and every other export is React's own".
+- `src/lab/react.test.tsx`: the key-set test stays; the identity test becomes "the eight hooks and `memo` (a wrapper for the render map) are traced (differ from React's) and every other export is React's own".
 - Lint: the traced hooks forward a deps variable to the real hook; disable `react-hooks/exhaustive-deps` on those lines only, with a comment why.
 
 ## 7. StrictMode and order

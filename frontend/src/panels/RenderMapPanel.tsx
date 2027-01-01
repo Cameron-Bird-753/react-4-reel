@@ -2,7 +2,7 @@
 // running demo as a tree of boxes, and which of them rendered in the commit on
 // show. The panel reads a snapshot and keeps no copy of it, so the demo runs on
 // while the learner steps through earlier commits.
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent } from 'react';
 import { labRenderMap } from '../lab/renderMap';
 import type { MapSnapshot } from '../lab/renderMapCore';
@@ -38,8 +38,10 @@ export function LabRenderMap(props: Omit<RenderMapPanelProps, 'getMap' | 'beside
 export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = false }: RenderMapPanelProps) {
   const map = getMap();
   const [playing, setPlaying] = useState(false);
-  // True after a step by hand: only then the commit line is read out.
-  const [stepped, setStepped] = useState(false);
+  // What a screen reader says: only the answer to a step or a press. The commit
+  // line itself changes with every click in the demo, so it stays silent.
+  const [said, setSaid] = useState('');
+  const panelRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<{ session: number | string; id: number } | null>(null);
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(new Set());
 
@@ -67,19 +69,39 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
     onChoose({ session: map.session, n });
   }
 
+  // Another commit can have no box where the focus was. Then the panel takes the
+  // focus, so the arrow keys go on.
+  const stepped = useRef(false);
+  useLayoutEffect(() => {
+    if (stepped.current && document.activeElement === document.body) {
+      panelRef.current?.focus();
+    }
+    stepped.current = false;
+  }, [at]);
+
+  // The story under the tree takes room; the pressed box must stay in sight.
+  useEffect(() => {
+    if (selected) {
+      const pressed = panelRef.current?.querySelector('.map-box[aria-pressed="true"]');
+      pressed?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [selected]);
+
   function step(by: -1 | 1) {
     const next = at + by;
     if (next < oldest || next > newest) {
       return;
     }
+    const nextView = viewCommit(map, next, openGroups);
     setPlaying(false);
-    setStepped(true);
+    setSaid(nextView ? commitSentence(nextView, newest) : '');
+    stepped.current = true;
     show(next);
   }
 
   function togglePause() {
     setPlaying(false);
-    setStepped(false);
+    setSaid('');
     if (paused) {
       onChoose(null);
     } else {
@@ -88,7 +110,10 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
   }
 
   function togglePlay() {
-    setStepped(false);
+    if (oldest === newest) {
+      return;
+    }
+    setSaid('');
     if (running) {
       setPlaying(false);
       return;
@@ -125,44 +150,58 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
     );
   }
 
+  const storyOf = (told: MapBox) =>
+    `${nodeLabel(told.node)}: ${boxSentences(map, view, told, at === newest).join(' ')}`;
   const selectedId = selected?.session === map.session ? selected.id : null;
   const box =
     selectedId === null ? null : (findBox(view.tree, selectedId) ?? findBox(view.unplaced, selectedId));
   const selectedNode = map.nodes.find((node) => node.id === selectedId);
 
+  const gone = !selectedNode || selectedNode.addedIn > at || (selectedNode.removedIn ?? Infinity) <= at;
+
   const boxes = {
     getMap,
     at,
     selectedId,
-    onSelect: (id: number) =>
-      setSelected(id === selectedId ? null : { session: map.session, id }),
+    onSelect: (pressed: MapBox) => {
+      const { id } = pressed.node;
+      const closes = id === selectedId;
+      setSelected(closes ? null : { session: map.session, id });
+      setSaid(closes ? '' : storyOf(pressed));
+    },
     onToggleGroup: toggleGroup,
   };
 
   return (
     // The arrow keys only step; every control inside works without them.
-    <div className="render-map" role="group" aria-label="Render map" onKeyDown={onKeyDown}>
+    <div
+      className="render-map"
+      role="group"
+      aria-label="Render map"
+      tabIndex={-1}
+      ref={panelRef}
+      onKeyDown={onKeyDown}
+    >
       <div className="map-actions">
         <button type="button" aria-pressed={paused} onClick={togglePause}>
           Pause map
         </button>
-        <button type="button" onClick={() => step(-1)} disabled={at <= oldest}>
+        <button type="button" onClick={() => step(-1)} aria-disabled={at <= oldest}>
           Back
         </button>
-        <button type="button" onClick={() => step(1)} disabled={at >= newest}>
+        <button type="button" onClick={() => step(1)} aria-disabled={at >= newest}>
           Next
         </button>
-        <button type="button" onClick={togglePlay} disabled={oldest === newest}>
+        <button type="button" onClick={togglePlay} aria-disabled={oldest === newest}>
           {running ? 'Stop' : 'Play slowly'}
         </button>
-        {paused && (
-          <button type="button" onClick={togglePause}>
-            Newest
-          </button>
-        )}
+        <button type="button" onClick={() => paused && togglePause()} aria-disabled={!paused}>
+          Newest
+        </button>
       </div>
-      <p className="map-commit" aria-live={stepped ? 'polite' : 'off'}>
-        {commitSentence(view, newest)}
+      <p className="map-commit">{commitSentence(view, newest)}</p>
+      <p className="map-said" role="status">
+        {said}
       </p>
 
       <div className="map-scroll">
@@ -172,17 +211,6 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
             {newest > at && ` ${newest - at} newer ${newest - at === 1 ? 'commit' : 'commits'}.`}
           </p>
         )}
-        {selectedNode && (
-          <div className="map-story">
-            <p>
-              <strong>{nodeLabel(selectedNode)}:</strong>{' '}
-              {box
-                ? boxSentences(map, view, box, at === newest).join(' ')
-                : `has no box in commit ${at}.`}
-            </p>
-          </div>
-        )}
-
         {view.tree.length > 0 ? (
           <MapList items={view.tree} label="Components in the tree" {...boxes} />
         ) : (
@@ -229,6 +257,17 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
               started a render, it says &quot;cause not known&quot;.
             </li>
             <li>
+              &quot;Hook 2&quot; counts only useState, useReducer, useContext, useRef, useMemo, useCallback,
+              useEffect and useLayoutEffect. It skips useId, useTransition and all others.
+            </li>
+            <li>
+              To see a component, the page puts a wrapper around it. So
+              {' '}<code>{'<Tab />.type === Tab'}</code> is false here for a component without memo.
+              {besideTimeline
+                ? ' In these demos that is always so, also when the map is closed.'
+                : ' Close the map and press Run to run the code without wrappers.'}
+            </li>
+            <li>
               Boxes beside each other are in page order when the map is certain of it, else in the
               order in which they came.
             </li>
@@ -240,6 +279,17 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
           </ul>
         </details>
       </div>
+      {selectedNode && (
+        <div className="map-story">
+          <p>
+            {box
+              ? storyOf(box)
+              : gone
+                ? `${nodeLabel(selectedNode)} is not in the tree in commit ${at}.`
+                : `${nodeLabel(selectedNode)} is in the tree in commit ${at}, but inside a closed group or not drawn.`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -254,7 +304,7 @@ type BoxProps = {
   getMap: () => MapSnapshot;
   at: number;
   selectedId: number | null;
-  onSelect: (id: number) => void;
+  onSelect: (box: MapBox) => void;
   onToggleGroup: (id: string) => void;
 };
 
@@ -287,7 +337,7 @@ function MapBoxItem({ box, ...rest }: { box: MapBox } & BoxProps) {
         type="button"
         className={lit ? 'map-box map-box-lit' : 'map-box'}
         aria-pressed={selectedId === node.id}
-        onClick={() => onSelect(node.id)}
+        onClick={() => onSelect(box)}
       >
         <span className="map-box-head">
           <Mark at={at} lit={lit} />

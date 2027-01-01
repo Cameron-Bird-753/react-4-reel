@@ -13,9 +13,14 @@ function labelOf(map: MapSnapshot, id: number | null): string | null {
   return node ? nodeLabel(node) : null;
 }
 
+// State that a component sets while it renders is never what started it.
+function hasCause(reasons: readonly MapReason[]): boolean {
+  return reasons.some((reason) => reason.kind !== 'state' || !reason.rendering);
+}
+
 // Two or three words for the box.
 export function shortReasons(map: MapSnapshot, node: MapNode, reasons: readonly MapReason[]): string {
-  if (reasons.length === 0) {
+  if (!hasCause(reasons)) {
     return 'cause not known';
   }
   const words = reasons.map((reason) => {
@@ -23,7 +28,7 @@ export function shortReasons(map: MapSnapshot, node: MapNode, reasons: readonly 
       case 'first':
         return 'first time';
       case 'state':
-        return 'own state';
+        return reason.rendering ? 'state set while rendering' : 'own state';
       case 'context':
         return 'context';
       case 'props': {
@@ -31,7 +36,7 @@ export function shortReasons(map: MapSnapshot, node: MapNode, reasons: readonly 
           return 'different props';
         }
         const by = labelOf(map, reason.by);
-        return by === null ? 'new props' : reason.by === node.parent ? 'parent rendered' : `${by} rendered`;
+        return by === null || reason.earlier ? 'new props' : reason.by === node.parent ? 'parent rendered' : `${by} rendered`;
       }
     }
   });
@@ -65,14 +70,24 @@ function changeText(change: MapChange): string {
   return `${change.name} (${now})`;
 }
 
+function stateChange({ hook, from, to }: Extract<MapReason, { kind: 'state' }>): string {
+  if (from === null || to === null) {
+    return `hook ${hook} has a new object, function or other value`;
+  }
+  // Long text is cut, and the difference can be in the part that was cut off.
+  return from === to
+    ? `hook ${hook}: the text ${from} changed after the part that fits here`
+    : `hook ${hook}: ${from} -> ${to}`;
+}
+
 function reasonSentence(map: MapSnapshot, node: MapNode, reason: MapReason): string {
   switch (reason.kind) {
     case 'first':
       return 'this is its first time. React made it new in this commit.';
     case 'state':
-      return reason.from !== null && reason.to !== null
-        ? `its own state changed (hook ${reason.hook}: ${reason.from} -> ${reason.to}).`
-        : `its own state changed (hook ${reason.hook} has a new object, function or other value).`;
+      return reason.rendering
+        ? `it set its own state while it rendered (${stateChange(reason)}), so React called it again at once.`
+        : `its own state changed (${stateChange(reason)}).`;
     case 'context':
       return `a context value that it reads changed (${reason.name ? `${reason.name}, ` : ''}hook ${reason.hook}).`;
     case 'props': {
@@ -80,11 +95,13 @@ function reasonSentence(map: MapSnapshot, node: MapNode, reason: MapReason): str
       const who =
         by === null
           ? 'it got new props, but the map did not see which component wrote them.'
-          : reason.by === node.parent
-            ? `${by}, the component around it, rendered and wrote it again.`
-            : `${by} rendered and wrote it again.${
-                node.parent === null ? '' : ` ${by} is not the box around it: it handed this part on.`
-              }`;
+          : reason.earlier
+            ? `it got another element than before. ${by} wrote that element in an earlier render, not in this commit.`
+            : reason.by === node.parent
+              ? `${by}, the component around it, rendered and wrote it again.`
+              : `${by} rendered and wrote it again.${
+                  node.parent === null ? '' : ` ${by} is not the box around it: it handed this part on.`
+                }`;
       const names = reason.changed.map(changeText).join(', ');
       const props = names
         ? ` Different props: ${names}.${node.memo ? ' So memo did not skip it.' : ''}`
@@ -108,24 +125,28 @@ export function boxSentences(map: MapSnapshot, view: MapView, box: MapBox, newes
         : 'Its place in the tree is not known.',
   ];
   if (reasons === null) {
-    const parentRendered = view.commit.renders.some((entry) => entry.id === node.parent);
-    sentences.push(
-      `It did not render in commit ${view.commit.n}.`,
-      parentRendered
-        ? `${parent} around it rendered, but React did not need to call this one (${
-            node.memo ? 'memo, or the same element as before' : 'it got the same element as before'
-          }).`
-        : '',
-    );
-  } else if (reasons.length === 0) {
-    sentences.push(
-      `It rendered in commit ${view.commit.n}. Why: not known. The map saw no change in its props, state or context. ` +
-        'Hooks that it does not follow, like useSyncExternalStore or useTransition, can start a render.',
-    );
+    const { renders, same, unknown } = view.commit;
+    sentences.push(`It did not render in commit ${view.commit.n}.`);
+    if (renders.some((entry) => entry.id === node.parent)) {
+      sentences.push(
+        same.includes(node.id)
+          ? `${parent} around it rendered, but showed the same element as before, so React did not need to call this one.`
+          : node.memo && !unknown.includes(node.id)
+            ? `${parent} around it rendered and wrote it again. memo compared the props and found them the same, so React skipped it.`
+            : `${parent} around it rendered. The map does not know why React did not call this one: memo, the same element ` +
+              'as before, or a part that React hid or postponed.',
+      );
+    }
   } else {
     sentences.push(`It rendered in commit ${view.commit.n}.`);
+    if (!hasCause(reasons)) {
+      sentences.push(
+        'Why: not known. The map saw no change in its props, state or context before the render. ' +
+          'Hooks that it does not follow, like useSyncExternalStore or useTransition, can start a render.',
+      );
+    }
     reasons.forEach((reason, index) => {
-      sentences.push(`${index === 0 ? 'Why' : 'Also'}: ${reasonSentence(map, node, reason)}`);
+      sentences.push(`${index === 0 && hasCause(reasons) ? 'Why' : 'Also'}: ${reasonSentence(map, node, reason)}`);
     });
   }
   sentences.push(`Renders up to this commit: ${box.count}.`);

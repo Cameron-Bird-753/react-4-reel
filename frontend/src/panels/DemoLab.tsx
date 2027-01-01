@@ -117,6 +117,8 @@ function startSession(
   const root = createRoot(child);
 
   const Traced = traceComponent(Demo);
+  const demo = <Traced />;
+  labRenderMap.top(demo);
   const onRender: ProfilerOnRenderCallback = (_id, phase) => {
     labBus.emit({ kind: 'commit', phase });
   };
@@ -125,12 +127,12 @@ function startSession(
     strict ? (
       <StrictMode>
         <Profiler id="demo" onRender={onRender}>
-          <Traced />
+          {demo}
         </Profiler>
       </StrictMode>
     ) : (
       <Profiler id="demo" onRender={onRender}>
-        <Traced />
+        {demo}
       </Profiler>
     ),
   );

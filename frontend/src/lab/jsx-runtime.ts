@@ -11,8 +11,8 @@
 // reload the page after editing one.
 //
 // The render map (docs/architecture/render-map-spec.md) listens here too, and
-// it does show `memo` components of `@lab/react`: they get a stand-in that
-// reports to the map only, so the Timeline stays as described above.
+// it does show `memo` components of `@lab/react`: `memo` there puts a
+// wrapper inside that reports to the map only, so the Timeline stays as described above.
 
 import type { ElementType, Key, ReactElement, ReactNode } from 'react';
 import * as React from 'react';
@@ -169,7 +169,7 @@ function wrapType(type: ElementType): ElementType {
   if (isPlainFunctionComponent(type) && !tracedTypes.has(type)) {
     return getWrapper(type);
   }
-  return (labRenderMap.memoStandIn(type) as ElementType | null) ?? type;
+  return type;
 }
 
 // Tells the render map which component wrote this element.

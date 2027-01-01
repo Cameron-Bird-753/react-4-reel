@@ -602,6 +602,8 @@
   flex-direction: column;
   gap: 0.5rem;
   min-height: 0;
+  /* The hidden status line is placed in here. */
+  position: relative;
 }
 
 .map-actions {
@@ -621,7 +623,7 @@
   cursor: pointer;
 }
 
-.map-actions button:disabled {
+.map-actions button[aria-disabled='true'] {
   cursor: default;
   opacity: 0.5;
 }
@@ -631,6 +633,7 @@
   background: var(--accent-bg);
 }
 
+.render-map:focus-visible,
 .map-actions button:focus-visible,
 .map-box:focus-visible,
 .map-limits summary:focus-visible {
@@ -645,8 +648,9 @@
 }
 
 .map-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
+  /* Gives way first, down to about one box; then the story scrolls too. */
+  flex: 1 1000 auto;
+  min-height: 5rem;
   overflow: auto;
   /* Room for the focus ring of the first and the last box. */
   padding: 0.25rem;
@@ -658,8 +662,24 @@
   font-size: 0.9rem;
 }
 
+/* Read out by a screen reader; the same words are on the screen elsewhere. */
+.map-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Under the scrolling tree, so it is in sight wherever the pressed box is. */
 .map-story {
-  margin: 0 0 0.5rem;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 9rem;
+  overflow: auto;
+  margin: 0;
   padding: 0.4rem 0.6rem;
   border-left: 3px solid var(--accent);
   background: var(--surface);
@@ -688,7 +708,7 @@
 }
 
 .map-item {
-  min-width: 0;
+  min-width: min(7rem, 100%);
   max-width: 100%;
 }
 
@@ -698,6 +718,8 @@
 
 .map-box {
   display: block;
+  /* Scrolled into sight together with its ring. */
+  scroll-margin: 0.4rem;
   max-width: 100%;
   padding: 0.3rem 0.5rem;
   border: 1px dashed var(--border-strong);
@@ -790,6 +812,14 @@
   margin: 0.35rem 0 0;
   padding-left: 1.2rem;
   color: var(--muted);
+}
+
+/* A narrow column has no room for wide steps to the right. */
+@media (max-width: 40rem) {
+  .map-list .map-list {
+    margin-left: 0.3rem;
+    padding-left: 0.4rem;
+  }
 }
 
 /* The map under the preview of the Sandbox. */

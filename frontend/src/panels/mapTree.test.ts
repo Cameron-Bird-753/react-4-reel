@@ -32,6 +32,8 @@ function map(nodes: MapNode[], commits: Partial<MapSnapshot['commits'][number]>[
       t: index,
       renders: [],
       removed: [],
+      same: [],
+      unknown: [],
       orders: [],
       ...commit,
     })),
@@ -76,7 +78,7 @@ it('puts many boxes of one name in a group that hides nothing', () => {
   const inside = node(900, 'Button', 2);
   const snapshot = map(
     [node(1, 'App', null), ...rows, inside],
-    [{ renders: [3, 4, 900].map((id) => ({ id, reasons: [{ kind: 'state', hook: 1, from: '0', to: '1' }] })) }],
+    [{ renders: [3, 4, 900].map((id) => ({ id, reasons: [{ kind: 'state', hook: 1, from: '0', to: '1', rendering: false }] })) }],
   );
   const app = findBox(viewCommit(snapshot, 1)?.tree ?? [], 1);
   const group = app?.inside[0] as MapGroup;
@@ -100,6 +102,41 @@ it('keeps a box without a known place apart', () => {
   expect(names(view?.unplaced ?? [])).toEqual([[2, 1]]);
 });
 
+it('claims a cause for a skipped box only with evidence', () => {
+  const snapshot = map(
+    [node(1, 'App', null), ...[2, 3, 4, 5].map((id) => node(id, `Part${id}`, 1, { memo: id > 3 }))],
+    [{ renders: [{ id: 1, reasons: first }], same: [2], unknown: [3, 5] }],
+  );
+  const view = viewCommit(snapshot, 1);
+  const story = (id: number) => {
+    const box = view && findBox(view.tree, id);
+    return box ? boxSentences(snapshot, view, box, true).join(' ') : '';
+  };
+  expect(story(2)).toContain('showed the same element as before');
+  expect(story(3)).toContain('does not know why');
+  expect(story(4)).toContain('memo compared the props and found them the same');
+  expect(story(5)).toContain('does not know why');
+});
+
+it('puts state set while rendering last, and does not call it the cause', () => {
+  const part = node(1, 'Part', null);
+  const snapshot = map([part, node(2, 'Old', null)], [{}]);
+  const own: MapReason = { kind: 'state', hook: 1, from: '0', to: '1', rendering: true };
+  const older: MapReason = { kind: 'props', by: 2, earlier: true, changed: [] };
+  const story = (reasons: MapReason[]) => {
+    const view = viewCommit({ ...snapshot, commits: [{ ...snapshot.commits[0], renders: [{ id: 1, reasons }] }] }, 1);
+    const box = view && findBox(view.tree, 1);
+    return box ? boxSentences(snapshot, view, box, true).join(' ') : '';
+  };
+  expect(shortReasons(snapshot, part, [own])).toBe('cause not known');
+  expect(story([own])).toMatch(/Why: not known\..*Also: it set its own state while it rendered \(hook 1: 0 -> 1\)/);
+  expect(shortReasons(snapshot, part, [older, own])).toBe('new props + state set while rendering');
+  expect(story([older, own])).toMatch(/Why: it got another element than before\. Old wrote that element in an earlier render/);
+  expect(story([{ ...own, from: '"a..."', to: '"a..."', rendering: false }])).toContain(
+    'the text "a..." changed after the part that fits here',
+  );
+});
+
 it('says who wrote a part, and never more than was seen', () => {
   const snapshot = map(
     [node(1, 'App', null), node(2, 'Frame', 1), node(3, 'Chart', 2), node(4, 'Row', 1, { memo: true })],
@@ -107,8 +144,8 @@ it('says who wrote a part, and never more than was seen', () => {
       {
         renders: [
           { id: 1, reasons: [] },
-          { id: 3, reasons: [{ kind: 'props', by: 1, changed: [] }] },
-          { id: 4, reasons: [{ kind: 'props', by: null, changed: [{ name: 'onPick', now: 'function' }] }] },
+          { id: 3, reasons: [{ kind: 'props', by: 1, earlier: false, changed: [] }] },
+          { id: 4, reasons: [{ kind: 'props', by: null, earlier: false, changed: [{ name: 'onPick', now: 'function' }] }] },
         ],
       },
     ],
@@ -122,11 +159,12 @@ it('says who wrote a part, and never more than was seen', () => {
     return box ? boxSentences(snapshot, view, box, true).join(' ') : '';
   };
   expect(story(1)).toContain('Why: not known.');
-  expect(story(2)).toContain('App around it rendered, but React did not need to call this one');
+  // Without memo and without evidence: no claim.
+  expect(story(2)).toContain('The map does not know why React did not call this one');
   expect(story(3)).toContain('App is not the box around it');
   expect(story(4)).toContain('the map did not see which component wrote them');
   expect(story(4)).toContain('Different props: onPick (a new function). So memo did not skip it.');
-  expect(shortReasons(snapshot, snapshot.nodes[2], [{ kind: 'props', by: 2, changed: [] }])).toBe(
+  expect(shortReasons(snapshot, snapshot.nodes[2], [{ kind: 'props', by: 2, earlier: false, changed: [] }])).toBe(
     'parent rendered',
   );
   expect(shortReasons(snapshot, snapshot.nodes[2], [])).toBe('cause not known');
