@@ -11,7 +11,7 @@
 //   2. effect cleanup: an interval with no cleanup (effects/clock-runs-faster)
 //   3. async order: a response that may overwrite a newer one (async/old-results-appear)
 //   4. index keys: the list position used as identity (lists/typed-text-jumps-row)
-//   5. div button: a click on a div (a11y/cant-reach-with-tab)
+//   5. div buttons: plus and minus clicks on divs (a11y/cant-reach-with-tab)
 //   6. context value object: a new value each render (context/everything-rerenders-when-typing)
 //   7. as cast: untyped data asserted to be a Product (typescript/ts-happy-app-crashes)
 //   8. dangerouslySetInnerHTML: a message body rendered as HTML (security/script-runs-from-user-text)
@@ -40,6 +40,8 @@ const PACKAGE_FILE: FixtureFile = {
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.1"
@@ -190,13 +192,11 @@ export function ShopPage() {
 const SEEDED_SHOP_PAGE_FILE: FixtureFile = {
   path: 'src/shop/ShopPage.tsx',
   content: `import { useState } from 'react';
-import { useCart } from './CartProvider';
 import { CartSummary } from './CartSummary';
 import { ProductList } from './ProductList';
 import { SearchBox } from './SearchBox';
 
 export function ShopPage() {
-  const { add } = useCart();
   const [count, setCount] = useState(0);
 
   return (
@@ -233,7 +233,13 @@ export function ProductList() {
       {PRODUCTS.map((product) => (
         <li key={product.id}>
           {product.name} - {product.price.toFixed(2)}
-          <QuantityStepper onAdd={() => add(product)} />
+          <QuantityStepper
+            onAdd={(quantity) => {
+              for (let added = 0; added < quantity; added += 1) {
+                add(product);
+              }
+            }}
+          />
         </li>
       ))}
     </ul>
@@ -248,27 +254,53 @@ const REVIEWED_SEARCH_BOX_FILE: FixtureFile = {
 
 export type SearchResult = { id: string; name: string };
 
+function toSearchResults(value: unknown): SearchResult[] {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item?.id === 'string' && typeof item?.name === 'string')
+  ) {
+    throw new Error('The search response has the wrong shape');
+  }
+  return value;
+}
+
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [failedQuery, setFailedQuery] = useState('');
 
   useEffect(() => {
     let ignore = false;
     if (query.trim() === '') {
-      setResults([]);
       return;
     }
     fetch('/api/search?q=' + encodeURIComponent(query))
-      .then((response) => response.json())
-      .then((data: SearchResult[]) => {
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('The search failed');
+        }
+        return response.json();
+      })
+      .then((data: unknown) => {
+        const found = toSearchResults(data);
         if (!ignore) {
-          setResults(data);
+          setResults(found);
+          setFailedQuery('');
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setResults([]);
+          setFailedQuery(query);
         }
       });
     return () => {
       ignore = true;
     };
   }, [query]);
+
+  const shown = query.trim() === '' ? [] : results;
+  const failed = query.trim() !== '' && failedQuery === query;
 
   return (
     <section>
@@ -280,8 +312,9 @@ export function SearchBox() {
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
+      {failed && <p role="alert">The search failed. Please try again.</p>}
       <ul>
-        {results.map((result) => (
+        {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
         ))}
       </ul>
@@ -297,19 +330,41 @@ const SEEDED_SEARCH_BOX_FILE: FixtureFile = {
 
 export type SearchResult = { id: string; name: string };
 
+function toSearchResults(value: unknown): SearchResult[] {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item?.id === 'string' && typeof item?.name === 'string')
+  ) {
+    throw new Error('The search response has the wrong shape');
+  }
+  return value;
+}
+
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [failedQuery, setFailedQuery] = useState('');
 
   useEffect(() => {
     if (query.trim() === '') {
-      setResults([]);
       return;
     }
     fetch('/api/search?q=' + encodeURIComponent(query))
-      .then((response) => response.json())
-      .then((data: SearchResult[]) => setResults(data));
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('The search failed');
+        }
+        return response.json();
+      })
+      .then((data: unknown) => setResults(toSearchResults(data)))
+      .catch(() => {
+        setResults([]);
+        setFailedQuery(query);
+      });
   }, [query]);
+
+  const shown = query.trim() === '' ? [] : results;
+  const failed = query.trim() !== '' && failedQuery === query;
 
   return (
     <section>
@@ -321,8 +376,9 @@ export function SearchBox() {
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
+      {failed && <p role="alert">The search failed. Please try again.</p>}
       <ul>
-        {results.map((result) => (
+        {shown.map((result) => (
           <li key={result.id}>{result.name}</li>
         ))}
       </ul>
@@ -367,19 +423,27 @@ const REVIEWED_STEPPER_FILE: FixtureFile = {
   path: 'src/shop/QuantityStepper.tsx',
   content: `import { useState } from 'react';
 
-export function QuantityStepper({ onAdd }: { onAdd: () => void }) {
+export function QuantityStepper({ onAdd }: { onAdd: (quantity: number) => void }) {
   const [count, setCount] = useState(1);
 
   return (
     <span>
-      <button type="button" onClick={() => setCount((value) => Math.max(1, value - 1))}>
+      <button
+        type="button"
+        aria-label="Decrease quantity"
+        onClick={() => setCount((value) => Math.max(1, value - 1))}
+      >
         -
       </button>
       {count}
-      <button type="button" onClick={() => setCount((value) => value + 1)}>
+      <button
+        type="button"
+        aria-label="Increase quantity"
+        onClick={() => setCount((value) => value + 1)}
+      >
         +
       </button>
-      <button type="button" onClick={onAdd}>
+      <button type="button" onClick={() => onAdd(count)}>
         Add to cart
       </button>
     </span>
@@ -392,7 +456,7 @@ const SEEDED_STEPPER_FILE: FixtureFile = {
   path: 'src/shop/QuantityStepper.tsx',
   content: `import { useState } from 'react';
 
-export function QuantityStepper({ onAdd }: { onAdd: () => void }) {
+export function QuantityStepper({ onAdd }: { onAdd: (quantity: number) => void }) {
   const [count, setCount] = useState(1);
 
   return (
@@ -400,7 +464,7 @@ export function QuantityStepper({ onAdd }: { onAdd: () => void }) {
       <div onClick={() => setCount((value) => Math.max(1, value - 1))}>-</div>
       {count}
       <div onClick={() => setCount((value) => value + 1)}>+</div>
-      <button type="button" onClick={onAdd}>
+      <button type="button" onClick={() => onAdd(count)}>
         Add to cart
       </button>
     </span>
@@ -755,7 +819,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'effects',
     entryId: 'clock-runs-faster',
     symptom:
-      'The "Live for" counter climbs faster each time the chat is opened again, and keeps ticking after the chat is closed.',
+      'Nothing shows on screen: each new chat starts again from 0, while the timers of the earlier visits keep running. Under StrictMode, in development, the two timers would make the counter climb by two a second.',
     cause:
       'The effect starts an interval but returns no cleanup, so every mount adds another timer and unmount leaves it running.',
     fix:
@@ -765,7 +829,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     id: 'stale-search-response',
     title: 'A slow search response overwrites a newer one',
     file: 'src/shop/SearchBox.tsx',
-    snippet: '.then((data: SearchResult[]) => setResults(data));',
+    snippet: '.then((data: unknown) => setResults(toSearchResults(data)))',
     category: 'async',
     entryId: 'old-results-appear',
     symptom:
@@ -783,24 +847,27 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'lists',
     entryId: 'typed-text-jumps-row',
     symptom:
-      'When a message is added at the top or the list is reordered, the draft text in a row can jump to a different message.',
+      'Nothing is wrong on screen today, because messages are only added at the end and a row keeps no state. Once messages can be deleted, reordered or inserted at the top, any state or focus inside a row would move to a different message.',
     cause:
-      'key={index} ties a row to its position, not to the message. When the order changes, React reuses the row and its state for a different message.',
+      'key={index} ties a row to its position, not to the message. When the order changes, React reuses the row, with whatever state it holds, for a different message.',
     fix:
       'Use the message id as the key (key={message.id}); identity is the message, not its place in the list.',
   },
   {
     id: 'div-button',
-    title: 'A div used as the plus button',
+    title:
+      'Divs used as the plus and minus buttons',
     file: 'src/shop/QuantityStepper.tsx',
-    snippet: '<div onClick={() => setCount((value) => value + 1)}>+</div>',
+    snippet:
+      '<div onClick',
     category: 'a11y',
     entryId: 'cant-reach-with-tab',
     symptom:
-      'A keyboard user cannot Tab to the plus control, and Enter or Space does nothing when it is focused.',
+      'A keyboard user cannot Tab to the plus or minus control, so there is no way to change the quantity without a mouse.',
     cause:
-      'A div has no button role, is not focusable and has no keyboard activation, so the quantity can only be raised with a mouse.',
-    fix: 'Use <button type="button"> for the control; semantic HTML supplies focus, role and keyboard behaviour.',
+      'A div has no button role, is not focusable and has no keyboard activation.',
+    fix:
+      'Use <button type="button"> for both controls; semantic HTML supplies focus, role and keyboard behaviour.',
   },
   {
     id: 'new-context-value',
@@ -810,9 +877,9 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'context',
     entryId: 'everything-rerenders-when-typing',
     symptom:
-      'Every message row re-renders on each keystroke in the chat draft, even though the messages did not change.',
+      'Nothing is visibly slow today: the provider renders only when the messages change or when App renders. The day it renders for another reason, every consumer of the chat context renders with it.',
     cause:
-      'The provider builds a new value object during render. React compares a context value by identity, so a new object means every consumer re-renders.',
+      'The provider builds a new value object during render. React compares a context value by identity, so a new object tells every consumer that the value changed, even when messages and send did not.',
     fix:
       'Keep the value stable with useMemo (and the callbacks with useCallback), or split the context so a consumer reads only what changes.',
   },
@@ -824,7 +891,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'typescript',
     entryId: 'ts-happy-app-crashes',
     symptom:
-      'The product page renders "undefined" for a missing field and only fails later, when the value is used.',
+      'A response with a missing field passes the type check, and the code that called loadProduct fails later, where the field is used. (No screen in this small code base calls it yet.)',
     cause:
       'data is unknown. The as Product assertion tells the checker to believe a shape that was never checked, so a wrong response passes the type check and breaks at runtime.',
     fix:
@@ -838,7 +905,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'security',
     entryId: 'script-runs-from-user-text',
     symptom:
-      'A message that contains HTML changes the page instead of showing the text; a script in the message runs.',
+      'A message that contains HTML changes the page instead of showing the text; markup such as an image with an onerror attribute runs script.',
     cause:
       'dangerouslySetInnerHTML writes user text into the DOM as markup. React does not sanitise it, so any HTML or script in the message is trusted.',
     fix:
@@ -866,7 +933,7 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'state',
     entryId: 'derived-value-out-of-sync',
     symptom:
-      'The total shows the previous amount for one paint after the cart changes, and a change that leaves the items equal can leave the total stale.',
+      'After the cart changes, React first renders and commits the previous total, then renders again with the new one.',
     cause:
       'The total is derived from items, but it is stored in state and synchronised by an effect. The first render after a cart change still has the old total.',
     fix:

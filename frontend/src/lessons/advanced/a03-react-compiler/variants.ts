@@ -15,7 +15,7 @@ export const goodGridVariant: Variant = {
   label: 'memoised by hand, compiler-style',
   kind: 'good',
   summary:
-    'Type in the filter: the grid re-renders but a row that stays on screen keeps its render count. memo, useCallback and useMemo do by hand what the compiler would insert automatically, and the panel shows the cache the compiler would build.',
+    'Type in the filter: the grid re-renders but a row that stays on screen keeps its render count. memo, useCallback and useMemo do by hand the kind of caching the compiler inserts automatically, and the panel sketches what it would cache.',
   Demo: HandMemoGrid,
   source: goodSource,
   highlights: [
@@ -24,16 +24,16 @@ export const goodGridVariant: Variant = {
       note: 'memo wraps the row component: React compares its new props with the previous ones and skips the render when they are equal',
     },
     {
-      lines: [91, 93],
+      lines: [96, 98],
       note: 'useCallback keeps one select function for the life of the grid, so the handler prop is the same reference on every render',
     },
     {
-      lines: [97, 103],
+      lines: [102, 108],
       note: 'useMemo recomputes the filtered array only when the filter changes; the row objects inside it come from the module, so their identity is stable',
     },
     {
-      lines: [134, 145],
-      note: 'the side panel that shows what the compiler would do: it caches values and JSX by the inputs they read, which is the same result as the hand-written memo',
+      lines: [139, 150],
+      note: 'the side panel sketches what the compiler would cache: values and JSX by the inputs they read, with one cache for the whole list of rows, not one per row',
     },
   ],
 };

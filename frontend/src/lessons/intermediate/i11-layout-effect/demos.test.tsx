@@ -55,8 +55,14 @@ it('the Good tooltip runs its measurement in a layout effect before the repositi
     name: 'The tooltip measures before the browser paints',
   });
 
-  const layoutRuns = effectsOnBus('TooltipBubble', true);
+    const layoutRuns = effectsOnBus('TooltipBubble', true);
   expect(layoutRuns.length).toBeGreaterThan(0);
+  // The first mount already places the tooltip: the measurement must not
+  // depend on a parent ref, which React has not attached at that moment.
+  expect(document.querySelector('[data-role="tooltip"]')?.getAttribute('data-placement')).toBe(
+    'below',
+  );
+
 
   const events = labBus.getEvents();
   const firstLayoutIndex = events.indexOf(layoutRuns[0]);
@@ -80,8 +86,12 @@ it('the measure-in-effect variant uses a plain effect run after the commit', asy
     name: 'The tooltip measures after the browser paints',
   });
 
+  // A passive effect runs after the commit, so the heading can be on screen
+  // before the effect has run: wait for the run line itself.
+  await waitFor(() =>
+    expect(effectsOnBus('TooltipBubble', false).length).toBeGreaterThan(0),
+  );
   const passiveRuns = effectsOnBus('TooltipBubble', false);
-  expect(passiveRuns.length).toBeGreaterThan(0);
 
   const events = labBus.getEvents();
   const firstRunIndex = events.indexOf(passiveRuns[0]);

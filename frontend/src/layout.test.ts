@@ -12,7 +12,9 @@
 
 import { expect, it } from 'vitest';
 import engineCssRaw from './engine/engine.css?raw';
+import fieldguideCssRaw from './fieldguide/fieldguide.css?raw';
 import indexCssRaw from './index.css?raw';
+import panelsCssRaw from './panels/panels.css?raw';
 
 // Node built-ins are not a frontend dependency, so `@types/node` is absent.
 // Load fs through the running Node (the repo requires Node 24) instead of a
@@ -35,6 +37,7 @@ function cssText(raw: string, fileUrl: string): string {
 
 const indexCss = cssText(indexCssRaw, './index.css');
 const engineCss = cssText(engineCssRaw, './engine/engine.css');
+const panelsCss = cssText(panelsCssRaw, './panels/panels.css');
 
 // The body of a rule, matched from its selector to the first closing brace
 // (these rules have no nested blocks).
@@ -98,6 +101,15 @@ it('wraps long code lines instead of scrolling sideways', () => {
   expect(content).toMatch(/flex:\s*1 1 0(?:%|;)/);
 });
 
+it('wraps long links in a how-to-confirm step', () => {
+  const css = cssText(fieldguideCssRaw, './fieldguide/fieldguide.css');
+  expect(blockFor(css, '.entry-confirm')).toMatch(/overflow-wrap:\s*anywhere/);
+});
+
+it('wraps the long source links of a lesson', () => {
+  expect(blockFor(engineCss, '.version-sources')).toMatch(/overflow-wrap:\s*anywhere/);
+});
+
 it('puts the highlight note on its own row under its line', () => {
   expect(blockFor(engineCss, '.code-line')).toMatch(/flex-wrap:\s*wrap/);
 
@@ -106,4 +118,9 @@ it('puts the highlight note on its own row under its line', () => {
   expect(note).toMatch(/order:\s*1/);
   expect(note).toMatch(/flex:\s*0 0 100%/);
   expect(note).toMatch(/padding-left:\s*calc\(2\.5rem \+ 0\.75rem\)/);
+});
+
+it('keeps long demo code inside the demo column', () => {
+  expect(blockFor(panelsCss, '.demo-stage')).toMatch(/min-width:\s*0;/);
+  expect(blockFor(panelsCss, '.demo-canvas pre')).toMatch(/white-space:\s*pre-wrap;/);
 });

@@ -596,9 +596,10 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
   expect(legacyRootEntry?.versions?.newIn19).toBe(true);
 });
 
-it('links the r05 review lesson from the four entries its checklist demonstrates', () => {
+it('links the r05 review lesson from the five entries its checklist demonstrates', () => {
   for (const id of [
     'late-update-after-unmount',
+    'old-results-appear',
     'typed-text-jumps-row',
     'cant-reach-with-tab',
     'ts-happy-app-crashes',

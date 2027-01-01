@@ -12,19 +12,19 @@ const drills: Drill[] = [
   return (
     <SettingsContext.Provider value={{ theme: 'dark', name }}>
       <NameInput value={name} onChange={setName} />
-      <DeepTree />
+      <ThemePanel />
     </SettingsContext.Provider>
   );
 }`,
-    question: 'Why does every consumer re-render on each keystroke?',
+    question: 'ThemePanel is wrapped in memo and reads only theme from the context. Why does it still render on each keystroke?',
     choices: [
       'Context always re-renders every consumer on every render of the app.',
-      'The provider receives a new object for `value` on each render, so Object.is sees a new value; memoize it.',
-      'DeepTree ignores the context value.',
+      'The provider gets a new `value` object on every keystroke, so every consumer renders; keep `name` in a separate context from `theme`.',
+      'memo stops working for any component that sits below a provider.',
       'setName must be called inside an effect.',
     ],
     answer: 1,
-    why: 'The value prop is a fresh object each render, so all consumers see a change even when theme and name are the same. Memoize the value with useMemo, and split unrelated values into separate providers.',
+    why: 'memo compares props only; a changed context value still renders its consumers. The value is a fresh object each render, and here it really changes because it carries name, so useMemo alone would not help. Split the values into separate contexts.',
   },
   {
     id: 'context-default-value',

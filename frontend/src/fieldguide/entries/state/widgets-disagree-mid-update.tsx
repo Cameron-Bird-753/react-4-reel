@@ -18,7 +18,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'Each widget copies the shared store into its own state, and the copy is written in an effect after the commit. The widgets’ effects land at different times (one waits for a slow chart), so a commit can contain a new value from one widget and an old value from the other. React has no reason to compare those separate state values with the store before it paints.',
+        'Each widget subscribes to the shared store in an effect and copies each value into its own state. The copies land at different times (one waits for a slow chart), so a commit can contain a new value from one widget and an old value from the other. React has no reason to compare those separate state values with the store before it paints.',
       howToConfirm: [
         {
           tool: 'This entry’s demo and its commit log',
@@ -33,7 +33,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'In React DevTools > Components, select each widget: the copy variant gives each one its own jobsPerMinute state, while the Good variant shows the external-store subscription and no local copy.',
             'Read the Timeline in order: the store update is followed by one widget’s state copy, a commit with the old number next to a new one, the second widget’s copy, and a commit where both agree.',
-            'Compare with the Good variant: both widgets re-render from the same snapshot in one commit, so the Timeline has one commit per store update.',
+            'Compare with the Good variant: both widgets re-render from the same snapshot in the same commit (the extra commits after it are the commit log updating itself).',
           ],
         },
       ],

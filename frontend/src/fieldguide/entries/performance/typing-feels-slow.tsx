@@ -14,7 +14,7 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'typing-feels-slow',
   symptom:
-    'Typing in a filter or search box feels slow: the characters appear late or in bursts, the cursor lags behind the keyboard, and a Profiler commit or a Performance-panel long task contains the expensive list that the filter feeds. In the worst case a character appears only after two keystrokes have been delivered.',
+    'Typing in a filter or search box feels slow: the characters appear late or in bursts, the cursor lags behind the keyboard, and a Profiler commit or a Performance-panel long task contains the expensive list that the filter feeds. In the worst case typed letters go missing.',
   plainSymptom: 'Typing feels slow',
   category: 'performance',
   causes: [
@@ -26,13 +26,13 @@ const entry: FieldGuideEntry = {
           tool: 'the input delay meter (lesson a05)',
           steps: [
             'Open the a05 Good filter, type a few characters and read the delay meter: it stays near zero while the chart list dims and catches up.',
-            'Switch to the Bad "the blocking filter" variant and type the same characters: the meter shows a large delay, and the text in the box appears only after the chart work.',
+            'Switch to the Bad "the blocking filter" variant and type the same characters: the meter reads tens of milliseconds (about one chart build) on every keystroke, and the text in the box appears only after the chart work.',
           ],
         },
         {
           tool: 'React DevTools Profiler',
           steps: [
-            'Record one keystroke in the Bad variant and open the commit: a single long render contains both the input and the list.',
+            'Record one keystroke in the Bad variant and open the first commit: one long render contains both the input and the list. A second long commit follows for the delay meter.',
             'Compare with the Good variant: the urgent commit is short and contains the input, and the list arrives in a separate background commit.',
           ],
         },
@@ -47,12 +47,12 @@ const entry: FieldGuideEntry = {
     },
     {
       cause:
-        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits and several keystrokes may arrive together.',
+        'The input\'s own state is updated inside startTransition or the input is fed useDeferredValue(text). The character is then part of the work that is allowed to wait, so the controlled input keeps the old string until the transition commits. A key pressed in that gap is added to the old text, and earlier letters are lost.',
       howToConfirm: [
         {
           tool: 'the demo on screen (lesson a05)',
           steps: [
-            'In the Bad "transition for the input" variant, type quickly: "Keystrokes delivered" moves at once while "Text in the box" stays behind, and the status line says "Input updating...".',
+            'In the Bad "transition for the input" variant, press two or three keys almost at once: "Keystrokes delivered" counts every key while "Text in the box" loses letters, and the status line says "Input updating..." while it waits.',
             'Compare with the Good variant, where the same keystrokes appear in the box immediately.',
           ],
         },

@@ -41,7 +41,7 @@ export const promiseInRenderVariant: Variant = {
   label: 'a new promise on every render',
   kind: 'bad',
   summary:
-    'The loading line keeps coming back: every render creates a new promise, so React suspends on new work and each retry starts the request again. The module-level guard stops the loop after ten requests and shows how many were started.',
+    'The loading line stays up: every render creates a new promise, so React suspends on new work and each retry starts the request again. The module-level guard stops the loop after ten requests and shows how many were started.',
   Demo: PromiseInRender,
   source: promiseInRenderSource,
   highlights: [

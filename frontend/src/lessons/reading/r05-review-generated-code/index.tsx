@@ -22,9 +22,9 @@ function Plain() {
       <p>
         Code written by an AI tool looks like that recipe. The names are sensible, the
         comments are helpful and the formatting is neat. None of that proves the code is
-        right. A component can look finished and still forget to stop a request, use a
-        list position as a name, put a click on something that is not a button, or believe
-        data has a shape it does not have.
+        right. A component can look finished and still forget to stop a request, show an old
+        answer or hide a failed one, use a list position as a name, put a click on something
+        that is not a button, or believe data has a shape it does not have.
       </p>
       <p>
         So reviewing generated code means reading it the way you read any component, then
@@ -37,7 +37,7 @@ function Plain() {
       <p>
         The Good demo applies the checklist to a clean SearchPanel; every row ticks and
         gives its reason. The Bad demo shows a SearchPanel that looks just as finished but
-        hides four bugs. Click &quot;Run review&quot; and the checklist shows the four
+        hides five bugs. Click &quot;Run review&quot; and the checklist shows the five
         findings; each one links to the Field Guide entry that explains how to confirm and
         fix it.
       </p>
@@ -72,8 +72,8 @@ function Technical() {
         The review is only as good as the evidence behind each answer. &quot;Looks
         fine&quot; is not a category answer; &quot;the cleanup aborts the request and sets
         the ignore flag&quot; is. The Bad demo gives the same confident-looking component
-        four answers the reviewer must not accept: an effect with no cleanup,{' '}
-        <code>key={'{index}'}</code> on the result rows, a <code>div</code> used as the
+        five answers the reviewer must not accept: an effect with no cleanup, old and
+        failed answers that nothing handles, <code>key={'{index}'}</code> on the result rows, a <code>div</code> used as the
         add button, and <code>data as Product[]</code> on an untyped response. Each
         finding names its category and links the Field Guide entry for that bug.
       </p>
@@ -120,8 +120,8 @@ function WhatBreaks() {
       <p>
         Select &quot;Bad: plausible but wrong&quot;. The viewer shows a generated
         SearchPanel with sensible names and helpful comments. Click &quot;Run
-        review&quot; and the checklist marks four of its seven categories as findings;
-        the Findings list names all four and each links its Field Guide entry. The
+        review&quot; and the checklist marks five of its seven categories as findings;
+        the Findings list names all five and each links its Field Guide entry. The
         remaining categories pass, which is what makes the Bad component plausible: most
         of it really is fine.
       </p>
@@ -129,12 +129,23 @@ function WhatBreaks() {
       <p>
         The search effect calls <code>fetch</code> and returns nothing. When the query
         changes or the panel unmounts, the request keeps running and its{' '}
-        <code>setResults</code> can still write an old answer. In the panels this is the
-        pending request in Leaks and an effect run in the Timeline with no cleanup line
-        before the next one. The fix is the Good variant&apos;s cleanup:{' '}
+        <code>setResults</code> can still write an old answer. The SearchPanel is text
+        that does not run, so the panels show nothing of this: the evidence is the missing{' '}
+        <code>return</code> in the effect. The fix is the Good variant&apos;s cleanup:{' '}
         <code>ignore</code> plus <code>AbortController.abort()</code>.
       </p>
-      <h4>Finding 2: the rows use index keys</h4>
+      <h4>Finding 2: old, failed and cleared searches</h4>
+      <p>
+        Type &quot;l&quot; and then &quot;la&quot;: if the answer for &quot;l&quot; arrives
+        last, it replaces the results for &quot;la&quot;. The code also never checks{' '}
+        <code>response.ok</code> and has no <code>.catch</code>, so an error answer goes
+        into <code>results</code> (an error object there makes <code>results.map</code>{' '}
+        throw and the panel disappears) and a failed request shows no message. Clearing the box
+        returns early, so the old results stay listed. The fix is what the Good variant
+        does: ignore outdated answers, empty the list for an empty query and show an error
+        state.
+      </p>
+      <h4>Finding 3: the rows use index keys</h4>
       <p>
         The results are rendered with <code>key={'{index}'}</code>. Index keys identify a
         row by its position, so after a new query changes the order the DOM row stays at
@@ -143,7 +154,7 @@ function WhatBreaks() {
         the product. The fix is <code>key={'{product.id}'}</code>, as the Good variant
         uses.
       </p>
-      <h4>Finding 3: Add to cart is a div</h4>
+      <h4>Finding 4: Add to cart is a div</h4>
       <p>
         The add control is a <code>div</code> with <code>onClick</code>. A mouse can click
         it, but it has no button role, no tab stop and no Enter or Space handling, so a
@@ -151,7 +162,7 @@ function WhatBreaks() {
         <code>&lt;button type=&quot;button&quot;&gt;</code>, which the browser makes
         focusable and operable for free.
       </p>
-      <h4>Finding 4: the API data is asserted</h4>
+      <h4>Finding 5: the API data is asserted</h4>
       <p>
         The response goes through <code>response.json()</code>, whose value is untyped,
         and then <code>data as Product[]</code> tells the checker to treat it as a product
@@ -163,8 +174,9 @@ function WhatBreaks() {
       <p>
         The Good variant answers the same seven questions with evidence instead of
         confidence: it owns the query and results, aborts and ignores the request, keys by
-        product id, uses a real button, and keeps the search helper&apos;s return type
-        honest. The lesson is not that generated code is bad; it is that a review needs
+        product id, uses a real button, and relies on the <code>searchProducts</code>{' '}
+        helper (not shown) to check <code>response.ok</code> and the shape of the data,
+        which a real review would open and confirm. The lesson is not that generated code is bad; it is that a review needs
         questions, not impressions.
       </p>
     </div>
@@ -177,9 +189,9 @@ export const r05Lesson: Lesson = {
   lab: 'shop',
   title: 'Reviewing AI-generated React code',
   plainGoal:
-    'Review a generated React component with a checklist built from the Field Guide categories, so plausible code cannot hide a missing cleanup, index keys, a div button or a type assertion.',
+    'Review a generated React component with a checklist built from the Field Guide categories, so plausible code cannot hide a missing cleanup, an unhandled old or failed answer, index keys, a div button or a type assertion.',
   variants: r05Variants,
-  controls: ['mount', 'strict', 'slowNetwork'],
+  controls: ['mount', 'strict'],
   Plain,
   Technical,
   whatBreaks: WhatBreaks,
@@ -193,11 +205,11 @@ export const r05Lesson: Lesson = {
       ],
     },
     {
-      tool: 'The panels (Leaks, Timeline) while using the Bad demo',
+      tool: 'Run the component in a project of your own',
       steps: [
-        'Read the missing cleanup in the Bad source, then watch what the same effect does when the component runs: the Leaks panel keeps the pending request, and the Timeline shows an effect run with no cleanup before the next run or the unmount.',
-        'For the index-key finding, watch the DOM panel after a new query: rows are reused by position, so a row can keep its node while the product inside it changes.',
-        'Use the panels to confirm a checklist answer, then write the finding with the category, the evidence and the Field Guide entry that explains the fix.',
+        'The SearchPanel in this lesson is text, so the panels here show only the review page. To watch the bugs, put the component in a running project whose search answers slowly.',
+        'Type quickly and watch the Network panel: the earlier requests still finish. If one finishes last, the list shows results for text that is no longer in the box.',
+        'Put a console.log in the effect cleanup you add and check that it runs before each new search. Then write each finding with its category, the evidence and the Field Guide entry.',
       ],
     },
   ],
@@ -213,7 +225,7 @@ export const r05Lesson: Lesson = {
     .then((data) => setResults(data as Product[]));
 }, [query]);`,
       question:
-        'Which two checklist categories find the bugs in this effect, and what is the evidence?',
+        'Which choice names two checklist categories that find bugs in this effect, with the right evidence?',
       choices: [
         'Effects and cleanup (the effect returns no cleanup, so a late response can still write state) and types (as Product[] asserts a shape the runtime never checked)',
         'Keys and accessibility (the results need index keys and a button)',
@@ -249,6 +261,7 @@ export const r05Lesson: Lesson = {
   concepts: ['ownership', 'effects-sync', 'async-order', 'semantic-dom'],
   pitfalls: [
     'late-update-after-unmount',
+    'old-results-appear',
     'typed-text-jumps-row',
     'cant-reach-with-tab',
     'ts-happy-app-crashes',

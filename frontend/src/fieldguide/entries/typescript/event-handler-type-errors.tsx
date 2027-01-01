@@ -34,16 +34,16 @@ const entry: FieldGuideEntry = {
           ],
         },
       ],
-      fix: 'Use the event type that matches the element: ChangeEvent<HTMLInputElement> for an input change, MouseEvent<HTMLButtonElement> for a button click, FormEvent<HTMLFormElement> for a form submit. Prefer letting TypeScript infer the parameter from the JSX handler prop, and read the type only when the handler is passed to something untyped.',
+      fix: 'Use the event type that matches the element: ChangeEvent<HTMLInputElement> for an input change, MouseEvent<HTMLButtonElement> for a button click, SubmitEvent<HTMLFormElement> for a form submit (React 19 types mark the older FormEvent as deprecated; React 18 types only have FormEvent). Prefer letting TypeScript infer the parameter from the JSX handler prop, and read the type only when the handler is passed to something untyped.',
     },
     {
       cause:
-        'The handler reads event.target when it means the element the handler is attached to. target is typed as the element that started the event and can be a child (or EventTarget), while currentTarget is always the element the handler is on; reading a value from target makes the checker complain or, worse, reads a different element at runtime.',
+        'The handler reads event.target when it means the element the handler is attached to. target is the element that started the event, which can be a child, so on a click it is typed only as EventTarget, while currentTarget is always the element the handler is on; reading a value from target makes the checker complain or, worse, reads a different element at runtime.',
       howToConfirm: [
         {
           tool: 'Editor hover',
           steps: [
-            'Hover event.target and event.currentTarget in the handler: target is widened to EventTarget or a union including child elements, currentTarget is the element the handler is attached to.',
+            'Hover event.target and event.currentTarget in a click handler: target is only an EventTarget, currentTarget is the element the handler is attached to. (In a change handler on an input, React types both as the input.)',
             'Read the error at event.target.value: the checker says the property does not exist on the target type.',
             'Change target to currentTarget and hover again: the type is the input or button the handler is on, and value is typed.',
           ],
@@ -61,7 +61,7 @@ const entry: FieldGuideEntry = {
   ],
   concepts: ['data-flow'],
   lessons: ['r03'],
-  learnMore: `I am learning React (reading level). Explain React event handler types: ChangeEvent, MouseEvent, FormEvent, event.target and event.currentTarget. I understand function components, props, state and basic TypeScript annotations.
+  learnMore: `I am learning React (reading level). Explain React event handler types: ChangeEvent, MouseEvent, SubmitEvent, event.target and event.currentTarget. I understand function components, props, state and basic TypeScript annotations.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).
 3. Show how I would find the problem with browser DevTools or React DevTools.

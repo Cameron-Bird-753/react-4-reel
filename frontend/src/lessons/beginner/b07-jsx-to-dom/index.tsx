@@ -109,8 +109,8 @@ function WhatBreaks() {
         Clicking &quot;Show counter&quot; does not show the counter. That first click
         changes how many hooks the parent calls, and React throws:{' '}
         <code>Rendered more hooks than during the previous render.</code> The demo&apos;s
-        error boundary catches the error and shows its message, and the Console prints the
-        same message with the component stack. The page itself stays up.
+        error boundary catches the error and shows its message, and the Console prints it
+        with a line that names the component, ToggleAndCounter. The page itself stays up.
       </p>
       <p>
         Why: the parent writes <code>{`Counter({ label: 'Cups' })`}</code> instead of{' '}
@@ -143,7 +143,7 @@ export const b07Lesson: Lesson = {
       tool: 'Console warnings',
       steps: [
         'Open the Console, switch to the Bad "component called as a function" variant and click "Show counter".',
-        'The red line reads "Rendered more hooks than during the previous render." and the component stack under it names the parent whose hook list changed; read the stack from the top and stop at the first frame in your own file.',
+        'The red line reads "Rendered more hooks than during the previous render." and the line further down the same message, "The above error occurred in the <ToggleAndCounter> component.", names the parent whose hook list changed; open that component and look for a hook, or a function that calls hooks, that does not run on every render.',
         'Switch to the Good variant: the Console stays quiet, because each Counter is a separate component with a stable list of hooks.',
         'In development React also warns when a DOM element is given class instead of className; the demos use className, so that warning is absent here.',
       ],
@@ -215,7 +215,7 @@ export const b07Lesson: Lesson = {
   // called-as-a-function Bad variant.
   troubleshooting: {
     locate:
-      'The error appears right after the "Show counter" toggle, and the Console component stack names the parent (ToggleAndCounter), not the Counter function. React DevTools > Components shows no Counter component under the parent, so the counter never got an instance of its own.',
+      'The error appears right after the "Show counter" toggle, and the Console line "The above error occurred in the <ToggleAndCounter> component" names the parent, not the Counter function. React DevTools > Components shows no Counter component under the parent, so the counter never got an instance of its own.',
     inspect:
       'In the Components tree, select the parent before the toggle: its Hooks panel lists one state hook. After the click the error boundary has replaced it, so read the Console: the hook-order warning shows one useState in the previous render and two in the next, and the error reads "Rendered more hooks than during the previous render" and names ToggleAndCounter.',
     prevent:

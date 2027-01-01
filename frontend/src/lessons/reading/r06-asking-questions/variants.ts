@@ -13,13 +13,13 @@ export const goodQuestionBuilderVariant: Variant = {
   label: 'question builder',
   kind: 'good',
   summary:
-    'A form with the seven troubleshooting steps. Fill in what you saw and the demo builds one question, in the order a helper reads it, that contains the expected result, the steps to reproduce and the values you found. The copy button falls back to selecting the text when the clipboard is unavailable.',
+    'A form with seven fields taken from the troubleshooting steps. Fill in what you saw and the demo builds one question, in the order a helper reads it, that contains the expected result, the steps to reproduce and the values you found. The copy button falls back to selecting the text when the clipboard is unavailable.',
   Demo: QuestionBuilder,
   source: goodSource,
   highlights: [
     {
       lines: [25, 61],
-      note: 'the seven troubleshooting steps, one field each, in the order the method uses',
+      note: 'seven fields from the troubleshooting steps, in the order the method uses',
     },
     {
       lines: [77, 87],
@@ -27,7 +27,7 @@ export const goodQuestionBuilderVariant: Variant = {
     },
     {
       lines: [121, 140],
-      note: 'the form: one named field per step, submitted through buildQuestion',
+      note: 'the form: seven named fields, submitted through buildQuestion',
     },
     {
       lines: [142, 162],
@@ -51,7 +51,7 @@ export const vagueQuestionVariant: Variant = {
     },
     {
       lines: [14, 22],
-      note: 'the questions a helper has to ask back, one per missing troubleshooting step',
+      note: 'the questions a helper has to ask back, one per field of the Good form',
     },
     {
       lines: [36, 49],

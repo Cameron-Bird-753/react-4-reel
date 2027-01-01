@@ -27,11 +27,11 @@ export const goodDashboardVariant: Variant = {
       note: 'the urgent filter value drives the input and a deferred copy drives the grid, so a keystroke commits before the list work',
     },
     {
-      lines: [202, 212],
-      note: 'every feed widget reads the one store with useSyncExternalStore, so a commit shows one value',
+      lines: [201, 209],
+      note: 'the live feed is one store read with useSyncExternalStore, so a commit shows one version of it',
     },
     {
-      lines: [380, 400],
+      lines: [388, 406],
       note: 'the settings overlay is a real dialog: role, aria-modal, a label, focus moved in and returned, and useId for each label/input pair',
     },
   ],
@@ -42,25 +42,25 @@ export const seededBugsVariant: Variant = {
   label: 'the dashboard with eight seeded bugs',
   kind: 'bad',
   summary:
-    'The dashboard before the review, with eight seeded bugs on screen: memo rows with new props, a blocking filter, a promise created in render, an optimistic name with no rollback, feed widgets copying the store in an effect, a dialog-shaped div, two fields sharing one id, and an effect that sends twice under StrictMode.',
+    'The dashboard before the review, with eight seeded bugs on screen: memo rows with new props, a filter that renders the grid in the urgent update, a promise created in render, an optimistic name with no rollback, feed widgets copying the store in an effect, a dialog-shaped div, two fields sharing one id, and an effect that sends twice under StrictMode.',
   needsStrictMode: true,
   Demo: SeededDashboardBugs,
   source: seededBugsSource,
   highlights: [
     {
-      lines: [60, 90],
+      lines: [358, 369],
       note: 'bug 1 (a02): memo rows receive a new style object and a new handler on every parent render, so memo cannot skip them',
     },
     {
-      lines: [270, 282],
-      note: 'bug 2 (a05): the grid is rebuilt during the keystroke, with no deferred value, so the input waits for the grid',
+      lines: [268, 276],
+      note: 'bug 2 (a05): the grid is rebuilt during the keystroke, with no deferred value, so the input waits for the grid (too briefly to feel with eight rows)',
     },
     {
       lines: [199, 225],
       note: 'bug 3 (a06): every render creates a new promise for use, so each retry starts the request again; the guard stops it after ten',
     },
     {
-      lines: [288, 315],
+      lines: [282, 308],
       note: 'bug 4 (a07): the handler writes the optimistic name and the catch block never puts the last saved name back',
     },
     {
@@ -69,10 +69,14 @@ export const seededBugsVariant: Variant = {
     },
     {
       lines: [236, 247],
-      note: 'bugs 6 and 7 (a09, a10): the overlay is a plain div with no dialog semantics, and both field copies hard-code id="widget-name"',
+      note: 'bug 7 (a10): both field copies hard-code id="widget-name"',
     },
     {
-      lines: [258, 268],
+      lines: [412, 432],
+      note: 'bug 6 (a09): the overlay is a plain div with no dialog role, name or focus handling',
+    },
+    {
+      lines: [258, 266],
       note: 'bug 8 (a11): the analytics effect sends on every setup and keeps no record, so StrictMode\'s second setup sends again',
     },
   ],

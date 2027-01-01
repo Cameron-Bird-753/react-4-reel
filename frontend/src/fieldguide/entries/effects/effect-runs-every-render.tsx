@@ -43,7 +43,7 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Timeline',
           steps: [
-            'Watch the effect run line while changing nothing: it keeps saying "(deps changed: 0)" even though the step value did not change.',
+            'Make the component render without changing the step: the effect run line still says "(deps changed: 0)".',
             'Count the lines after one interaction: if each render adds another effect run line, the dependency is being rebuilt in render.',
           ],
         },

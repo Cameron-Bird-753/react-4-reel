@@ -23,7 +23,7 @@ class Boundary extends Component<{ children?: ReactNode }, { message: string }> 
         <div role="alert">
           <h4>Error boundary</h4>
           <p>{this.state.message}</p>
-          <p>Check the Console for the component stack.</p>
+          <p>Check the Console: it names the removed element.</p>
         </div>
       );
     }

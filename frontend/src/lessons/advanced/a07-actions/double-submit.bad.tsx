@@ -5,7 +5,7 @@
 // fast clicks start two saves. The demo counts the requests it started so the
 // learner can see the duplicate. Typed TypeScript: typed state and events, no
 // `any`.
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from '@lab/react';
 import { fakeApi } from '../../../lab/services';
 
@@ -19,7 +19,7 @@ export function DoubleSubmit() {
   const [draftName, setDraftName] = useState(WIDGET_NAME);
   const [requests, setRequests] = useState(0);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextName =
       String(new FormData(event.currentTarget).get('widgetName') ?? '').trim() ||
@@ -44,8 +44,8 @@ export function DoubleSubmit() {
       <p>
         Click &quot;Save name&quot; twice quickly. Nothing on the form says the
         first save is still running, so the second click starts a second
-        request. The counter below shows both requests; the Network panel shows
-        the same save twice.
+        request. The counter below shows both requests; the State &amp; leaks tab
+        lists both while they are pending.
       </p>
 
       <p>{`Widget name: ${name}`}</p>

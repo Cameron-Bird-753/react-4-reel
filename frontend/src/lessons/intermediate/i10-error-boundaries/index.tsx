@@ -54,8 +54,8 @@ function Technical() {
       </p>
       <p>
         A <Term id="render-error">render error</Term> is an error thrown while
-        React calculates the next UI. That is the only kind of error a boundary
-        sees. An <Term id="event-handler-error">event-handler error</Term> is
+        React calculates the next UI. A boundary sees errors thrown there, and
+        in the lifecycle methods and effects React runs for that UI. An <Term id="event-handler-error">event-handler error</Term> is
         thrown later, when the user clicks: the click is not part of a render,
         so the boundary&apos;s catch never applies and the error reaches the
         browser&apos;s window. The Bad boundary-misses-handler demo shows
@@ -81,13 +81,13 @@ function Technical() {
 function WhatBreaks() {
   return (
     <div>
-      <h3>Bad: one boundary for every widget</h3>
+      <h3>Bad: one boundary for everything</h3>
       <p>
         Select &quot;Bad: one boundary for everything&quot; and click
         &quot;Break the reactions widget&quot;. The room header, the reactions
         and the members disappear at once and one fallback replaces them; the
-        Console shows the error and a component stack that goes through the
-        single boundary.
+        Console shows the error and names the single boundary, PanelBoundary,
+        as the one React used.
       </p>
       <p>
         Why: React does not restart the one widget that threw. It unwinds to
@@ -105,9 +105,9 @@ function WhatBreaks() {
       </p>
       <p>
         Why: the throw happens in <code>onClick</code>, after React has
-        rendered and committed the screen. A boundary only catches errors
-        thrown while React is rendering its subtree, so this one travels past
-        it to the browser&apos;s window. The demo&apos;s window error listener
+        rendered and committed the screen. A boundary catches errors thrown
+        while React renders its subtree or runs its effects, not in event
+        handlers, so this one travels past it to the browser&apos;s window. The demo&apos;s window error listener
         catches it there and calls <code>preventDefault</code>; the handler
         itself needs a <code>try/catch</code>, as the Good composer shows.
       </p>
@@ -138,18 +138,18 @@ export const i10Lesson: Lesson = {
   whatBreaks: WhatBreaks,
   spotIt: [
     {
-      tool: 'Console error with component stack',
+      tool: 'Console error: which component threw',
       steps: [
-        'Reproduce the error and read the Console: React prints the message, then "The above error occurred in the <...> component:" and a component stack.',
-        'Follow the stack from the component that threw up to the nearest error boundary. Everything between the two is the subtree that the fallback replaces.',
-        'In the Good variant that interval is one widget; in the Bad one-boundary-for-all variant it is the whole panel, which is why every widget disappears.',
+        'Reproduce the error and read the Console: React 19 prints the error, then "The above error occurred in the <FragileReactions> component." and a sentence naming the boundary it used.',
+        'Start at the component that threw and walk up the tree (in the source or in React DevTools) to the boundary the message names. Everything inside that boundary is replaced by the fallback.',
+        'In the Good variant that part is one widget; in the Bad one-boundary-for-all variant it is the whole panel, which is why every widget disappears.',
       ],
     },
     {
       tool: 'React DevTools: the boundary in the tree',
       steps: [
-        'Open React DevTools > Components and pick the widget that broke, then walk up its ancestors until you meet an ErrorBoundary component.',
-        'Select the boundary and read its state: it holds the error message that the fallback renders. In the Good demo each widget has its own ErrorBoundary; in the Bad demo all widgets share one.',
+        'Open React DevTools > Components and find the boundary: WidgetBoundary in the Good demo, PanelBoundary in the Bad one. The widget that broke is no longer under it; the fallback is there instead.',
+        'Select the boundary and read its state: it holds the error message that the fallback renders. In the Good demo each widget has its own WidgetBoundary; in the Bad demo all widgets share one PanelBoundary.',
         'Click "Try again" in the Good demo and watch the boundary state clear and the widget mount again in the Components tree.',
       ],
     },
@@ -157,8 +157,8 @@ export const i10Lesson: Lesson = {
   versions: {
     same: 'Error boundaries are class components in both React 18 and 19: a component with static getDerivedStateFromError (and optionally componentDidCatch) catches errors thrown by its descendants during render, in a lifecycle method or in a constructor, and renders a fallback. An error thrown in an event handler or in async work escapes the boundary in both versions; handlers need their own try/catch.',
     changed: {
-      r18: 'In development, a render error caught by an error boundary is logged twice: React logs it once, then re-throws it so the browser reports it too, and the Console shows a second entry with the browser stack.',
-      r19: 'React 19 logs the caught error once in development, and createRoot accepts onCaughtError and onUncaughtError callbacks so an application can report an error caught by a boundary and one that no boundary caught.',
+      r18: 'In development, React 18 shows a render error caught by a boundary several times: the browser reports it as an uncaught error (twice, because React tries the render again), and then React logs "The above error occurred in the ... component" with a component stack.',
+      r19: 'React 19 logs one console.error for the caught error, and createRoot accepts onCaughtError and onUncaughtError callbacks so an application can report an error caught by a boundary and one that no boundary caught.',
       note: 'The boundary class and getDerivedStateFromError work the same in both versions; only the development logging and the root error callbacks changed. Verify the details on the linked page before relying on them.',
     },
     source: 'https://react.dev/blog/2024/12/05/react-19#error-handling',
@@ -209,7 +209,7 @@ export const i10Lesson: Lesson = {
   ],
   learnMore: `I am learning React (intermediate level). Explain error boundaries and what they do not catch. I understand components, props, state, rendering, effects and event handlers.
 1. Explain it in plain language first, then technically.
-2. Show a correct example and 2 common wrong versions (one boundary around every widget, and a boundary expected to catch a click-handler error), and what goes wrong in each (what the user would see, and why).
+2. Show a correct example and 2 common wrong versions (one boundary around all the widgets together, and a boundary expected to catch a click-handler error), and what goes wrong in each (what the user would see, and why).
 3. Show how I would find the problem with browser DevTools or React DevTools.
 4. Note anything that differs between React 18 and 19.
 5. Give me a short code snippet to review with a hidden bug, and wait for my answer.`,
@@ -220,7 +220,7 @@ export const i10Lesson: Lesson = {
     describe:
       'Describe: name the widget you expected to see and the exact action that broke it. In the Bad one-boundary-for-all demo, click "Break the reactions widget": expected one fallback in place of the reactions, actual a fallback where the header, the reactions and the members used to be. Say which widget threw and which parts vanished with it.',
     locate:
-      'Locate: in React DevTools > Components pick a widget that disappeared; the tree shows the ErrorBoundary that replaced it, and the Console component stack names the component that threw. If no boundary appears in the tree, the error reached the root and blanked the page instead.',
+      'Locate: the Console message names the component that threw and the boundary React used; in React DevTools > Components that boundary holds the fallback where the widgets used to be. If no boundary could catch the error, React removes the whole tree and the page goes blank instead.',
     prevent:
       'Prevent: wrap independent widgets in their own boundary with a fallback and a Try again reset, and catch errors that happen outside render (click handlers, promises, timers) where they happen. Add a test that breaks one widget and asserts the other widgets still render.',
   },

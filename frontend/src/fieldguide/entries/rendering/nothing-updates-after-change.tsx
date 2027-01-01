@@ -24,7 +24,7 @@ const entry: FieldGuideEntry = {
           tool: "this entry's demo and the Timeline",
           steps: [
             'Select "Bad: mutate the array", type a todo and click "Add todo": the list on screen does not change.',
-            'Read the Timeline for that click: there is no render line, only the setState line whose from and to are the same array.',
+            'Read the Timeline for that click: the setState line shows the same array as from and to. Render and commit lines may follow, but nothing on screen changes.',
             'Click "Force a render": an unrelated state change renders the mutated array, and the item appears, which shows the data was changed without a render.',
           ],
         },

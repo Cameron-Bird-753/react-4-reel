@@ -34,8 +34,7 @@ function Plain() {
         The Good dashboard puts each widget group in its own wrapper, so the
         slow group waits on its own. The first Bad demo asks for a fresh answer
         on every single try, so the wrapper never gets a stable result and the
-        loading line keeps coming back; a guard stops the loop after ten
-        requests. The second Bad demo puts one wrapper around the whole wall, so
+        loading line stays up; a guard stops the loop after ten requests. The second Bad demo puts one wrapper around the whole wall, so
         the slowest widget hides every other widget until it arrives.
       </p>
     </div>
@@ -80,7 +79,7 @@ function Technical() {
         module level and stops after ten requests.
       </p>
       <p>
-        React 18 and React 19 share the boundary and the lazy rules; the visible
+        React 18 and React 19 share the boundary and the lazy rules; the main
         difference is where the promise comes from. In React 18 Suspense waits
         for lazy code and for data only through a library or framework that
         integrates with it. React 19 adds <code>use</code>, which reads a
@@ -98,11 +97,13 @@ function WhatBreaks() {
       <h3>Bad: a new promise on every render</h3>
       <p>
         Select the Bad &quot;a new promise on every render&quot; variant and
-        watch the loading line. It never becomes the widget: the request counter
-        climbs as each attempt starts the request again, and after ten requests
-        the guard commits a message saying that the loop stopped. In the Network
-        panel the same request appears over and over, and the Timeline shows the
-        repeated render attempts instead of one commit with the widget.
+        watch the loading line. It never becomes the widget: each attempt starts
+        the request again, and after ten requests (a fraction of a second here)
+        the guard commits a message saying that the loop stopped, with
+        &quot;Requests started: 10&quot;. The Timeline shows one render line per
+        attempt instead of one commit with the widget. The request is simulated,
+        so the Network panel stays empty; with a real request it would list the
+        same one over and over.
       </p>
       <p>
         Why: the component calls the request function in its own render, so
@@ -119,8 +120,8 @@ function WhatBreaks() {
         revenue widget is ready first, but its content stays hidden: the whole
         grid shows &quot;Loading the whole dashboard...&quot; until the slow
         latency widget arrives, and only then do both widgets appear together.
-        In the Network panel the revenue request finished long before the
-        latency request, which is the visible waste.
+        The Good variant shows revenue about 0.4 seconds before latency; here
+        that time is wasted, because the revenue data is ready but not shown.
       </p>
       <p>
         Why: a Suspense boundary shows one fallback for every child it wraps and
@@ -150,9 +151,9 @@ export const a06Lesson: Lesson = {
     {
       tool: 'Network',
       steps: [
-        'Open the Network panel and select the Bad "a new promise on every render" variant: the same request appears again and again, once per retry, and the count reaches the guard limit.',
-        'Switch to the Good variant and clear the log: each widget requests its data once, and the lazy widget fetches its own module when it first renders.',
-        'Compare the request order with the content on screen: in the Good variant the fast widget appears while the slow request is still pending, so no request is repeated just because the page rendered again.',
+        'The widget data here is simulated, so no data request appears in the Network panel. Select the Bad "a new promise on every render" variant and read the message: "Requests started: 10". With a real request, the Network panel would list the same one again and again.',
+        'Reload the page with the Good variant open and the Network panel recording: the lazy widget fetches its own module (LazyInsights) when it first renders.',
+        'Compare the content on screen: in the Good variant the fast widget appears while the slow one still shows its loading line.',
       ],
     },
     {
@@ -167,7 +168,7 @@ export const a06Lesson: Lesson = {
       tool: 'Timeline',
       steps: [
         'Read the Timeline in the Good variant: the ready widget group commits while the slow group is still showing its fallback, so the widget content arrives in more than one commit.',
-        'In the Bad "one boundary for the whole grid" variant the grid content arrives in a single later commit, after the slowest request.',
+        'In the Bad "one boundary for the whole grid" variant there are render lines and commits while the fallback is still up, but the grid content only appears with the last commit, after the slowest request.',
         'In the Bad "a new promise on every render" variant look for the repeated render attempts and the final guard message instead of one commit with the widget.',
       ],
     },
@@ -177,12 +178,13 @@ export const a06Lesson: Lesson = {
     changed: {
       r18: 'Suspense can wait for lazy-loaded code and for data only through a library or framework that integrates with it; reading a data promise directly in a component is not part of the API.',
       r19: 'use reads a promise during render: the component suspends to the nearest boundary and re-renders with the resolved value when the promise settles, so data can suspend without a fetching library.',
-      note: 'Both versions need the same discipline: the promise passed in must be stable across renders, from a cache or created outside render. A new promise per render restarts the work on every retry, and lazy still needs a boundary above it.',
+      note: 'One more difference: when a component suspends, React 18 renders its siblings in the same boundary before it shows the fallback, while React 19 shows the fallback first and renders the siblings afterwards to start their requests early. Both versions need the same discipline: the promise passed in must be stable across renders, from a cache or created outside render. A new promise per render restarts the work on every retry, and lazy still needs a boundary above it.',
     },
     newIn19: true,
     source: [
       'https://react.dev/reference/react/use',
       'https://react.dev/reference/react/Suspense',
+      'https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense',
     ],
   },
   review: [
@@ -233,7 +235,7 @@ export const a06Lesson: Lesson = {
   // variants.
   troubleshooting: {
     order:
-      'Read the Network panel first: a request that repeats on every retry points at a promise created during render, while a request that runs once and finishes early points at a boundary that is waiting for something slower. Then read the Timeline in order: in the Good demo the ready widget group commits before the slow group, in the one-boundary Bad demo the whole grid commits after the slowest request, and in the promise-in-render Bad demo the render attempts repeat before the guard message.',
+      'Look first at what repeats: a request that starts again on every retry (counted by the demo message here, listed in the Network panel for a real request) points at a promise created during render, while data that is ready early but not shown points at a boundary that is waiting for something slower. Then read the Timeline in order: in the Good demo the ready widget group commits before the slow group, in the one-boundary Bad demo the whole grid commits after the slowest request, and in the promise-in-render Bad demo the render attempts repeat before the guard message.',
     hypothesis:
       'Hypothesis 1: the promise is created inside the component, so every retry starts new work. Test it by moving the request into a module-level cache keyed by the request (or by creating the promise outside render): the fallback should disappear once and the request count should stay at one. Hypothesis 2: the boundary is too high in the tree, so a slow child holds the whole group. Test it by giving each widget group its own Suspense boundary: the fast widget then commits while the slow one still shows its fallback.',
   },

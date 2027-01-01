@@ -20,7 +20,7 @@ import {
   useState,
   useSyncExternalStore,
 } from '@lab/react';
-import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, SubmitEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { fakeApi, fakeSocket } from '../../../lab/services';
 import type { SocketMessage } from '../../../lab/services';
@@ -216,10 +216,15 @@ export function OpsDashboard() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextName = draftName.trim() || STARTING_NAME;
     const previousName = savedName;
+    // The Save button is disabled while saving, which would drop its focus to
+    // the page body and leave Escape dead; keep focus in the dialog.
+    if (document.activeElement instanceof HTMLButtonElement) {
+      dialogRef.current?.focus();
+    }
 
     // Optimistic: show the new name before the server answers.
     setSavedName(nextName);
@@ -286,7 +291,7 @@ export function OpsDashboard() {
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     const active = document.activeElement;
-    if (event.shiftKey && active === first) {
+    if (event.shiftKey && (active === first || active === dialog)) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && active === last) {
@@ -384,6 +389,8 @@ export function OpsDashboard() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
+                // A click on plain text focuses the dialog, not the page body.
+                tabIndex={-1}
                 data-testid="settings-dialog"
                 onKeyDown={onDialogKeyDown}
                 style={{

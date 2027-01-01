@@ -1,7 +1,7 @@
 // The code lesson r05 reviews and the checklist it reviews with
 // (docs/architecture/lessons-m8-spec.md section r05). The two SearchPanel
 // samples are fixture text, never imported as code: one is clean, the other
-// looks just as tidy but hides four bugs. The checklist is built from the
+// looks just as tidy but hides five bugs. The checklist is built from the
 // Field Guide categories, so each row names the category it belongs to and the
 // Bad findings link the matching Field Guide entry.
 import { ENTRY_CATEGORIES } from '../../../fieldguide/entries';
@@ -44,6 +44,7 @@ export function SearchPanel({ onAdd }: { onAdd: (product: Product) => void }) {
         if (ignore || (error instanceof DOMException && error.name === 'AbortError')) {
           return;
         }
+        setResults([]);
         setStatus('error');
       });
 
@@ -83,8 +84,8 @@ export function SearchPanel({ onAdd }: { onAdd: (product: Product) => void }) {
 `;
 
 // The same shape, written with the confidence a generator often has: good
-// names and comments, and four bugs hidden under them (no cleanup, index keys,
-// a div button, an as cast on the API data).
+// names and comments, and five bugs hidden under them (no cleanup, unhandled
+// old or failed answers, index keys, a div button, an as cast on the API data).
 export const WRONG_SEARCH_PANEL = `import { useEffect, useState } from 'react';
 import type { Product } from './searchProducts';
 
@@ -212,6 +213,15 @@ export const BAD_FINDINGS: readonly ReviewFinding[] = [
       'The effect starts a fetch but returns no cleanup, so the request keeps running after the query changes or the panel unmounts. A late answer still calls setResults and writes results for an old query.',
     entryId: 'late-update-after-unmount',
     entryTitle: 'Update arrives after unmount',
+  },
+  {
+    id: 'stale-or-failed',
+    category: 'async',
+    title: 'Old, failed and cleared searches are not handled',
+    detail:
+      'Nothing ties an answer to the current query, so a slow answer for an earlier query can replace newer results. There is no response.ok check and no catch: an error body is stored as products, and a network failure shows no message. Clearing the box returns early and leaves the old results listed.',
+    entryId: 'old-results-appear',
+    entryTitle: 'Old search results appear',
   },
   {
     id: 'index-keys',

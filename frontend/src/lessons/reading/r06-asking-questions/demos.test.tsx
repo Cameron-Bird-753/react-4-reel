@@ -51,7 +51,11 @@ it('the Good form builds a question that contains every filled step', async () =
     });
   }
 
+  // Nothing to copy before a question is built.
+  const copy = screen.getByRole<HTMLButtonElement>('button', { name: 'Copy question' });
+  expect(copy.disabled).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Build question' }));
+  expect(copy.disabled).toBe(false);
 
   const built = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Built question' });
   for (const [label, value] of filled) {

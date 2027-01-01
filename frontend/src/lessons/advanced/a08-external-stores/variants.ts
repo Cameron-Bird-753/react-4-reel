@@ -66,7 +66,7 @@ export const snapshotNewObjectVariant: Variant = {
   label: 'a snapshot that is a new object every time',
   kind: 'bad',
   summary:
-    'getSnapshot builds a fresh object on every call, so React cannot tell “nothing changed” from “the store moved”. It warns in the Console and re-renders for ever; the demo guard stops the loop after 50 checks.',
+    'getSnapshot builds a fresh object on every call, so React cannot tell “nothing changed” from “the store moved”. It warns in the Console and re-renders over and over; the demo guard stops the loop after 50 checks.',
   Demo: SnapshotNewObject,
   source: snapshotSource,
   highlights: [

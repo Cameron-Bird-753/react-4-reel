@@ -51,7 +51,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
     screen.getByRole('heading', { level: 3, name: 'What you are looking at' }),
   ).toBeDefined();
   expect(
-    screen.getByText(/do by hand what the compiler would insert automatically/),
+    screen.getByText(/do by hand the kind of caching the compiler inserts automatically/),
   ).toBeDefined();
 
   for (const section of [

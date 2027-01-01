@@ -117,23 +117,10 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
       });
     }
 
-    labValues.beginRender(who);
-    const renderSeq = labBus.emit({ kind: 'render', comp: who.comp, instance: who.instance });
-    if (devRender) {
-      labBus.amend(renderSeq, { devRerun: true });
-    }
-
-    const previous = currentInstance;
-    currentInstance = who;
-    let content: ReactNode;
-    try {
-      content = (Component as unknown as ComponentFunction)(props);
-    } finally {
-      currentInstance = previous;
-    }
-
-    // Declared after the component call, so these are the wrapper's own hooks
-    // and run after the component's hooks (engine-spec section 5). The marker
+    // All of the wrapper's own hooks come before the component call, so a demo
+    // that breaks the rules of hooks changes only the end of the hook list and
+    // React prints the same errors as it would without the wrapper
+    // (engine-spec section 5). The marker below
     // schedules `unmount` in a microtask; a new run of the same effect (the
     // StrictMode simulation) bumps the generation and cancels it.
     //
@@ -161,6 +148,21 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
         });
       };
     }, [who]);
+
+    labValues.beginRender(who);
+    const renderSeq = labBus.emit({ kind: 'render', comp: who.comp, instance: who.instance });
+    if (devRender) {
+      labBus.amend(renderSeq, { devRerun: true });
+    }
+
+    const previous = currentInstance;
+    currentInstance = who;
+    let content: ReactNode;
+    try {
+      content = (Component as unknown as ComponentFunction)(props);
+    } finally {
+      currentInstance = previous;
+    }
 
     return content;
   };

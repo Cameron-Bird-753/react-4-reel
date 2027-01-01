@@ -41,7 +41,7 @@ export const readingTheWrongLineVariant: Variant = {
   label: 'wrong line',
   kind: 'bad',
   summary:
-    'The same errors read from the bottom up, or only from the last line. Each reading lands in react-dom or in a minified bundle - library internals that cannot be fixed in this project - and the right first frame is shown beside it.',
+    'The same errors read from the bottom up, or only from the last line. Each reading lands in React’s own code or in a minified bundle, neither of which you edit, and the right first frame is shown beside it.',
   Demo: ReadingTheWrongLine,
   source: badSource,
   highlights: [

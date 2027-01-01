@@ -149,7 +149,7 @@ export const STARTERS: Starter[] = [
     id: 'a12-analytics',
     title: 'a12: analytics sent twice',
     intro:
-      'Turn StrictMode on and press Run: the console shows two sends for one page view. Fix it so one page view sends once, also in development (hint: a stable event id kept outside the component, and a cleanup).',
+      'Turn StrictMode on and press Run: the console shows two sends for one page view. Fix it so one page view sends once, also in development (hint: keep the ids already sent outside the component and check before sending; this effect starts nothing, so there is nothing to clean up).',
     code: A12_ANALYTICS,
     lessonId: 'a12',
   },

@@ -225,6 +225,10 @@
 
 /* Field-guide prose keeps a readable measure at a wide window; lists of
    steps are prose too, so they are capped as well. */
+.entry-page h1 {
+  overflow-wrap: anywhere;
+}
+
 .entry-page p,
 .entry-page ul,
 .entry-page ol,
@@ -261,6 +265,8 @@
 
 .entry-confirm {
   padding-left: 1.25rem;
+  /* Steps quote long react.dev links; without this a narrow window scrolls sideways. */
+  overflow-wrap: anywhere;
 }
 
 .entry-fix {

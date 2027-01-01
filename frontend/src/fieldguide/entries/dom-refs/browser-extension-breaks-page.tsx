@@ -31,7 +31,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Inspect the broken element: a node the app never renders, such as an extra button, a badge or a <style> tag, is the extension\'s insert.',
             'Watch the element while the component updates: a node that disappears with no render line in the Timeline (no matching commit in the DOM panel) was removed by someone outside React.',
-            'Read the Console stack: a removeChild or insertBefore error whose frames point at a React-owned parent but have no matching line in your component source is the external edit.',
+            'Read the Console: the removeChild or insertBefore error itself shows only React and browser frames. Chrome may list your component files under it; they show where the element was created, not who edited it. If your source never writes to that node, suspect the extension.',
           ],
         },
         {

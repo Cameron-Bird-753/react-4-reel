@@ -4,7 +4,7 @@
 // submitting "Order B" shows the name typed into "Order A"
 // (docs/architecture/lessons-m7-spec.md section b13; docs/architecture/
 // lesson-spec.md sections 5 and 11). Typed TypeScript: typed props, no `any`.
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from '@lab/react';
 
 type OrderFormProps = {
@@ -14,7 +14,7 @@ type OrderFormProps = {
 function OrderForm({ title }: OrderFormProps) {
   const [order, setOrder] = useState('');
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     // The id is duplicated below, so this returns Order A's input every time.
     const input = document.getElementById('order-name');

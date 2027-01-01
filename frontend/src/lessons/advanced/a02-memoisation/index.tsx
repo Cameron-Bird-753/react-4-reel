@@ -32,9 +32,9 @@ function Plain() {
       <p>
         Two helpers keep the cards the same. One keeps a function card from
         being rewritten while its inputs have not changed; the other keeps the
-        answer to a calculation, so the filter does not redo the same work on
-        every keystroke. Used carelessly, the memoised answer can be the answer
-        from the first keystroke forever: if the list of inputs is missing the
+        answer to a calculation, so the list is not filtered again when something
+        else changes, such as which row is selected. Used carelessly, the
+        memoised answer can be the answer from the first render forever: if the list of inputs is missing the
         filter, the painter never gets a new answer.
       </p>
       <p>
@@ -56,8 +56,8 @@ function Technical() {
         next props with the previous ones using Object.is. When every prop is
         the same reference as before, React reuses the previous render output
         and does not call the component. It is not a guarantee: a parent render
-        with equal props is skipped, but changed state, changed context or an
-        unmounted position still renders the component.
+        with equal props is skipped, but changed state, changed context or a new
+        instance still renders the component.
       </p>
       <p>
         <Term id="use-callback">useCallback</Term> returns the same function
@@ -156,13 +156,13 @@ export const a02Lesson: Lesson = {
       steps: [
         'Open the React DevTools Profiler, start recording and type one character in the Good filter: the commit lists the grid, but the rows that stayed on screen are grey, because memo skipped them.',
         'Switch to the Bad "new props each render" variant and type one character: every visible row is coloured in the commit, even where the value and name are unchanged.',
-        'Switch to the Bad "memo everything, wrong deps" variant and type a filter: the commit shows the input and the stable list, which is the stale value React is reusing.',
+        'Switch to the Bad "memo everything, wrong deps" variant and type a filter: the commit shows only the grid component. It did render, but the list it drew still comes from the first render.',
       ],
     },
     {
       tool: 'Highlight updates',
       steps: [
-        'Turn on Highlight updates in React DevTools and type in the Good filter: the header and the filter area flash, while a row that stays on screen does not.',
+        'Turn on Highlight updates in React DevTools and type in the Good filter: a box is drawn around the whole grid, but no separate box appears around a row that stays on screen.',
         'Do the same in the Bad "new props each render" variant: every row flashes on every keystroke. That is the visual signature of a prop with a new identity.',
         'In the Bad "memo everything, wrong deps" variant, watch the list: it does not update at all while the input changes, because the memoised value never changes.',
       ],
@@ -177,7 +177,7 @@ export const a02Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'memo, useMemo and useCallback behave the same in React 18 and 19: memo shallow-compares props with Object.is, useCallback keeps a function identity while its dependencies are unchanged, and useMemo keeps a value while its dependencies are unchanged. The dependency array is still the contract that decides when a memoised value is recomputed. React 19 adds the React Compiler as an opt-in build tool that can insert this memoisation automatically, which is covered in a03; the hooks themselves are unchanged.',
+    same: 'memo, useMemo and useCallback behave the same in React 18 and 19: memo shallow-compares props with Object.is, useCallback keeps a function identity while its dependencies are unchanged, and useMemo keeps a value while its dependencies are unchanged. The dependency array is still the contract that decides when a memoised value is recomputed. The React Compiler is a separate, opt-in build tool (version 1.0 came out in October 2025 and it works with React 17, 18 and 19) that can insert this memoisation automatically; a03 covers it. The hooks themselves are unchanged.',
     source: [
       'https://react.dev/reference/react/memo',
       'https://react.dev/reference/react/useMemo',
@@ -185,23 +185,34 @@ export const a02Lesson: Lesson = {
   },
   review: [
     {
-      snippet: `const Row = memo(function Row({ row, onSelect }: RowProps) {
-  const style = { borderLeft: row.selected ? '4px solid green' : 'none' };
+      snippet: `const Row = memo(function Row({ row, style, onSelect }: RowProps) {
   return (
-    <li style={style} onClick={() => onSelect(row.id)}>
-      {row.name}
+    <li style={style}>
+      <button type="button" onClick={() => onSelect(row.id)}>
+        {row.name}
+      </button>
     </li>
   );
-});`,
+});
+
+// In the parent's render:
+visibleRows.map((row) => (
+  <Row
+    key={row.id}
+    row={row}
+    style={{ borderLeft: row.id === selectedId ? '4px solid green' : 'none' }}
+    onSelect={(id) => setSelectedId(id)}
+  />
+));`,
       question:
-        'The parent re-renders because the filter changed, but each row object is the same as before. What happens to the memoised rows?',
+        'The parent re-renders because the filter changed, but each row object is the same as before. What happens to the rows that stay on screen?',
       choices: [
-        'Every row re-renders, because style and the click handler are new objects created on every render',
-        'No row re-renders, because the row object is unchanged',
-        'Only the row whose filter text changed re-renders',
+        'Every one re-renders, because the style object and the onSelect function are created again on every parent render',
+        'None re-renders, because the row object is unchanged',
+        'Only the selected row re-renders, because only its style has a different value',
       ],
       answer: 0,
-      why: 'memo compares every prop with Object.is. The row object is equal, but the new style object and the new arrow function are different references each render, so memo cannot skip any row. Move the style out (or pass a stable primitive such as selected) and keep the handler with useCallback.',
+      why: 'memo compares every prop with Object.is. The row object is the same, but the style object and the arrow function are new references on each parent render, so memo cannot skip any row. Pass a stable primitive such as selected and build the style inside the row, and keep the handler with useCallback.',
     },
     {
       snippet: `const [filter, setFilter] = useState('');

@@ -1,4 +1,4 @@
-// Lesson r06, Good variant: a form with the seven troubleshooting steps that
+// Lesson r06, Good variant: a form with seven troubleshooting fields that
 // builds one question for an AI agent or a colleague
 // (docs/architecture/lessons-m8-spec.md section r06). Each step is one field;
 // the built question contains the filled steps in the method's order, so a
@@ -113,7 +113,7 @@ export function QuestionBuilder() {
     <div>
       <h2>Build a question a helper can answer</h2>
       <p>
-        Answer the seven steps in the fields below. The built question puts them in the
+        Answer the seven fields below. The built question puts them in the
         order a helper reads them, so it can be sent to an AI agent or to a colleague
         without the helper having to ask the same things back.
       </p>
@@ -152,7 +152,7 @@ export function QuestionBuilder() {
         ) : (
           <p>Fill a step, then build the question to see it here.</p>
         )}
-        <button type="button" onClick={() => void copyQuestion()}>
+        <button type="button" disabled={question === ''} onClick={() => void copyQuestion()}>
           Copy question
         </button>
         {fallback && (

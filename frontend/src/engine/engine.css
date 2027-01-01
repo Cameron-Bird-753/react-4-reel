@@ -682,6 +682,11 @@
   margin: 0;
 }
 
+/* Sources are full react.dev URLs; without this a narrow window scrolls sideways. */
+.version-sources {
+  overflow-wrap: anywhere;
+}
+
 .version-badge {
   display: inline-block;
   margin: 0.5rem 0;

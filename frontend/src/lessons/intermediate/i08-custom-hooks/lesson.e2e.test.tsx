@@ -82,7 +82,7 @@ it('shows the title, three variants, the summary box and the seven sections at #
   // show literally. Check the real text.
   expect(
     screen.getByText(
-      'Open the lesson folder in your editor and look for the react-hooks/rules-of-hooks squiggle on a useState, useEffect or custom hook call inside an if, a loop or after a return.',
+      'In your editor, look for the react-hooks/rules-of-hooks squiggle on a useState, useEffect or custom hook call inside an if, a loop or after a return. This app switches the rule off in its own *.bad.tsx files, so to see it for the Bad demo, copy that code into a file whose name does not end in .bad.tsx.',
     ),
   ).toBeDefined();
   expect(screen.queryByText(/&quot;|&gt;|&apos;/)).toBeNull();

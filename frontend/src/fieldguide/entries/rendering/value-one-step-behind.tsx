@@ -47,7 +47,7 @@ const entry: FieldGuideEntry = {
           tool: 'Timeline and the Scope pane',
           steps: [
             'Trigger the update and watch the render and commit lines: the value on screen is new, so the state did reach the next render.',
-            'Click a handler that logs its captured value: the log shows the old value, which is the snapshot the handler was created with.',
+            'Trigger a callback that was created earlier and kept (a timer, a listener or a memoised handler) and logs a value: the log shows the old value from the render that created it.',
             'Set a breakpoint inside the handler and open the Scope/Closure section: the captured binding is the old one while the state outside is current.',
           ],
         },

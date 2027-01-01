@@ -6,6 +6,8 @@ import { labBus } from '../lab/bus';
 import { labResources } from '../lab/resources';
 import { DEFAULT_NETWORK_DELAY_MS, labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
+import { useEffect } from '@lab/react';
+import { fakeSocket } from '../lab/services';
 import { CleanClock } from '../lessons/__fixtures__/clock';
 import { Counter } from '../lessons/__fixtures__/counter';
 import { StateAndEffect } from '../lessons/__fixtures__/trace-order';
@@ -533,4 +535,77 @@ it('Clear empties the pause queue as well as the list', async () => {
   expect(await screen.findByText('No events yet.')).toBeTruthy();
   expect(screen.getByText('0 waiting')).toBeTruthy();
   expect(screen.getByText('Timeline paused: the demo keeps running')).toBeTruthy();
+});
+
+// Leaks one interval, one listener and one socket per mount and counts what
+// still arrives, like the b18 and i09 Bad demos.
+const leakCalls = { tick: 0, resize: 0, message: 0 };
+
+function LeakyDemo() {
+  useEffect(() => {
+    setInterval(() => {
+      leakCalls.tick += 1;
+    }, 10);
+    window.addEventListener('resize', () => {
+      leakCalls.resize += 1;
+    });
+    fakeSocket('general', { intervalMs: 10 }).subscribe(() => {
+      leakCalls.message += 1;
+    });
+  }, []);
+
+  return <p>leaky demo</p>;
+}
+
+function OtherDemo() {
+  return <p>other demo</p>;
+}
+
+function resetLeakCalls() {
+  Object.assign(leakCalls, { tick: 0, resize: 0, message: 0 });
+}
+
+const waitMs = (ms: number) => act(() => new Promise((resolve) => originalSetTimeout(resolve, ms)));
+
+it('keeps a leak running through Unmount and Mount, and Reset ends it', async () => {
+  render(<DemoLab Demo={LeakyDemo} controls={['mount']} />);
+  await screen.findByText('leaky demo');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Unmount' }));
+  await waitFor(() => expect(labValues.getSnapshot().demoMounted).toBe(false));
+  resetLeakCalls();
+  await waitMs(60);
+  expect(leakCalls.tick).toBeGreaterThan(0);
+  expect(leakCalls.message).toBeGreaterThan(0);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mount' }));
+  await screen.findByText('leaky demo');
+  resetLeakCalls();
+  window.dispatchEvent(new Event('resize'));
+  expect(leakCalls.resize).toBe(2);
+
+  const oldRoot = document.querySelector('.demo-root');
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  await waitFor(() => {
+    expect(document.querySelector('.demo-root')).not.toBeNull();
+    expect(document.querySelector('.demo-root')).not.toBe(oldRoot);
+  });
+  await screen.findByText('leaky demo');
+  await waitMs(0);
+  resetLeakCalls();
+  window.dispatchEvent(new Event('resize'));
+  expect(leakCalls.resize).toBe(1);
+});
+
+it('ends the leaks of a variant when another one is selected', async () => {
+  const view = render(<DemoLab key="leaky" Demo={LeakyDemo} />);
+  await screen.findByText('leaky demo');
+
+  view.rerender(<DemoLab key="other" Demo={OtherDemo} />);
+  await screen.findByText('other demo');
+  await waitMs(0);
+  resetLeakCalls();
+  window.dispatchEvent(new Event('resize'));
+  await waitMs(60);
+  expect(leakCalls).toEqual({ tick: 0, resize: 0, message: 0 });
 });

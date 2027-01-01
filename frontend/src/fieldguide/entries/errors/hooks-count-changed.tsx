@@ -22,16 +22,16 @@ const entry: FieldGuideEntry = {
         {
           tool: 'Console and React DevTools',
           steps: [
-            'Reproduce the error and read the component stack under it to the first frame in your own code. When a component is called as a plain function, that frame is its caller, not the component whose code you are reading.',
+            'Reproduce the error and read the line "The above error occurred in the <...> component" (without a boundary, "An error occurred in ..."). When a component is called as a plain function, that name is its caller, not the function that holds the hook.',
             'The error box names the hook change: "Rendered more hooks than during the previous render." The count changed because the called function\'s useState ran in the caller\'s render.',
             'Open React DevTools > Components: there is no component for the called function. The render fails before the Hooks panel can show the extra hook; the Console warning lists the caller\'s hooks in the previous and the next render.',
           ],
         },
         {
-          tool: 'Sources breakpoint',
+          tool: 'Sources breakpoint (lesson b07, "component called as a function")',
           steps: [
             'Set a breakpoint on the line that writes Counter({ label: \'Cups\' }) and click "Show counter".',
-            'Step over the call: the useState call inside the Counter function runs while the parent is rendering, so the Scope pane shows the parent\'s render, not a Counter render.',
+            'Step into the call: inside Counter, the Call Stack shows it was called directly by the parent\'s function, so its useState runs as part of the parent\'s render.',
           ],
         },
       ],
@@ -46,14 +46,14 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: a hook inside a condition" and click "Hide draft box".',
             'The table in the demo says slot 2 was "draft", now "scroll"; the error box and the Console then name the hook change: "Rendered fewer hooks than expected."',
-            'Read the component stack to the component whose hook count changed, then read that component top to bottom for a hook inside an if, a loop or after a return.',
+            'The Console line "The above error occurred in the <...> component" names the component whose hook count changed; search that component, and the custom hooks it calls, for a hook inside an if, a loop or after a return.',
           ],
         },
         {
           tool: 'React DevTools > Components',
-          steps: [
-            'Select the component and watch its Hooks panel while you trigger each state.',
-            'The number of listed hooks changes between renders, which matches the error. Move the hook above the condition, or split the conditional part into its own component.',
+                    steps: [
+            'Select the component and note its Hooks panel before you trigger the change. After the crash an error fallback (or a blank screen) has replaced it, so there is no second list to read.',
+            'Compare the list with the source: find the hook call that the change would skip or add. Move it above the condition, or split the conditional part into its own component.',
           ],
         },
       ],

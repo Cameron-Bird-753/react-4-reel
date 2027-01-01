@@ -53,8 +53,9 @@ function Technical() {
         the body, building the element tree and comparing the result with the previous
         one. The cost of one render is usually small; the cost that matters is the
         product of that work and the number of times it runs. A list of 12 notes filtered
-        in render is cheap once and noticeable at 2,000 rows, because the filter walks
-        every row on every render.
+        in render costs almost nothing; the same code over thousands of rows that must
+        all be drawn again can be felt on each keystroke, because the filter and the rows
+        are walked on every render.
       </p>
       <p>
         The <Term id="hot-path">hot path</Term> is the part of the code that runs again
@@ -165,9 +166,9 @@ function WhatBreaks() {
       <p>
         Why: every consumer of the context re-renders when the value changes by{' '}
         <code>Object.is</code>. The badge only needs the text, but it receives a new
-        object wrapper around it on every render. Reading the value into a stable object,
-        or splitting the context so the badge reads only what changes, stops the extra
-        renders.
+        object wrapper around it on every render. Passing the string itself as the value,
+        or keeping the object with <code>useMemo</code> until <code>query</code> changes,
+        stops the renders where the text did not change.
       </p>
 
       <h4>Cost 3: an inline object prop to a memo child</h4>
@@ -239,7 +240,7 @@ export const r11Lesson: Lesson = {
       tool: 'Profiler and Highlight updates',
       steps: [
         'Turn on Highlight updates in React DevTools and repeat the action once: the components that light up are the ones on the hot path.',
-        'Record the same action in the Profiler and open the commit: the flamegraph shows how much render time each component took, and "Why did this render?" names props, state or context.',
+        'Record the same action in the Profiler and open each commit (in the Bad demo one typed letter makes three): the flamegraph shows how much render time each component took, and "Why did this render?" names props, state or context.',
         'Compare the recording with the read. A component you did not predict means the code hides a cost; a component you did predict confirms where the smallest fix goes.',
       ],
     },
@@ -285,7 +286,12 @@ export const r11Lesson: Lesson = {
     setSummary(\`\${lower.length} characters\`);
   }, [lower]);
 
-  return <p>{summary}</p>;
+  return (
+    <>
+      <input value={text} onChange={(event) => setText(event.target.value)} />
+      <p>{summary}</p>
+    </>
+  );
 }`,
       question:
         'One keystroke sets text. How many renders of Sheet does it cause in production before the screen settles?',

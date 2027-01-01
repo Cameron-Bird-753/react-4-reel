@@ -16,9 +16,9 @@ const entry: FieldGuideEntry = {
         'The key is a value that changes on every render, such as Math.random(), Date.now() or an object created in render. React sees a new identity for every row, cannot match any old row to a new one, and unmounts the old rows before mounting the new ones. The DOM nodes are rebuilt, so focus, uncontrolled text and any other DOM state disappear.',
       howToConfirm: [
         {
-          tool: 'the DOM panel of the lesson demo',
+          tool: 'the DOM panel of lesson b15\'s demo',
           steps: [
-            'Select the Bad "random keys" variant and watch the DOM panel while typing: every row flashes as removed and added on each keystroke.',
+            'Select the Bad "random keys" variant, open the DOM panel and type in "Filter products": every row is removed and added on each keystroke.',
             'Compare with the Bad "index keys" variant: no row is removed after a sort, because React matches the positions.',
             'Select the Good variant and sort: the panel logs only the moved rows as removed and added, which is how a move shows up there. Their text does not change, and typing in a note adds or removes no rows.',
           ],
@@ -27,7 +27,7 @@ const entry: FieldGuideEntry = {
           tool: 'React DevTools Components panel and the Timeline',
           steps: [
             'Read each row\u2019s key on two consecutive renders: with Math.random() every key differs.',
-            'In the Timeline, each keystroke shows the rows unmount and mount again; with a stable key only the changed values update.',
+            'If each row is its own component, the React Profiler and this lab\'s Timeline show the rows mounting again on every keystroke; plain li rows show only in the DOM panel.',
           ],
         },
       ],

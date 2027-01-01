@@ -54,7 +54,7 @@ function Visual() {
  │ count: 0 │        │ count: 1 │        │ count: 1 │
  │ photo 1  │        │ photo 2  │        │ photo 3  │
  └──────────┘        └──────────┘        └──────────┘
-      │   setCount(c => c + 1)  │  another update  │
+      │   setCount(c => c + 1)  │  unrelated update  │
       └─────────────────────────┴──────────────────┘
 
  each render keeps its own photo; the next render

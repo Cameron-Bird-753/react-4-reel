@@ -62,7 +62,7 @@ export const exposedDomNodeVariant: Variant = {
   label: 'the parent rewrites the child\u2019s DOM',
   kind: 'bad',
   summary:
-    'The chart hands its DOM node to the parent through a ref, and the parent rewrites the heading by hand. The text changes, then the chart renders again: React writes its own heading back and the parent\u2019s edit disappears, because React keeps its own record of that node.',
+    'The chart hands its DOM node to the parent through a ref, and the parent rewrites the heading by hand. The text changes and stays until the chart’s point count changes: React writes its own heading back and the parent\u2019s edit disappears, because React keeps its own record of that node.',
   Demo: ExposedDomNode,
   source: exposedSource,
   highlights: [

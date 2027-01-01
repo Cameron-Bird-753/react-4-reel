@@ -39,9 +39,10 @@ function Technical() {
         The browser exposes the result in the{' '}
         <Term id="accessibility-tree">accessibility tree</Term>, which a{' '}
         <Term id="screen-reader">screen reader</Term> reads: each node has a role,
-        an <Term id="accessible-name">accessible name</Term> and a state. The
-        same tree drives the <Term id="focus-outline">focus outline</Term> and the
-        Tab order. <Term id="accessibility">Accessibility</Term> is what you get
+        an <Term id="accessible-name">accessible name</Term> and a state. The Tab
+        order comes from the elements themselves, and the browser draws the{' '}
+        <Term id="focus-outline">focus outline</Term> on the element that has
+        focus. <Term id="accessibility">Accessibility</Term> is what you get
         when that tree is accurate and complete, so every input method can use the
         page, not just a pointer.
       </p>
@@ -59,7 +60,7 @@ name:      "Add to cart"            none
 Tab:       reaches it               skips it
 Enter:     activates                nothing
 Space:     activates                nothing
-screen reader: "button, Add to cart"  "clickable" or nothing`}</pre>
+screen reader: "button, Add to cart"  the text only, not "button"`}</pre>
       <figcaption>
         The same visible text, two different entries in the accessibility tree: the
         button carries the behaviour, the div only carries a click handler.

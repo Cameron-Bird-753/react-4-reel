@@ -7,26 +7,26 @@ import type { FieldGuideEntry } from '../../entries';
 const entry: FieldGuideEntry = {
   id: 'input-without-label',
   symptom:
-    'An input has no label: it looks fine because a placeholder shows inside it, but the field has no accessible name, and the placeholder disappears as soon as the user types.',
+    'An input has no label: it looks fine because a placeholder shows inside it, but the field has no real label, and the placeholder disappears as soon as the user types.',
   plainSymptom: 'Input without label',
   category: 'a11y',
   causes: [
     {
       cause:
-        'The field relies on its placeholder as the only label. A placeholder is a hint that disappears on the first keystroke; it is not an accessible name, so a screen reader may announce an unlabelled text box, and a sighted user loses the question once the answer starts. A visual label must exist and be associated with the input.',
+        'The field relies on its placeholder as the only label. A placeholder is a hint that disappears on the first keystroke; browsers use it as the accessible name only as a last resort, support is not the same everywhere, and a sighted user loses the question once the answer starts. A visual label must exist and be associated with the input.',
       howToConfirm: [
         {
           tool: 'DevTools Accessibility pane',
           steps: [
             'Select the input in the Elements panel and open the Accessibility pane.',
-            'Read the name: an empty name means the placeholder did not become a label.',
-            'Type into the field and watch the placeholder disappear while the accessible name stays empty.',
+            'Read the name and its source: Chrome shows the placeholder text as the name, taken "from placeholder", which means there is no label.',
+            'Type into the field and watch the placeholder disappear: nothing on screen says any more what the field is for.',
           ],
         },
         {
           tool: 'a screen reader on the page',
           steps: [
-            'Tab to the input and listen: "text box" with no name is the bug; "text box, Quantity" is correct.',
+            'Tab to the input and listen: it may read the placeholder or only "text box". Either way, type something and check that a visible label still names the field.',
             'Use the screen reader form list and check each field has a name next to it.',
           ],
         },

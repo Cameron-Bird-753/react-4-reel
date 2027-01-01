@@ -84,8 +84,8 @@ export function BoundaryMissesHandler() {
       <h3>A click-handler error never reaches the boundary</h3>
       <p>
         The composer below is wrapped in an error boundary. Click Send: the
-        fallback does not appear, because a boundary only catches errors thrown
-        during render. The error goes to the browser&apos;s window instead.
+        fallback does not appear, because a boundary does not catch errors
+        thrown in event handlers. The error goes to the browser&apos;s window instead.
       </p>
       <HandlerBoundary>
         <SendWidget />

@@ -69,15 +69,15 @@ export const boundaryMissesHandlerVariant: Variant = {
   source: missesHandlerSource,
   highlights: [
     {
-      lines: [41, 45],
+      lines: [45, 48],
       note: 'bad: the throw happens in the click handler, after the render, so React has no boundary to unwind to',
     },
     {
-      lines: [60, 72],
+      lines: [65, 75],
       note: 'the demo listens for the browser error itself and prevents the default uncaught report',
     },
     {
-      lines: [19, 36],
+      lines: [23, 42],
       note: 'the boundary that is supposed to catch the error: its fallback stays empty for this throw',
     },
   ],

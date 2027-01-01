@@ -51,7 +51,7 @@ it('shows the title, two variants, the summary box and the seven sections at #/l
     screen.getByRole('heading', { level: 3, name: 'What you are looking at' }),
   ).toBeDefined();
   expect(
-    screen.getByText(/A CartPanel and its Testing Library test side by side/),
+    screen.getByText(/A CartPanel and its Testing Library test in one view/),
   ).toBeDefined();
 
   for (const section of [

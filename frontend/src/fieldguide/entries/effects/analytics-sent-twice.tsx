@@ -29,7 +29,7 @@ const entry: FieldGuideEntry = {
           tool: 'Console or the network log',
           steps: [
             'Log the event id at the top of the effect and count the lines after one mount: two lines with the same payload means two sends of one logical event.',
-            'Open the Timeline and count the effect setup and cleanup lines around the mount: a setup, cleanup, setup sequence in development is StrictMode’s double run.',
+            'Open the Timeline and count the effect lines around the mount: a second "effect run" marked "dev-only re-run" is StrictMode’s double run. A cleanup line comes before it only if the effect returns a cleanup.',
           ],
         },
       ],

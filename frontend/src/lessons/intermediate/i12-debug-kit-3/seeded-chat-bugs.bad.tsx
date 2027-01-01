@@ -136,7 +136,7 @@ class ComposerBoundary extends Component<BoundaryProps, BoundaryState> {
 }
 
 function RoomList() {
-  const { room, rooms, setRoom, draft } = useChat();
+  const { room, rooms, setRoom } = useChat();
   const renders = useRef(0);
   renders.current += 1;
 
@@ -154,7 +154,6 @@ function RoomList() {
           ))}
         </select>
       </label>
-      <p>The draft is {draft === '' ? 'empty' : `"${draft}"`}.</p>
     </section>
   );
 }
@@ -201,7 +200,7 @@ function Composer() {
         />
       </label>
       <p>
-        Hooks called this render: {showDraftBox ? 'draft, extra draft' : 'draft'}.
+        Hooks called this render: useChat, show box{showDraftBox ? ', extra draft' : ''}.
       </p>
       {extraDraftState !== null && (
         <label>

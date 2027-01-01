@@ -78,18 +78,18 @@ function Technical() {
         keeps cart items in <code>CartProvider</code>, but the seeded <code>ShopPage</code>{' '}
         keeps a second count, so two owners show two numbers. The seeded{' '}
         <code>LiveTicker</code> starts an interval with no cleanup, so each visit adds
-        a timer. The seeded <code>SearchBox</code> writes every response it receives,
+        a timer that is never stopped. The seeded <code>SearchBox</code> writes every response it receives,
         so a slow older search can overwrite a newer one. The seeded{' '}
-        <code>MessageList</code> uses the row index as the key, so draft text can jump
-        to another message. The seeded quantity stepper puts the plus click on a{' '}
-        <code>div</code>, which a keyboard cannot reach. The seeded{' '}
-        <code>ChatProvider</code> builds a new context value on every render, so every
-        consumer re-renders. The seeded <code>product.ts</code> asserts an untyped
+        <code>MessageList</code> uses the row index as the key, so a row is tied to a
+        position instead of a message. The seeded quantity stepper puts the plus and
+        minus clicks on <code>div</code> elements, which a keyboard cannot reach. The seeded{' '}
+        <code>ChatProvider</code> builds a new context value on every render, so any
+        render of the provider also renders every consumer. The seeded <code>product.ts</code> asserts an untyped
         response with <code>as Product</code>. The seeded <code>MessageBody</code>{' '}
         writes the message through <code>dangerouslySetInnerHTML</code>. The seeded{' '}
         <code>App</code> renders the chat without the error boundary the code base
         already has. The seeded <code>CartSummary</code> copies the derived total into
-        state with an effect, so the first paint after a change shows the old total.
+        state with an effect, so the first commit after a change holds the old total.
         None of these crashes a reader; each is a finding with a category, an
         evidence line and a fix.
       </p>
@@ -142,7 +142,8 @@ function WhatBreaks() {
         then click &quot;Reveal the next issue&quot; or &quot;Reveal all ten
         issues&quot;. Each reveal opens the file that holds the issue, marks the line
         in the viewer, and shows the symptom, the cause and a link to the Field Guide
-        entry for that kind of bug.
+        entry for that kind of bug. The code is only shown as text, so nothing in it
+        runs here: each item below says what you would see if it did.
       </p>
       <p>
         The Good variant is the same code base after the review. Its viewer shows the
@@ -163,10 +164,12 @@ function WhatBreaks() {
 
       <h4>2. Effect cleanup: the interval in LiveTicker</h4>
       <p>
-        The &quot;Live for&quot; counter climbs faster each time the chat is opened
-        again and keeps ticking after it closes. Why: the effect starts an interval and
-        returns no cleanup, so every mount adds a timer and no unmount clears one. The
-        fix is a cleanup that calls <code>clearInterval</code>.
+        Open the chat, close it and open it again: the &quot;Live for&quot; counter
+        starts again from 0 and looks right, but the first timer is still running. Why:
+        the effect starts an interval and returns no cleanup, so every mount adds a
+        timer and no unmount clears one. Under StrictMode, which runs the effect twice
+        in development, the counter would climb by two a second. The fix is a cleanup
+        that calls <code>clearInterval</code>.
       </p>
 
       <h4>3. Async order: a stale search result</h4>
@@ -180,32 +183,35 @@ function WhatBreaks() {
 
       <h4>4. Index keys: the position used as identity</h4>
       <p>
-        When a message is added at the top, the draft text in a row can jump to a
-        different message. Why: <code>key={'{index}'}</code> ties the row to its place
-        in the list, so a row and its state are reused for a different message. The fix
-        is <code>key={'{message.id}'}</code>.
+        Nothing is wrong on screen today: messages are only added at the end, and a row
+        keeps no state. Why it is still a finding: <code>key={'{index}'}</code> ties the
+        row to its place in the list, so once messages can be deleted, reordered or
+        inserted at the top, a row and its state would be reused for a different message.
+        The fix is <code>key={'{message.id}'}</code>.
       </p>
 
-      <h4>5. Accessibility: the plus control is a div</h4>
+      <h4>5. Accessibility: the plus and minus controls are divs</h4>
       <p>
-        A keyboard user cannot Tab to the plus control, and Enter or Space does
-        nothing. Why: a <code>div</code> has no button role, no focus and no keyboard
-        activation. The fix is a real <code>button</code> element.
+        A keyboard user cannot Tab to either control, so the quantity cannot be changed
+        without a mouse. Why: a <code>div</code> has no button role, no focus and no
+        keyboard activation. The fix is a real <code>button</code> element.
       </p>
 
       <h4>6. Context: a new value object on every render</h4>
       <p>
-        Every message row re-renders on each keystroke in the chat draft, although the
-        messages did not change. Why: <code>ChatProvider</code> builds{' '}
-        <code>{'{ messages, send }'}</code> during render, and a context value is
-        compared by identity. The fix is a stable value with <code>useMemo</code> and{' '}
-        <code>useCallback</code>.
+        You would not see this one yet: the provider renders only when the messages
+        change or when <code>App</code> renders. Why it is still a finding:{' '}
+        <code>ChatProvider</code> builds <code>{'{ messages, send }'}</code> during
+        render, and a context value is compared by identity, so any other render of the
+        provider would render every consumer too. Typing in the chat draft is a
+        different thing: the draft is state in <code>ChatRoom</code>, so its rows render
+        because their parent does. The fix is a stable value with <code>useMemo</code>.
       </p>
 
       <h4>7. TypeScript: an untyped response asserted to be a Product</h4>
       <p>
-        The product page renders &quot;undefined&quot; for a missing field and fails
-        later, where the value is used. Why: <code>data as Product</code> tells the
+        A response with a missing field passes the type check and fails later, where
+        the value is used (no screen here calls <code>loadProduct</code> yet). Why: <code>data as Product</code> tells the
         checker to believe a shape that was never checked. The fix is a type guard at
         the boundary that throws a clear error.
       </p>
@@ -213,7 +219,8 @@ function WhatBreaks() {
       <h4>8. Security: a message body rendered as HTML</h4>
       <p>
         A message that contains HTML changes the page instead of showing its text, and
-        a script in the message runs. Why: <code>dangerouslySetInnerHTML</code> writes
+        markup such as an image with an <code>onerror</code> attribute runs script (a
+        plain <code>&lt;script&gt;</code> tag added this way does not run). Why: <code>dangerouslySetInnerHTML</code> writes
         the message into the DOM as markup, and React does not sanitise it. The fix is
         to render the message as text.
       </p>
@@ -228,7 +235,8 @@ function WhatBreaks() {
 
       <h4>10. Derived state: the cart total copied in an effect</h4>
       <p>
-        The total shows the previous amount for one paint after the cart changes. Why:
+        After the cart changes, React first renders the previous total and only then
+        renders the new one. Why:
         the total is derived from the items, but <code>CartSummary</code> stores it in
         state and synchronises it with an effect, so the first render after a change
         still sees the old value. The fix is to calculate the total during render (or
@@ -271,8 +279,8 @@ export const r12Lesson: Lesson = {
       tool: 'The r08 diff questions, before and after',
       steps: [
         'Before trusting a tidy diff, ask what it adds: a new effect without a cleanup, a key that changed, a dependency that now changes on every render, state that moved to a new owner.',
-        'Run the branch and watch the panels: the Timeline for effects that run too often, the DOM panel for a changed id or a removed node, the Network panel for requests that start again.',
-        'Compare the recording with the review: a finding the panels confirm is ready to send; a finding they do not is a question, not a comment.',
+        'This code base is only text here. On a real branch, run it and watch: log lines for effects that run too often, the Elements panel for a changed id or a removed node, the Network panel for requests that start again.',
+        'Compare what you saw with the review: a finding the run confirms is ready to send. A latent one, with nothing to see yet, is still worth sending if you say so.',
       ],
     },
     {
@@ -285,7 +293,7 @@ export const r12Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'The review method does not change between React 18 and 19: the r02 reading order, the r05 checklist, the r08 change questions and the Field Guide categories are the same, and every seeded issue here (ownership, cleanup, async order, index keys, a div button, a context value object, an as cast, raw HTML, a missing boundary and derived state in an effect) also exists in React 18 code. The code base is read as text; nothing in the lesson depends on a React 19 API.',
+    same: 'The review method does not change between React 18 and 19: the r02 reading order, the r05 checklist, the r08 change questions and the Field Guide categories are the same, and every seeded issue here (ownership, cleanup, async order, index keys, a div button, a context value object, an as cast, raw HTML, a missing boundary and derived state in an effect) also exists in React 18 code. The code base is read as text. One line of it is React 19 only: the providers write <CartContext value={value}>, which React 18 writes as <CartContext.Provider value={value}>.',
     source: 'https://react.dev/learn',
   },
   review: [
@@ -307,7 +315,7 @@ export const r12Lesson: Lesson = {
         'The effect should call setResults in the cleanup instead, so the list is cleared when the query changes. Category: Effects and cleanup.',
       ],
       answer: 0,
-      why: 'Requests have no guaranteed order (curriculum model 7). The query is the dependency, so each keystroke starts a new request, but every promise may still call setResults. An ignore flag owned by the effect closure lets only the newest run write, and the cleanup marks the old one ignored. Adding results to the deps would loop, and clearing in the cleanup would hide every result.',
+      why: 'Requests have no guaranteed order. The query is the dependency, so each keystroke starts a new request, but every promise may still call setResults. An ignore flag owned by the effect closure lets only the newest run write, and the cleanup marks the old one ignored. Adding results to the deps would loop, and clearing in the cleanup would hide every result.',
     },
     {
       snippet: `function MessageBody({ message }: { message: ChatMessage }) {
@@ -316,7 +324,7 @@ export const r12Lesson: Lesson = {
       question:
         'This renders a chat message. Which review comment and category are accurate?',
       choices: [
-        'The message text is written into the DOM as HTML, so any markup or script in a message runs. Render it as text; sanitise only if HTML is genuinely required. Category: Security.',
+        'The message text is written into the DOM as HTML, so any markup in a message is used, including attributes such as onerror that run script. Render it as text; sanitise only if HTML is genuinely required. Category: Security.',
         'The component should memoise the message prop so a long chat does not re-render on every keystroke. Category: Performance.',
         'dangerouslySetInnerHTML needs a key prop so React can tell messages apart. Add key={message.id}. Category: Lists and keys.',
       ],
@@ -354,19 +362,19 @@ export const r12Lesson: Lesson = {
   ],
   troubleshooting: {
     describe:
-      'Write down the expected and the actual result before touching code, with the exact steps: which variant, which file, which action, how many messages or keystrokes. The Bad code base shows ten separate symptoms; start with one, for example "open the chat twice and the Live for counter climbs twice as fast", and write the steps to reproduce it.',
+      'This code base is only text here, so these steps are for running it in a project of your own. Write down the expected and the actual result before touching code, with the exact steps: which file, which action, how many messages or keystrokes. Start with one symptom, for example "the cart count stays at 0 after I add a quill", and write the steps to reproduce it.',
     locate:
-      'Use the React DevTools Components picker on the part of the screen that shows the wrong thing, then the Elements panel for the DOM behind it. For the counter, the picker lands on LiveTicker; for the draft text, on the message row; for the plus control, the Accessibility pane shows a div with no button role.',
+      'Use the React DevTools Components picker on the part of the screen that shows the wrong thing, then the Elements panel for the DOM behind it. For the count, the picker lands on ShopPage; for a chat message, on MessageBody; for the plus control, the Accessibility pane shows no button role.',
     owner:
       'Walk up to the owner of the value. The cart items are owned by CartProvider, not by ShopPage, so the second count is the finding. The chat messages are owned by ChatProvider, so the context value is built there. The search results are owned by SearchBox, so the ignore flag belongs in its effect. The total is derived from the items, so it belongs in render, not in CartSummary state.',
     inspect:
-      'At the owner, read the hook values in React DevTools and the State and leaks panel: the copied count next to the provider items, the search results after the second query, the total before and after an add. Compare the value before and after the action, not only at the end.',
+      'At the owner, read the hook values in React DevTools: the copied count next to the provider items, the search results after the second query, the total before and after an add. Compare the value before and after the action, not only at the end.',
     order:
-      'Read the order on the Timeline, in the Console and in the Network panel. The Timeline shows the interval effect set up on each mount and no cleanup; the Network panel shows the two search requests and which answer came back last; the Console shows the raw HTML message changing the page. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
+      'Read the order of events. A console.log in the interval callback shows timers still running after the chat closes; the Network panel shows the two search requests and which answer came back last; the Elements panel shows message markup that became real elements. The order tells you whether the wrong value came from work that ran too often, too late, or at all.',
     hypothesis:
-      'Write one sentence for one finding, change only that line, reset the demo and repeat the same steps. For example: "the ticker adds a timer on every mount and never clears it"; add the cleanup and the counter climbs at one second per second again. Keep the other nine findings separate; one cause per review comment is easier to act on than one large rewrite.',
+      'Write one sentence for one finding, change only that line, reload and repeat the same steps. For example: "the ticker adds a timer on every mount and never clears it"; add the cleanup and only the open chat has a timer. Keep the other nine findings separate; one cause per review comment is easier to act on than one large rewrite.',
     prevent:
-      'For each finding, write the smallest check that would have caught it: a StrictMode mount test for the interval and the context value, a test that resolves two searches out of order, a label or keyboard test for the plus button, a test that rejects a wrong product shape, a test that asserts the message text is not parsed as HTML, a rejected-render test for the boundary, and a render-count or value test for the copied total. Keep the hooks lint rule, the TypeScript checker and StrictMode on, and link the Field Guide entry so the next reviewer starts from the symptom.',
+      'For each finding, write the smallest check that would have caught it: a test that adds a product and reads the cart count, a test that inserts a message at the top and checks each row keeps its own state, a test that mounts, unmounts and counts timers for the interval, a render-count test for the context value, a test that resolves two searches out of order, a keyboard test for the plus button, a test that rejects a wrong product shape, a test that asserts the message text is not parsed as HTML, a rejected-render test for the boundary, and a render-count or value test for the copied total. Keep the hooks lint rule and the TypeScript checker on, turn StrictMode on (this main.tsx does not use it yet), and link the Field Guide entry so the next reviewer starts from the symptom.',
   },
 };
 

@@ -45,7 +45,7 @@ export const blockingFilterVariant: Variant = {
   label: 'the blocking filter',
   kind: 'bad',
   summary:
-    'Type in the filter: each character waits for the whole chart list to be recomputed, and the input delay meter climbs on every keystroke. The input and the chart are committed together, so the box lags behind your fingers.',
+    'Type in the filter: each character waits for the whole chart list to be recomputed, and the input delay meter shows tens of milliseconds for every keystroke. The input and the chart are committed together, so the box lags behind your fingers.',
   Demo: BlockingFilter,
   source: blockingSource,
   highlights: [
@@ -69,7 +69,7 @@ export const transitionForInputVariant: Variant = {
   label: 'transition for the input',
   kind: 'bad',
   summary:
-    'Type quickly: the keystroke count moves at once, but the text in the box arrives late or in a batch, so characters appear out of step with your typing. The input\'s own state is inside a transition, which is meant for work that may wait.',
+    'Press two or three keys almost at once: the keystroke count moves at once, but the text in the box falls behind and loses letters. The input\'s own state is inside a transition, which is meant for work that may wait.',
   Demo: TransitionForInput,
   source: transitionInputSource,
   highlights: [

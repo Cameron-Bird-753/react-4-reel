@@ -23,7 +23,7 @@ type WidgetFieldProps = {
 };
 
 // One widget field. useId gives every copy of this component a stable id that
-// is unique on the page, so label htmlFor, input id and the hint id agree
+// is unique in this React app, so label htmlFor, input id and the hint id agree
 // inside a copy and differ between copies.
 function WidgetField({ label, hint }: WidgetFieldProps) {
   const id = useId();

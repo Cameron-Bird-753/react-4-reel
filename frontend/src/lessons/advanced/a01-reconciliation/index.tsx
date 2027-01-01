@@ -97,8 +97,8 @@ function WhatBreaks() {
         panel shows the chart&apos;s nodes being removed and the table&apos;s
         nodes being added, not a text change in place, and React DevTools
         replaces the ChartView entry with a new TableView instance whose note
-        hook is empty. The Timeline has <code>unmount ChartView</code>, then{' '}
-        <code>render TableView</code>, then <code>commit</code>.
+        hook is empty. The Timeline has <code>render TableView</code>, then{' '}
+        <code>commit</code>, then <code>unmount ChartView</code>.
       </p>
       <p>
         Why: the card renders <code>{'<ChartView />'}</code> or{' '}
@@ -155,7 +155,7 @@ export const a01Lesson: Lesson = {
     {
       tool: 'DOM panel: added and removed nodes vs changed nodes',
       steps: [
-        'In the Good variant, type a note and click "Show Requests as a table": the card\'s input node stays in the tree and its text changes (amber), with no green added or red removed node for the input.',
+        'In the Good variant, type a note and click "Show Requests as a table": the chart block is removed (red), the table is added (green) and the button text changes (amber), with no removed or added node for the card\'s input.',
         'In the Bad "type change resets" variant do the same: the chart block\'s nodes are removed (red) and the table block\'s nodes are added (green), and the input is a new node.',
         'In the Bad "conditional position shift" variant press "Show banner": the first card\'s input is removed and new nodes are added, while the middle cards\' inputs are only changed (amber). That pattern is instances being reused under new props.',
       ],
@@ -172,7 +172,7 @@ export const a01Lesson: Lesson = {
       tool: 'Timeline: mount and unmount lines',
       steps: [
         'In the Good variant switch a view: the Timeline shows render WidgetBody and a commit, with no unmount line for the body or the card.',
-        'In the Bad "type change resets" variant switch a view: look for unmount ChartView, then render TableView with a new instance number, then commit.',
+        'In the Bad "type change resets" variant switch a view: look for render TableView, then commit, then unmount ChartView (the unmount line is written after the commit).',
         'In the Bad "conditional position shift" variant show the banner: one unmount WidgetCard for the card that held the first note and a new render WidgetCard with a higher instance number for the card added at the end; the middle cards have no unmount line, which is why their notes moved.',
       ],
     },
@@ -199,7 +199,7 @@ function TablePanel() {
       question:
         'The learner types a note, then switches the panel from the chart mode to the table mode. What happens to the note?',
       choices: [
-        'It is empty, because the element type at that position changed and React mounted a new Panel',
+        'It is empty, because the element type at that position changed and React mounted a new TablePanel',
         'It stays, because both panels are rendered by the same Panel component',
         'It stays, because a prop change never unmounts a child',
       ],
@@ -236,7 +236,7 @@ return <ul>{cards}</ul>;`,
   // type-change bug.
   troubleshooting: {
     inspect:
-      'In the Bad "type change resets" variant, type "check the queue" in Requests and select the card in React DevTools Components. The note hook lives in ChartView; after the switch the ChartView entry is gone and the new TableView instance has an empty note hook. In the Good variant the same WidgetBody instance still holds the note. The State tab shows the note disappearing with the old view instance.',
+      'In the Bad "type change resets" variant, type "check the queue" in Requests and select the card in React DevTools Components. The note hook lives in ChartView; after the switch the ChartView entry is gone and the new TableView instance has an empty note hook. In the Good variant the same WidgetBody instance still holds the note. The State tab keeps your text only under ChartView (unmounted); the new TableView holds an empty string.',
     hypothesis:
       'Hypothesis: the two views are different element types, so the type at that position changed and React threw the instance and its note away. Give both views the same component type and pass the view as a prop (or move the note above them), reproduce the switch and the note stays.',
   },

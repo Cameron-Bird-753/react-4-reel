@@ -24,7 +24,7 @@ const entry: FieldGuideEntry = {
           tool: "this entry's demo",
           steps: [
             'Select "Bad: measure in useEffect after the paint" and watch the top of the chat window: the tooltip appears above the message, clipped, and then drops below it.',
-            'Read the line "Frames shown in the wrong place": it climbs by one every time the slowed loop opens the tooltip.',
+            'Read the line "Frames shown in the wrong place": it climbs every time the slowed loop opens the tooltip.',
             'Switch to the Good variant: the tooltip is below the message from its first frame and the counter stays at 0.',
           ],
         },

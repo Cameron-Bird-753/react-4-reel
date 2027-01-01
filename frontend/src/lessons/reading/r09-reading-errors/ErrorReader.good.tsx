@@ -39,8 +39,8 @@ export function ErrorReader() {
       <h2>Read the error by its parts</h2>
       <p>
         Pick an error and read it the way the Console prints it: the first line is the
-        message, the frames below are the call stack, and React adds a component stack
-        when the error happened during a render. The part to act on is the first frame
+        message, the frames below are the call stack, and for a render error React
+        names the component that was rendering. The part to act on is the first frame
         that names your own code, or the decoder link when the build is minified.
       </p>
 
@@ -81,7 +81,7 @@ export function ErrorReader() {
           <dt>Component stack</dt>
           <dd data-part="component-stack">
             {active.componentStack ??
-              'No component stack: the error did not happen during a React render.'}
+              'No component stack to show for this error.'}
           </dd>
 
           <dt>Your first frame</dt>

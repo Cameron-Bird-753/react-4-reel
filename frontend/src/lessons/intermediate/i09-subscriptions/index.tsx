@@ -13,9 +13,9 @@ function Plain() {
     <div>
       <p>
         A subscription is a newspaper delivery. You sign up once and copies keep
-        arriving until you cancel. Sign up for a second paper at a second
-        address without cancelling the first, and you get two papers every
-        morning. Sign up three times, and the same news lands three times.
+        arriving until you cancel. Sign up for a second paper without
+        cancelling the first, and two papers arrive every morning. Sign up
+        three times, and you have three papers to carry in.
       </p>
       <p>
         A chat room works the same way. The room sends a message whenever
@@ -29,8 +29,8 @@ function Plain() {
         cancels it before it starts the next one. Switch rooms twice and the
         panel shows one open subscription; every message arrives once. The first
         Bad demo starts a new subscription on every switch and cancels none, so
-        the old rooms keep sending and the same news arrives once per open
-        subscription. The second Bad demo starts listening while it is drawing
+        the old rooms keep sending: news arrives from every open subscription,
+        rooms you left included. The second Bad demo starts listening while it is drawing
         the screen. Drawing should only work out what to show; starting
         something there means every redraw starts another subscription, and the
         demo gets faster and faster until it stops itself.
@@ -66,7 +66,7 @@ function Technical() {
         In the Bad no-unsubscribe demo the effect depends on <code>room</code>{' '}
         but returns nothing. Switching rooms runs the effect again without
         closing the previous socket, so after two switches three subscriptions
-        are open and each message is delivered three times. In development,
+        are open and each tick adds three lines, one per socket. In development,
         StrictMode also runs an effect setup, cleanup and setup once on mount
         (since React 18), which is why the demo can show four open subscriptions
         with StrictMode on and three with it off. The Bad subscribe-in-render
@@ -87,9 +87,11 @@ function WhatBreaks() {
         Select &quot;Bad: no cleanup: sockets pile up&quot; and switch the room
         twice. The demo has started three subscriptions, one per room you chose;
         with StrictMode off (the default) the count starts at one. Wait
-        for the next message: the feed adds a copy for every open subscription,
-        so one message now appears three times, and the State &amp; leaks panel
-        lists three alive sockets for the same component.
+        a second: the feed adds one line for every open subscription, so three
+        lines arrive at a time instead of one, two of them from rooms you left
+        (each pretend socket writes its own message, so the lines differ). The
+        State &amp; leaks panel lists three alive sockets for the same
+        component.
       </p>
       <p>
         Why: the effect calls <code>socket.subscribe</code> but returns no
@@ -101,8 +103,8 @@ function WhatBreaks() {
       <h3>Bad: subscribing during render</h3>
       <p>
         Select &quot;Bad: subscribing during render&quot; and wait. The
-        subscription count climbs on its own, every message adds more than one
-        copy, and after twenty subscriptions the demo shows{' '}
+        subscription count climbs on its own, the short message list changes
+        faster and faster, and after twenty subscriptions the demo shows{' '}
         <em>Stopped: subscribing in render</em>. The page stays up because the
         demo stops itself, not because React accepted the code.
       </p>
@@ -112,7 +114,8 @@ function WhatBreaks() {
         may call it twice in development (StrictMode does), and it may throw a
         render away. The listener calls <code>setMessages</code>, so every
         delivered message renders the component again and opens yet another
-        socket. Effects are the place for this work because they run after the
+        socket. The State &amp; leaks tab does not list these sockets: it only
+        records resources started from an effect or an event. Effects are the place for this work because they run after the
         commit and pair every start with a cleanup.
       </p>
 
@@ -180,20 +183,22 @@ export const i09Lesson: Lesson = {
 
   useEffect(() => {
     const socket = fakeSocket(room);
-    socket.subscribe((message) => setMessages(messages.concat(message)));
+    socket.subscribe((message) =>
+      setMessages((current) => current.concat(message)),
+    );
   }, []);
 
   return <MessageList messages={messages} />;
 }`,
       question:
-        'Switching rooms keeps showing messages from the first room, and the list never stops growing. Why?',
+        'After switching to another room, new messages still come from the first room. Why?',
       choices: [
         'The effect has an empty dependency array, so it never runs for a new room and never returns a cleanup',
         'setMessages must be inside a second effect to update the list',
         'fakeSocket can only deliver one message per room',
       ],
       answer: 0,
-      why: 'The effect runs once on mount with the first room and returns no cleanup, so the first socket stays open for the life of the component. The room value is captured from that render (a stale closure) and every delivered message is added to the same list. The fix is to depend on room, return the unsubscribe function, and update state with an updater: setMessages((current) => [...current, message]).',
+      why: 'The effect runs once on mount, with the room of that first render (a stale closure), and returns no cleanup. The first socket stays open, even after the component is gone, and no socket is ever opened for the new room. The fix is to list room in the dependency array and return the unsubscribe function as the cleanup.',
     },
     {
       snippet: `function useRoomMessages(room) {
@@ -205,7 +210,7 @@ export const i09Lesson: Lesson = {
   return messages;
 }`,
       question:
-        'The component shows a warning about updating state during render and the message count jumps. What is the bug?',
+        'Messages arrive faster and faster, although only one room is shown. What is the bug?',
       choices: [
         'The custom hook is called too often, so React shares one message list between components',
         'The subscribe call runs during render, so every render opens another socket and the listener sets state again',

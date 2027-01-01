@@ -41,20 +41,20 @@ export const hydrationMismatchVariant: Variant = {
   label: 'hydration mismatch',
   kind: 'bad',
   summary:
-    'A simulated server render and client render of the same component that reads the clock: the server HTML says 09:00 and the first client render says 09:01. React\'s hydration warning names both texts, and the explanation shows why a value read during render differs and how to fix it.',
+    'A simulated server render and client render of the same component that reads the clock: the server HTML says 09:00 and the first client render says 09:01. React\'s hydration warning shows both texts, and the explanation shows why a value read during render differs and how to fix it.',
   Demo: HydrationMismatch,
   source: badSource,
   highlights: [
     {
-      lines: [14, 19],
-      note: "a representative React 19 hydration warning (#418): the two texts and the causes React lists",
+      lines: [11, 24],
+      note: "the React 19 hydration message (#418), shortened: the causes React lists, then the two texts as + and - lines",
     },
     {
-      lines: [67, 89],
+      lines: [73, 95],
       note: 'the same component rendered twice: server text at 09:00 beside client text at 09:01, and why they differ',
     },
     {
-      lines: [91, 109],
+      lines: [97, 115],
       note: "the warning explained: React compared the texts, regenerates the tree on the client, and the fix reads the time after hydration",
     },
   ],

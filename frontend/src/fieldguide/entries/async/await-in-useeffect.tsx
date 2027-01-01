@@ -20,13 +20,13 @@ const entry: FieldGuideEntry = {
           tool: 'Console',
           steps: [
             'Open the Console in development and repeat the action that mounts the component.',
-            'React warns that an effect function must not return anything besides a function; the message names the effect that returned a promise.',
+            'The Console error starts "useEffect must not return anything besides a function, which is used for clean-up" and goes on to say it looks like you wrote useEffect(async () => ...).',
           ],
         },
         {
           tool: 'Reading the effect',
           steps: [
-            'Read the first line of the effect: useEffect(async () => { ... }) or useEffect(function () { await ... }).',
+            'Read the first line of the effect: useEffect(async () => { ... }) or useEffect(async function () { ... }).',
             'Both forms hand React a promise instead of a cleanup, and the code after await runs later, outside the effect run React is tracking.',
           ],
         },

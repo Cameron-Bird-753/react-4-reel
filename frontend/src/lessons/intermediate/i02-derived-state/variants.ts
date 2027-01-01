@@ -40,11 +40,11 @@ export const syncWithEffectVariant: Variant = {
   source: syncSource,
   highlights: [
     {
-      lines: [39, 47],
+      lines: [41, 49],
       note: 'bad: the total is a second state copy, filled in by an effect after the commit',
     },
     {
-      lines: [49, 53],
+      lines: [51, 57],
       note: 'the render notices that the state copy and the calculation disagree, which is the extra render',
     },
   ],

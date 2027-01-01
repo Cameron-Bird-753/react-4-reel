@@ -42,9 +42,9 @@ export function ReadingTheWrongLine() {
         <h3>The library-frame dead end</h3>
         <p>
           The bottom of a stack is the oldest call, usually the library that called your
-          code, and the last line of a minified error is a bundle. Reading from there
-          names react-dom.development.js or react-dom.production.min.js - library
-          internals - and none of those lines can be fixed in this project.
+          code, and the last line of a minified error is a position in a bundle. Reading
+          from there names react-dom_client.js or a file such as index-Bq3xK2Za.js, and
+          neither is a line you can edit.
         </p>
         <ol>
           {WRONG_READINGS.map((reading) => (

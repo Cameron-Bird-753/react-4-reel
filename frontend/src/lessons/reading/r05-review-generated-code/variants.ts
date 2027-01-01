@@ -1,7 +1,7 @@
 // The two r05 variants in one place (docs/architecture/lesson-spec.md section
 // 2 and docs/architecture/lessons-m8-spec.md section r05): a clean generated
 // SearchPanel that passes the whole checklist, and a plausible one whose names
-// and comments hide four bugs.
+// and comments hide five bugs.
 import type { Variant } from '../../../engine/types';
 import goodSource from './ReviewChecklist.good.tsx?raw';
 import badSource from './plausible-but-wrong.bad.tsx?raw';
@@ -37,13 +37,13 @@ export const plausibleButWrongVariant: Variant = {
   label: 'plausible but wrong',
   kind: 'bad',
   summary:
-    'The same SearchPanel with good names and comments, and four hidden bugs: the effect has no cleanup, the rows use index keys, Add to cart is a div, and the API data is asserted with as Product[]. "Run review" shows the four findings, each linked to its Field Guide entry.',
+    'The same SearchPanel with good names and comments, and five hidden bugs: the effect has no cleanup, old and failed answers are not handled, the rows use index keys, Add to cart is a div, and the API data is asserted with as Product[]. "Run review" shows the five findings, each linked to its Field Guide entry.',
   Demo: PlausibleButWrong,
   source: badSource,
   highlights: [
     {
       lines: [29, 34],
-      note: 'the plausible generated code: the source of the four bugs is in this fixture text',
+      note: 'the plausible generated code: the source of the five bugs is in this fixture text',
     },
     {
       lines: [36, 61],
@@ -51,7 +51,7 @@ export const plausibleButWrongVariant: Variant = {
     },
     {
       lines: [63, 82],
-      note: 'the four findings, each with a link to the Field Guide entry that explains and fixes it',
+      note: 'the five findings, each with a link to the Field Guide entry that explains and fixes it',
     },
   ],
 };

@@ -22,7 +22,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: same object" and click "Copy and rename".',
             'The original and the copy show the same new title and the same tags, and the output says original === copy: true.',
-            'In the Console, log both names after the change (or a JSON.stringify snapshot of each): both snapshots are identical because there is one object.',
+            'In your own copy of the code, log JSON.stringify of both names after the change: the two lines are identical because there is one object.',
           ],
         },
         {
@@ -39,11 +39,11 @@ const entry: FieldGuideEntry = {
       cause: 'A spread copies only the top level, so nested arrays and objects are still shared',
       howToConfirm: [
         {
-          tool: "Console (this entry's demo)",
+          tool: "Lesson b02's demo and the Console",
           steps: [
-            'Select "Bad: shallow copy" and click "Copy and rename".',
+            'Open lesson b02, select "Bad: shallow copy" and click "Copy and rename".',
             'The titles differ, but both tag lists contain the new tag, and the output says original.tags === copy.tags: true.',
-            'In the Console, log original.tags === copy.tags after the spread: true means the array is shared.',
+            'In your own code, log original.tags === copy.tags after the spread: true means the array is shared.',
           ],
         },
         {

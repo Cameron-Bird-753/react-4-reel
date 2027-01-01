@@ -54,6 +54,15 @@ it('shows the VariantView when the entry has a demo', async () => {
   expect(await screen.findByText('Bad fixture demo.')).toBeDefined();
 });
 
+it('gives the entry demo a Mount/Unmount control, which how-to-confirm steps use', async () => {
+  render(<EntryPage id={clockEntry.id} entries={fixtureEntries} lessons={fixtureLessons} />);
+
+  expect(await screen.findByText('Good fixture demo.')).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: 'Unmount' }));
+  await waitFor(() => expect(screen.queryByText('Good fixture demo.')).toBeNull());
+  expect(screen.getByRole('button', { name: 'Mount' })).toBeDefined();
+});
+
 it('shows no demo for an entry without one', () => {
   render(<EntryPage id={blankPageEntry.id} entries={fixtureEntries} lessons={fixtureLessons} />);
 

@@ -60,7 +60,7 @@ function Technical() {
         are called unconditionally in the same order. When it meets a component
         that might break a rule, it safely skips that component and leaves the
         rest of the file optimised. Its ESLint rule, available in the{' '}
-        <code>recommended-latest</code> preset of{' '}
+        <code>recommended</code> preset of{' '}
         <code>eslint-plugin-react-hooks</code>, names the components it cannot
         optimise; in development, React DevTools shows a &quot;Memo ✨&quot;
         badge next to components the compiler did optimise. Neither signal
@@ -68,7 +68,7 @@ function Technical() {
       </p>
       <p>
         This app has no compiler installed and no new packages, so the Good
-        variant reaches the same result by hand: <code>memo</code> for the row,{' '}
+        variant reaches a similar result by hand: <code>memo</code> for the row,{' '}
         <code>useCallback</code> for the select handler and{' '}
         <code>useMemo</code> for the filtered array, with the compiler&apos;s
         idea written beside it as static text. The Bad variant shows the other
@@ -87,7 +87,8 @@ function WhatBreaks() {
       <p>
         Select the Bad &quot;rules the compiler skips&quot; variant and type
         &quot;queue&quot; in the filter. The input shows &quot;queue&quot;, but
-        each card below still says &quot;Card shows: no filter.&quot; The
+        each card below says &quot;Card shows: queu&quot;, the text from one
+        keystroke earlier. The
         &quot;Writes counted on the shared prop&quot; line jumps on every
         keystroke (twice per keystroke in StrictMode). The effect after the
         commit does write the new text into the ref, but no render follows that
@@ -128,7 +129,7 @@ export const a03Lesson: Lesson = {
     {
       tool: 'ESLint: the react-hooks rules and the compiler rules',
       steps: [
-        'Run the project lint (`cd frontend && npx eslint .`): the two react-hooks rules this project enables stay quiet on the Bad file because the config turns them off for *.bad.tsx, and the compiler\'s own lint rules (the recommended-latest preset of eslint-plugin-react-hooks) are not enabled in this app.',
+        'Run the project lint (`cd frontend && npx eslint .`): it reports nothing for the Bad file. The two react-hooks rules this project enables check hook order and dependency arrays, not prop writes or ref reads (and they are off for *.bad.tsx), and the compiler\'s own lint rules (in the recommended preset of eslint-plugin-react-hooks) are not enabled in this app.',
         'In a project that adopts the compiler, that preset is the first tool to reach for: when it names a component, the compiler will skip that component rather than cache it.',
         'Read rules-break-compiler.bad.tsx beside the rule: the render writes to a prop and reads a ref, so it cannot be proven pure.',
       ],
@@ -137,7 +138,7 @@ export const a03Lesson: Lesson = {
       tool: 'React DevTools: the "Memo ✨" badge',
       steps: [
         'In an app with the compiler installed, open React DevTools in development mode: components the compiler optimised show a "Memo ✨" badge next to their names (react.dev, React Compiler installation, "Check React DevTools").',
-        'This app has no compiler, so no badge appears. The Good variant gets the same quiet rows by hand with memo, useCallback and useMemo; the badge is a check on the compiler, not a fix for a rules break.',
+        'This app has no compiler, so no badge appears. The Good variant gets its quiet rows by hand with memo, useCallback and useMemo; the badge is a check on the compiler, not a fix for a rules break.',
       ],
     },
   ],

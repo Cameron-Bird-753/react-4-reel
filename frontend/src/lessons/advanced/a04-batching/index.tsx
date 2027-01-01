@@ -37,8 +37,8 @@ function Plain() {
       </p>
       <p>
         The Good demo changes three values in a click, in a timeout and in a
-        promise, and shows one render for each action; its one flushSync covers
-        the scroll-to-the-new-row case. The first Bad demo reads the list before
+        promise, and shows one render for each of those three actions; its one
+        flushSync covers the scroll-to-the-new-row case. The first Bad demo reads the list before
         React has added the row and scrolls to the previous last row. The second
         Bad demo wraps every update in flushSync, so one click renders three
         times.
@@ -75,7 +75,8 @@ function Technical() {
         one batched render into several synchronous renders and commits, and can
         also flush pending work that was not ready. React cannot flush in the
         middle of a render, so calling it during render, in an effect or in a
-        class lifecycle method does nothing and logs a warning; the place for it
+        class lifecycle method does not flush there: the callback still runs, but
+        React logs a warning and renders later as usual; the place for it
         is an event handler (from an effect, defer it to a microtask).
       </p>
       <p>
@@ -194,7 +195,7 @@ export const a04Lesson: Lesson = {
   flushSync(() => setSelectedId(null));
 }`,
       question:
-        'One click runs these three lines. How many renders and commits does it cause, and why is that a problem?',
+        'One click runs these three lines, and each one changes its state. How many renders and commits does it cause, and why is that a problem?',
       choices: [
         'Three, because each flushSync renders and commits before the next line; batching the three updates would need one render',
         'One, because flushSync only marks the updates as urgent',

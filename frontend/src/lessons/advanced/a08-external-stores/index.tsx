@@ -75,7 +75,8 @@ function Technical() {
         <code>Object.is</code>, until the store actually changes. Returning a
         fresh object on every call tells React &quot;changed&quot; every time:
         it warns in the Console (&quot;The result of getSnapshot should be
-        cached to avoid an infinite loop&quot;) and re-renders without end. A
+        cached to avoid an infinite loop&quot;) and re-renders over and over,
+        until React gives up with &quot;Maximum update depth exceeded&quot;. A
         store keeps one snapshot object and replaces it only when the value
         moves; the second Bad demo skips that rule and the guard in the demo
         stops the loop after 50 checks.
@@ -83,9 +84,10 @@ function Technical() {
       <p>
         Both Bad demos remove the guarantee. The effect-copy demo subscribes,
         then copies <code>getSnapshot().jobsPerMinute</code> into the
-        widget&apos;s own state in an effect. An effect runs after the commit,
-        so the copy is already one step behind; two widgets whose effects land
-        at different moments commit with different numbers. React has no idea
+        widget&apos;s own state each time the store notifies it. Two widgets
+        whose copies land at different moments commit with different numbers. In this demo the
+        south widget&apos;s copy waits 80 ms; two copies written in the same
+        tick would be batched into one commit and would agree. React has no idea
         those two state values belong to the same store, and it never re-checks
         them against it. Reading the store with <code>useSyncExternalStore</code>{' '}
         instead keeps both widgets on the value React has just checked.
@@ -109,10 +111,10 @@ function WhatBreaks() {
         instead of the store.
       </p>
       <p>
-        Why: the subscription only schedules a write to the widget&apos;s own
-        state, and the write happens in an effect after the commit. The two
-        copies are updated separately, so a commit can contain a new value from
-        one widget and an old value from the other. Nothing compares the two
+        Why: each widget subscribes in an effect and writes what it hears into
+        its own state. The two copies are updated separately (the south one
+        80 ms later), so a commit can contain a new value from one widget and
+        an old value from the other. Nothing compares the two
         copies with the store at commit time, so the disagreement is never
         corrected before it is painted.
       </p>
@@ -120,7 +122,7 @@ function WhatBreaks() {
       <h3>Bad: a snapshot that is a new object every time</h3>
       <p>
         Select the Bad &quot;a snapshot that is a new object every time&quot;
-        variant. The Console fills with the warning &quot;The result of
+        variant. The Console shows the warning &quot;The result of
         getSnapshot should be cached to avoid an infinite loop&quot;, the demo
         keeps re-rendering, and then the guard line appears: &quot;Stopped after
         50 snapshot checks&quot;. Without the guard the page would never settle
@@ -144,7 +146,7 @@ export const a08Lesson: Lesson = {
   lab: 'dashboard',
   title: 'External stores and useSyncExternalStore',
   plainGoal:
-    'Read one live metrics store from several dashboard widgets with useSyncExternalStore, then see how per-widget copies tear a commit during a burst and how a new object on every getSnapshot call re-renders for ever.',
+    'Read one live metrics store from several dashboard widgets with useSyncExternalStore, then see how per-widget copies tear a commit during a burst and how a new object on every getSnapshot call re-renders over and over.',
   variants: a08Variants,
   controls: ['mount', 'strict'],
   Plain,
@@ -192,7 +194,7 @@ function Widget() {
   return <p>Jobs per minute: {snapshot.jobsPerMinute}</p>;
 }`,
       question:
-        'The store never changes, yet the widget re-renders without end. What is the cause?',
+        'The store never changes, yet the widget re-renders until React stops it with "Maximum update depth exceeded". What is the cause?',
       choices: [
         'getSnapshot returns a new object on every call, so React sees a change every time',
         'subscribe returns an unsubscribe function instead of a listener',
@@ -202,29 +204,30 @@ function Widget() {
       why: 'React compares the snapshot it read during the render with the one it reads before committing using Object.is. Two calls to this getSnapshot return two different objects, so every check looks like a change and React renders again. Keeping one snapshot object in the store fixes it.',
     },
     {
-      snippet: `function Widget({ store }: { store: MetricsStore }) {
+      snippet: `function Widget({ store, copyDelayMs }: { store: MetricsStore; copyDelayMs: number }) {
   const [jobsPerMinute, setJobsPerMinute] = useState(
     store.getSnapshot().jobsPerMinute,
   );
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => {
-      setJobsPerMinute(store.getSnapshot().jobsPerMinute);
+      const next = store.getSnapshot().jobsPerMinute;
+      setTimeout(() => setJobsPerMinute(next), copyDelayMs);
     });
     return unsubscribe;
-  }, [store]);
+  }, [store, copyDelayMs]);
 
   return <p>Jobs per minute: {jobsPerMinute}</p>;
 }`,
       question:
-        'Two widgets rendered with this code show different numbers for a moment during a fast burst. Which change addresses the cause?',
+        'Two widgets with this code and different delays show different numbers for a moment during a fast burst. Which change addresses the cause?',
       choices: [
         'Read the store with useSyncExternalStore instead of copying it into state in an effect',
         'Move the subscription into the render body so it starts sooner',
         'Wrap the setState call in startTransition so both updates land together',
       ],
       answer: 0,
-      why: 'The copy is written in an effect after the commit, so each widget is one render behind at a moment of its own choosing; React has no reason to compare the two copies with the store. useSyncExternalStore reads the store during render and re-checks it before committing, which keeps every widget on one version of the store per commit.',
+      why: 'Each widget keeps a second copy of the value and writes it at its own moment; React has no reason to compare the two copies with the store. useSyncExternalStore reads the store during render and re-checks it before committing, which keeps every widget on one version of the store per commit.',
     },
   ],
   learnMore: `I am learning React (advanced level). Explain external stores and useSyncExternalStore, including tearing. I understand components, props, state, effects, subscriptions and the commit phase.

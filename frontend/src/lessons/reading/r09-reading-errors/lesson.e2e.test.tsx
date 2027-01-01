@@ -111,7 +111,7 @@ it('Bad wrong line shows the library-frame dead end (E2E wrong result)', async (
     within(deadEnd).getByRole('heading', { name: 'The library-frame dead end' }),
   ).toBeDefined();
   expect(
-    within(deadEnd).getAllByText(/react-dom\.development\.js/).length,
+    within(deadEnd).getAllByText(/react-dom_client\.js/).length,
   ).toBeGreaterThan(0);
   expect(
     within(deadEnd).getByText(/ProductCard at Shop\.tsx:18:24/),

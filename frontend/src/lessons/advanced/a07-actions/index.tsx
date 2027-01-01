@@ -122,8 +122,9 @@ function WhatBreaks() {
       <p>
         Select the Bad &quot;two saves from one click&quot; variant and click
         &quot;Save name&quot; twice quickly. The counter shows two requests
-        while the first save is still running, and the Network panel lists the
-        same save twice. Nothing on the form looks different between the clicks:
+        while the first save is still running, and the State &amp; leaks tab
+        lists two pending requests for the same save. (The requests are
+        simulated, so the browser&apos;s Network panel stays empty.) Nothing on the form looks different between the clicks:
         the button stays enabled and its label never changes.
       </p>
       <p>
@@ -152,19 +153,19 @@ export const a07Lesson: Lesson = {
   whatBreaks: WhatBreaks,
   spotIt: [
     {
-      tool: 'Network',
+      tool: 'State & leaks tab (requests)',
       steps: [
-        'Open the Network panel and submit the Good form with "Server rejects the save" on: one save request appears, then fails, and the name on screen goes back to the saved one.',
-        'Switch to the Bad "two saves from one click" variant, clear the log and click Save twice: the same request appears twice while the first one is still pending.',
+        'Open the State & leaks tab and submit the Good form with "Server rejects the save" on: one request is listed under Alive resources until the answer arrives, then the name on screen goes back to the saved one. The requests are simulated, so the browser Network panel does not show them.',
+        'Switch to the Bad "two saves from one click" variant and click Save twice quickly: two requests for the same save are listed while the first one is still pending. The Slow network slider gives you more time.',
         'Compare the requests with the page: the Good form sends one request per save because its button is disabled while pending, while the Bad form sends a request per click.',
       ],
     },
     {
       tool: 'Timeline',
       steps: [
-        'Submit the Good form and read the Timeline in order: the optimistic name commits first, the action is pending while the request runs, and a second commit swaps in the saved name or the error when the action settles.',
+        'Submit the Good form and read the Timeline in order: the request starts first, then a commit shows the pending flag and the optimistic name, and after the request stops a later commit swaps in the saved name or the error.',
         'In the Bad "a name that never rolls back" variant the failure commit only adds the error line; no commit restores the saved name.',
-        'In the Bad "two saves from one click" variant look for two request effects from two submits, and one setState per answer.',
+        'In the Bad "two saves from one click" variant look for two "start request" lines from two submits, and one setState of the name per answer.',
       ],
     },
     {
@@ -177,7 +178,7 @@ export const a07Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'Both versions submit one form at a time and read its fields as strings; the component still owns the pending, error and rollback behaviour, and a failed request still needs an explicit path that leaves the last saved value on screen.',
+    same: 'Both versions read text fields as strings; the component still owns the pending, error and rollback behaviour, and a failed request still needs an explicit path that leaves the last saved value on screen.',
     changed: {
       r18: 'The form uses onSubmit plus event.preventDefault(); the component keeps its own pending, error and previous-value state, and an optimistic update has to restore the previous value in its catch block by hand.',
       r19: 'The form takes an async function as its action prop: React passes the FormData, useActionState wraps the action with its result and error, useFormStatus reads the pending state inside the form, and useOptimistic drops the temporary value when the action settles without a new committed value.',
@@ -216,7 +217,7 @@ export const a07Lesson: Lesson = {
   <button type="submit">Save</button>
 </form>
 
-async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
   event.preventDefault();
   await fakeApi('/settings', { name: readName(event) });
 }`,
@@ -243,7 +244,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
   // variants.
   troubleshooting: {
     order:
-      'Read the Network panel first: one failed save with a wrong name on screen points at a missing rollback, while two requests from two clicks point at a missing pending state. Then read the Timeline in order: in the Good demo the optimistic name commits, the action is pending, and a later commit swaps in the saved name or the error; in the no-rollback Bad demo the failure commit only adds the error; in the double-submit Bad demo two submits start two requests and each answer sets state again. Finally read the hooks in React DevTools: a finished request whose name state still holds the rejected value has no committed value to fall back to.',
+      'Read the requests first (the State & leaks tab and the Timeline here, the Network panel in an app with real requests): one failed save with a wrong name on screen points at a missing rollback, while two requests from two clicks point at a missing pending state. Then read the Timeline in order: in the Good demo the optimistic name commits, the action is pending, and a later commit swaps in the saved name or the error; in the no-rollback Bad demo the failure commit only adds the error; in the double-submit Bad demo two submits start two requests and each answer sets state again. Finally read the hooks in React DevTools: a finished request whose name state still holds the rejected value has no committed value to fall back to.',
     prevent:
       'Keep the committed value in the action result and the temporary value in useOptimistic, so a rejected action returns the previous name and React discards the temporary one; put the submit button in a child of the form and disable it with useFormStatus while pending (or track a pending flag yourself). Add a test for a rejected save that checks the old name returns, and a test that two fast submits still send one request.',
   },

@@ -14,6 +14,7 @@
 // fixed shape. Typed TypeScript: typed props, no `any`.
 import { useEffect, useState } from '@lab/react';
 import { fakeApi } from '../../../lab/services';
+import { labSettings } from '../../../lab/settings';
 
 type Product = {
   id: string;
@@ -42,10 +43,9 @@ function resultsFor(query: string): string[] {
   return SEARCH_RESULTS[query] ?? [`${query} result one`, `${query} result two`];
 }
 
-// The answer for "sho" is slower than the answer for "shoe": the older query
-// lands last when nothing stops it.
+// The slider adds to every request; "sho" answers after the newer "shoe".
 function delayFor(query: string): number {
-  return query === 'sho' ? 600 : 100;
+  return labSettings.get().networkDelayMs + (query === 'sho' ? 600 : 100);
 }
 
 function countText(count: number): string {

@@ -73,9 +73,9 @@ export function BatchedUpdates() {
     <div>
       <h3>Ops Dashboard: one render per batch</h3>
       <p>
-        Each button below changes clicks, updates and the last source together.
-        Watch the render count: it rises once per action, although three pieces
-        of state changed. A timeout and a promise are batched too, because
+        The first three buttons change clicks, updates and the last source
+        together. Watch the render count: each of them raises it once, although
+        three pieces of state changed. A timeout and a promise are batched too, because
         automatic batching does not depend on a React event handler. StrictMode
         runs every render twice in development, so turn it off to count exactly
         one render per action; the Timeline marks the extra dev-only render.
@@ -100,7 +100,8 @@ export function BatchedUpdates() {
       <p>
         Adding a row and scrolling to it has to read the DOM straight away. That
         is the one case where this demo uses flushSync: without it, the read
-        would still see the list from before the update.
+        would still see the list from before the update. This click renders
+        twice: once inside flushSync and once for the status line.
       </p>
       <button type="button" onClick={addRowWithFlush}>
         Add row and scroll with flushSync

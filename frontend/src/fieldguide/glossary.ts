@@ -181,7 +181,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Owner',
     plain: 'The one component that keeps a value and is allowed to change it.',
     technical:
-      'The component that calls useState for a value; it writes the value and passes copies to the components below it through props.',
+      'The component that calls useState for a value; it writes the value and passes it to the components below it through props.',
   },
   state: {
     term: 'State',
@@ -295,7 +295,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'flushSync',
     plain: 'A call that tells React to render and update the screen right now instead of waiting for the rest of the event.',
     technical:
-      'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and it noops with a warning during render, in an effect or in a class lifecycle method.',
+      'A react-dom function that flushes the updates queued inside its callback, rendering and committing before it returns; it is meant for the rare case where the next line must read the updated DOM, and during render, in an effect or in a class lifecycle method it does not flush: React logs a warning and renders later as usual.',
   },
   transition: {
     term: 'Transition',
@@ -361,7 +361,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'any',
     plain: 'A type that turns the checker off for a value.',
     technical:
-      'The TypeScript type that is compatible with every other type and allows every operation, so a value typed any is not checked until a narrower type is asserted.',
+      'The TypeScript type that is compatible with every other type and allows every operation, so a value typed any is not checked until a test narrows it.',
   },
   json: {
     term: 'JSON',
@@ -433,7 +433,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Component stack',
     plain: 'The list of React components an error passed through, from the component that failed up to the top of the page.',
     technical:
-      'The component tree React prints with an error it caught while rendering: entries name a component and its source location, from the failed component up through its parents, and they are separate from the JavaScript call stack.',
+      'The component tree React reports for an error thrown while rendering (React 19 passes it as info.componentStack; React 18 also printed it in the Console): entries name a component and its source location, from the failed component up through its parents, and they are separate from the JavaScript call stack.',
   },
   primitive: {
     term: 'Primitive',
@@ -469,7 +469,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Deep copy',
     plain: 'A copy that also copies everything inside, so the two share nothing.',
     technical:
-      'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in, and it cannot copy functions or class instances.',
+      'A deep copy duplicates the whole object tree; structuredClone(value) is the browser built-in; it throws on a function and turns a class instance into a plain object.',
   },
   identity: {
     term: 'Identity',
@@ -535,7 +535,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Event loop',
     plain: 'The queue that runs waiting callbacks when the current code is finished.',
     technical:
-      'The host loop that drains the task queue and then the microtask queue; promise continuations are microtasks, so they run before the next timer.',
+      'The host loop that takes one task at a time and runs every waiting microtask before the next task; promise continuations are microtasks, so they run before the next timer.',
   },
   'race-condition': {
     term: 'Race condition',
@@ -655,7 +655,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Position',
     plain: 'The slot an element occupies among its siblings in the tree.',
     technical:
-      'An element index among its siblings under the same parent; with the element type it forms the identity of an unkeyed component, so an element that moves one slot along becomes a new instance.',
+      'An element index among its siblings under the same parent; with the element type it forms the identity of an unkeyed component, so an element that moves one slot along takes over whatever instance of the same type was in that slot, or mounts anew.',
   },
   key: {
     term: 'Key',
@@ -757,7 +757,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Profiler flamegraph',
     plain: 'The chart of one render pass, where each bar is a component and a wider bar means that component took longer.',
     technical:
-      'The React DevTools Profiler view that lists commits as rows and draws a bar for each component that rendered in a commit, with the bar width proportional to the time spent rendering it.',
+      'The React DevTools Profiler view of one commit: the component tree with a bar per component, grey for those that did not render, and wider for those that took longer to render (children included).',
   },
   'why-did-this-render': {
     term: 'Why did this render?',
@@ -835,7 +835,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Event object',
     plain: 'The small package of information React hands a handler about what just happened.',
     technical:
-      'React’s synthetic event wrapper for a browser event; it carries target and currentTarget and is reused across handler calls, so read the fields it needs inside the handler.',
+      'React’s synthetic event wrapper for a browser event; it carries target and currentTarget. React 17 and later do not reuse the object, but currentTarget is only set while the handler runs, so read it there.',
   },
   'semantic-html': {
     term: 'Semantic HTML',
@@ -1327,7 +1327,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'forwardRef',
     plain: 'The React 18 wrapper that let a function component receive a ref from its parent.',
     technical:
-      'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead, and forwardRef is deprecated.',
+      'An API that wraps a function component so the parent’s ref is passed as a second argument: forwardRef((props, ref) => ...). React 19 receives ref as a prop instead; react.dev says forwardRef will be deprecated in a future release.',
   },
   idempotent: {
     term: 'Idempotent',

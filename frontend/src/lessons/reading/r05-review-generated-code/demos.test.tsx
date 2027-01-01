@@ -1,6 +1,6 @@
 // Demo tests for lesson r05 (docs/architecture/lessons-m8-spec.md section r05
 // Tests): the Good checklist passes every item with a reason, and the Bad
-// plausible-but-wrong checklist shows its four findings only after "Run
+// plausible-but-wrong checklist shows its five findings only after "Run
 // review", each finding linking its Field Guide entry.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
@@ -60,7 +60,7 @@ it('the Good checklist passes every item with a one-line reason', async () => {
   expect(within(checklist).getByText(/no data becomes HTML or a URL/)).toBeDefined();
 });
 
-it('the Bad checklist shows four findings with Field Guide links after "Run review"', async () => {
+it('the Bad checklist shows five findings with Field Guide links after "Run review"', async () => {
   render(<DemoLab Demo={plausibleButWrongVariant.Demo} controls={['mount']} />);
   await screen.findByRole('heading', { name: 'Review a plausible SearchPanel' });
 
@@ -70,9 +70,10 @@ it('the Bad checklist shows four findings with Field Guide links after "Run revi
 
   const findings = screen.getByRole('region', { name: 'Findings' });
   const titles = within(findings).getAllByRole('heading', { level: 4 });
-  expect(titles).toHaveLength(4);
+  expect(titles).toHaveLength(5);
   expect(titles.map((title) => title.textContent)).toEqual([
     'The search effect never stops its request',
+    'Old, failed and cleared searches are not handled',
     'The result rows use the array index as the key',
     'Add to cart is a div with onClick',
     'The API data is asserted with as Product[]',
@@ -81,6 +82,7 @@ it('the Bad checklist shows four findings with Field Guide links after "Run revi
   const links = within(findings).getAllByRole('link');
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '#/field-guide/late-update-after-unmount',
+    '#/field-guide/old-results-appear',
     '#/field-guide/typed-text-jumps-row',
     '#/field-guide/cant-reach-with-tab',
     '#/field-guide/ts-happy-app-crashes',

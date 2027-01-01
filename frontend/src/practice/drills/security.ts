@@ -17,7 +17,7 @@ const drills: Drill[] = [
       'img tags are ignored inside dangerouslySetInnerHTML.',
     ],
     answer: 1,
-    why: 'dangerouslySetInnerHTML inserts raw HTML, so a visitor can inject markup and scripts that run for everyone who views it. Render untrusted text as a child ({text}) or sanitize it with a vetted library.',
+    why: 'dangerouslySetInnerHTML inserts raw HTML, so a visitor can inject markup whose event handlers run for everyone who views it. Render untrusted text as a child ({text}) or sanitize it with a vetted library.',
   },
   {
     id: 'security-secret-in-bundle',

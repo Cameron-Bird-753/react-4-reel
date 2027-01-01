@@ -24,15 +24,15 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: typo crashes the add" and click "Add Jam".',
             'Read the box "What the Console shows": the first line is the message, and the lines under it are the first four stack frames.',
-            'Find the first frame that names a file you wrote: it is addItem in the Bad file, on the line that reads .price. The frames below it only show the browser dispatching the click.',
+            'Find the first frame that names a file you wrote: it is addItem in the Bad file, on the line that reads .price. The frames below it are the click handler that called it and then React handling the click.',
           ],
         },
         {
-          tool: 'Sources: Pause on exceptions',
+          tool: 'Sources: pause on caught exceptions',
           steps: [
-            'In Sources, turn on "Pause on exceptions" (the stop-sign icon) and click "Add Jam" again.',
+            'In Sources, tick "Pause on caught exceptions" (the demo catches this error) and click "Add Jam" again. If it stops inside React code first, resume.',
             'The debugger pauses on the line that threw, before the catch runs; the Scope pane shows product as undefined and productId as "jamm".',
-            'Step over the line to watch the throw and the catch, then turn "Pause on exceptions" off.',
+            'Step over the line to watch the throw and the catch, then untick "Pause on caught exceptions".',
           ],
         },
       ],

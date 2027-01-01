@@ -1,6 +1,6 @@
 // Lesson i09, Bad variant 1: the room effect subscribes but never returns a
-// cleanup. Switching rooms twice leaves the first two sockets open, so every
-// message is delivered once per open subscription and the State & leaks panel
+// cleanup. Switching rooms twice leaves the first two sockets open, so lines
+// arrive from every open subscription and the State & leaks panel
 // shows the extra sockets (docs/architecture/lessons-m14-spec.md section i09).
 import { useEffect, useState } from '@lab/react';
 import { fakeSocket } from '../../../lab/services';
@@ -27,8 +27,8 @@ function LeakyFeed() {
   useEffect(() => {
     const socket = fakeSocket(room, { intervalMs: NO_UNSUBSCRIBE_INTERVAL_MS });
     // bad: the subscription is started on every room change and never stopped.
-    // The previous room's socket keeps sending, so each message arrives once
-    // for every subscription that is still open.
+    // The previous room's socket keeps sending, so a line arrives for
+    // every subscription that is still open.
     socket.subscribe((message) => {
       setMessages((current) => [
         ...current,
@@ -49,7 +49,7 @@ function LeakyFeed() {
       <p>
         Switching room starts a new subscription but the old one is never
         stopped. Try two switches, then wait: the messages from every room keep
-        arriving, and one message is delivered once per open socket.
+        arriving, one line for each open socket.
       </p>
       <label>
         Room

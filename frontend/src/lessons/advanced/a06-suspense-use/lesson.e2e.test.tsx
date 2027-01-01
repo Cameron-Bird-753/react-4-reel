@@ -119,7 +119,7 @@ it('the promise-in-render demo shows the guard message (E2E wrong result)', asyn
     }),
   ).toBeTruthy();
 
-  // The wrong result: the loading line keeps coming back, the guard stops the
+  // The wrong result: the loading line stays up, the guard stops the
   // loop after ten requests and the page shows what happened.
   expect(
     await within(demoRoot).findByText(/Stopped after 10 requests/, undefined, {

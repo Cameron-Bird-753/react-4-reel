@@ -55,7 +55,7 @@ export const memoNewPropsVariant: Variant = {
     },
     {
       lines: [68, 70],
-      note: 'the filtered array is rebuilt on every render, so the grid hands new work to the rows',
+      note: 'the filtered array is rebuilt on every render; this costs a little but does not by itself re-render rows, because each row object is the same one',
     },
     {
       lines: [98, 102],

@@ -146,6 +146,7 @@ export function fakeSocket(
         'subscription',
         `socket room ${room}`,
         getCurrentOwner(),
+        () => runUntracked(() => clearInterval(handle)),
       );
       const handle = runUntracked(() =>
         setInterval(() => {

@@ -23,7 +23,7 @@ import {
   seededChatBugsVariant,
 } from './variants';
 
-const CONTROLS = ['mount', 'strict', 'slowNetwork', 'step'] as const;
+const CONTROLS = ['mount', 'strict', 'step'] as const;
 
 beforeEach(() => {
   // Only the timers are faked: the bus and DemoLab work in microtasks.

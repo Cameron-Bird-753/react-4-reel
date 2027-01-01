@@ -29,7 +29,7 @@ const drills: Drill[] = [
     </ErrorBoundary>
   );
 }`,
-    question: 'The learner clicks the button and the whole app goes blank. Why did the boundary not catch it?',
+    question: 'The learner clicks the button; the Console shows the error, but the boundary shows no fallback. Why did the boundary not catch it?',
     choices: [
       'Error boundaries only catch errors thrown during rendering or in lifecycle methods, not in event handlers; catch this one in the handler.',
       'Error boundaries only catch async errors.',

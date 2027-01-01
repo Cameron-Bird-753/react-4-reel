@@ -91,7 +91,7 @@ These rules apply to every order that points at this file; the order's own secti
 - E2E wrong result: the `measure-in-effect` code and summary name `useEffect` and its Timeline shows `effect run` where Good shows `layout effect run`.
 
 ## i12 Debug kit 3 and intermediate capstone
-- Folder `intermediate/i12-debug-kit-3`, after `i11`; lab `chat`; controls `mount`, `strict`, `slowNetwork`, `step`.
+- Folder `intermediate/i12-debug-kit-3`, after `i11`; lab `chat`; controls `mount`, `strict`, `step` (sockets only, no request for the slider to slow down).
 - Good `TeamChat.good.tsx`: the Team Chat lab app (rooms, users, presence, theme, live messages) with no known bugs.
 - Bad `seeded-chat-bugs.bad.tsx`: six seeded bugs: context value object (i07), no unsubscribe (i09), derived state via effect (i02), focus not returned (i04), missing error boundary (i10), hook in a condition (i08). `whatBreaks` has a "Bug hunt" of six `<details>` with the symptom, the filled 7 steps and the question to an AI agent.
 - Tests: Good: one subscription after room switches, focus returns; Bad: at least three bugs visible in tests.

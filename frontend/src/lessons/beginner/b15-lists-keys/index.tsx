@@ -159,7 +159,7 @@ export const b15Lesson: Lesson = {
       tool: 'Console: the unique-key warning',
       steps: [
         'Select the Bad "missing key" variant and read the Console: "Each child in a list should have a unique key prop" names the list that needs keys.',
-        'Read the component stack under the warning to find the map call that renders the rows, then add key={product.id} on the row.',
+        'Read the end of the warning, "Check the render method of `MissingKey`.": it names the component whose map call renders the rows. Add key={product.id} on the row there.',
         'Rerun the sort: the warning is gone, and the note stays with its product in the DOM panel and React DevTools.',
       ],
     },

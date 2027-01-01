@@ -24,14 +24,14 @@ function Plain() {
         helper asks all of that back, one message at a time, before any work can start.
       </p>
       <p>
-        There is a ready-made shape for the answer: the seven steps you already use to find
-        a bug. Write down what should happen and what does happen, the steps that show it,
+        There is a ready-made shape for the answer, taken from the troubleshooting steps you
+        already use to find a bug. Write down what should happen and what does happen, the steps that show it,
         the component, the thing that owns the value, the values you saw, the order events
         ran in, and what you tried. Put those seven answers in one message and the helper
         can begin at the evidence instead of at the beginning.
       </p>
       <p>
-        The Good demo is a form with one field per step. Fill what you know and it builds
+        The Good demo is a form with seven fields taken from those steps. Fill what you know and it builds
         one question you can copy. The Bad demo shows what a vague question gets back: a
         fixed, unhelpful answer and the list of questions a helper would have to ask.
       </p>
@@ -62,13 +62,18 @@ function Technical() {
         next time.
       </p>
       <p>
+        The Good form and the checklist below use seven fields for the first six of those
+        steps: Describe is split into expected vs actual and steps to reproduce. Prevent is
+        left out, because you can usually fill it only once the cause is known.
+      </p>
+      <p>
         A <Term id="minimal-example">minimal example</Term> is the setting for those
         sentences: the smallest set of components, data and actions that still shows the
         bug, so unrelated code does not hide the cause. The lesson r05 checklist helps here
         too: when you name the component, the owner and the effect order, you are reading
         the code with the same categories the review uses.
       </p>
-      <h3>Checklist: the seven steps as questions</h3>
+      <h3>Checklist: seven fields as questions</h3>
       <ul>
         <li>
           <strong>Expected vs actual:</strong> what should the screen show, and what does
@@ -98,9 +103,9 @@ function Technical() {
         </li>
       </ul>
       <p>
-        The lesson page&apos;s troubleshooting card already turns these answers into one
-        question in the &quot;Ask an AI agent&quot; box. Fill the notes in step order, read
-        the box, and add any step whose note is still empty before you copy it.
+        The lesson page&apos;s troubleshooting card shows a worked example: notes for all
+        seven steps of the method and the &quot;Ask an AI agent&quot; box built from them.
+        The card is read-only; to write a question of your own, use the Good form.
       </p>
     </div>
   );
@@ -125,7 +130,7 @@ function WhatBreaks() {
         nothing to narrow down.
       </p>
       <p>
-        The Good variant answers the same seven steps in the same order. Its built question
+        The Good variant asks for the same seven facts in the same order. Its built question
         contains the expected and actual result, the exact steps, the component, the owner,
         the values, the order of events and what was tried, so the helper can go straight
         to the cause. The lesson is not that a short message is bad; it is that the missing
@@ -151,9 +156,9 @@ export const r06Lesson: Lesson = {
     {
       tool: "The troubleshooting card's \"Ask an AI agent\" box",
       steps: [
-        'Walk the seven steps in the troubleshooting card and write one line per step: expected vs actual, reproduction steps, component, owner, values, order of events, what you tried.',
-        'Read the question the box builds. It puts the filled notes in step order and leaves an empty step out, so the question is as complete as your notes are.',
-        'If a step is still empty, fill it before you copy the question. That empty step is exactly the question a helper would have to ask back, and the Bad demo shows what happens when all seven are missing.',
+        'Read the troubleshooting card on this page: it has an example note for each of the seven steps, in order. You cannot type into it.',
+        'Read the question the box builds from those notes and see how each sentence gives the helper one piece of evidence.',
+        'For your own bug, fill the Good form instead. An empty field is left out of the built question, and it is usually something the helper will ask back.',
       ],
     },
   ],

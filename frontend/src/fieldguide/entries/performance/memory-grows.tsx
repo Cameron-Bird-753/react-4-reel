@@ -20,7 +20,7 @@ const entry: FieldGuideEntry = {
           steps: [
             'Select "Bad: no cleanup: sockets pile up" and switch the room twice.',
             'Open the State & leaks panel: three "socket room ..." subscriptions are alive under the same component.',
-            'Wait for a message: it arrives once per open subscription, and after Unmount the entries say LEAK: owner unmounted.',
+            'Wait a second: one line arrives for each open subscription, rooms you left included, and after Unmount the entries say LEAK: owner unmounted.',
           ],
         },
         {
@@ -41,14 +41,14 @@ const entry: FieldGuideEntry = {
           tool: 'State & leaks (lesson b18)',
           steps: [
             'Open the "clock runs faster" or "resize listeners pile up" Bad variant and mount it more than once.',
-            'Read the Alive resources list: each mount added another interval or listener.',
-            'Click Unmount and read the red lines: the resources still say LEAK: owner unmounted.',
+            'With the listener variant, resize the window: the Timeline logs one setState line for each mount so far.',
+            'Click Unmount and read the Alive resources list: what the last mount started still says LEAK: owner unmounted.',
           ],
         },
         {
           tool: 'Timeline',
           steps: [
-            'Trigger the action twice and read the run lines: the interval or listener start lines repeat with no cleanup line between them.',
+            'Click Unmount and read the Timeline: an effect that started an interval or listener has no matching cleanup or stop line.',
             'A cleanup line appears only if the effect returned a function that stops what it started.',
           ],
         },

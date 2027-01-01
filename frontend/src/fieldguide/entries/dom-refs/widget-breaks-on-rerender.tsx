@@ -38,10 +38,10 @@ const entry: FieldGuideEntry = {
         'The widget mounts into a node React also renders, and a later render replaces or clears that node (children changed, a new key, innerHTML), or the effect has no cleanup, so StrictMode double-mounts the widget in development and the first instance is never destroyed.',
       howToConfirm: [
         {
-          tool: 'DOM panel (this lab)',
+          tool: 'Elements panel and StrictMode',
           steps: [
-            'Watch the demo while a state change happens: the node holding the widget flashes as removed and added, which is React replacing it.',
-            'Turn StrictMode on and mount the demo: a mount effect without cleanup runs twice, so the widget is created twice.',
+            'Watch the widget\'s node while a state change happens: if the node or its children are removed and added again, React is replacing it.',
+            'Run the component inside StrictMode in development: React runs a mount effect, its cleanup and the effect again, so without a cleanup the widget is created twice.',
           ],
         },
         {

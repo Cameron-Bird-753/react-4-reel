@@ -29,9 +29,9 @@ const entry: FieldGuideEntry = {
           ],
         },
         {
-          tool: 'Network and React DevTools',
+          tool: 'Requests and React DevTools',
           steps: [
-            'In the Network panel, confirm the save request failed (a failed request entry, not a successful one).',
+            'Confirm the save really failed: the demo shows the rejection message (its requests are simulated, so the Network panel stays empty; in a real app the Network panel shows the failed request).',
             'Open React DevTools > Components and select the form: the name state holds the rejected value after the failure instead of the last saved name.',
             'Read the catch block: it sets an error but never restores the previous value.',
           ],

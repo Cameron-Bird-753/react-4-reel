@@ -62,7 +62,9 @@ function Technical() {
       <p>
         <Term id="strict-mode">StrictMode</Term> is a development-only wrapper.
         It double-invokes render and runs each effect&apos;s setup, then its
-        cleanup, then the setup again; production builds run everything once.
+        cleanup, then the setup again; React 19 also attaches, detaches and
+        re-attaches each ref callback on mount. Production builds run
+        everything once.
         That is not a bug to suppress: the second run is a detector for code
         that is not <Term id="idempotent">idempotent</Term>, where doing the same
         operation twice has a different result from doing it once. An analytics
@@ -92,7 +94,7 @@ function Technical() {
         <code>unmountComponentAtNode</code> becomes <code>root.unmount()</code>;
         and <code>ReactDOM.findDOMNode</code> becomes a DOM ref. String refs are
         removed, so a class component uses a ref callback or an object ref.
-        React 19 also ignores <code>propTypes</code> and{' '}
+        React 19 also ignores <code>propTypes</code> on every component and{' '}
         <code>defaultProps</code> on function components: a default parameter
         replaces <code>defaultProps</code>, and TypeScript replaces{' '}
         <code>propTypes</code>. Class components keep{' '}
@@ -122,18 +124,23 @@ function WhatBreaks() {
         variant with StrictMode on. The counters read &quot;Effect setups:
         2&quot; and &quot;Analytics events sent: 2&quot;, and the analytics log
         lists two sends of the same page view. In the Timeline the mount shows
-        the setup, cleanup and setup again that the lesson engine marks as a
-        development re-run. Turn StrictMode off and the counters read one setup
+        the effect run twice, the second line marked as a development re-run;
+        there is no cleanup line between them, because this effect returns no
+        cleanup. Turn StrictMode off and the counters read one setup
         and one send: the bug is still there, it is only hidden again.
       </p>
       <p>
         Why: the effect sends on every setup and keeps no record of what it
         already sent. In development StrictMode runs the setup twice, so a real
         analytics service receives the page view twice. In production the effect
-        runs once, which is why the bug causes no problem there and still
-        inflates the numbers when the development build is used or when a
-        remount happens. An idempotent effect compares a stable event id before
-        it sends, and a cleanup takes down what setup started.
+        runs once per mount, so the doubled count shows only in development. A
+        remount sends again in both builds. An idempotent effect compares a
+        stable event id before it sends, and a cleanup takes down what setup
+        started. The Good demo keeps its ids in a ref, which lasts only as long
+        as the component: to count a page view once across remounts, the record
+        has to live outside it, for example in the analytics service. (react.dev
+        notes that a doubled send seen only in development can also be left
+        alone.)
       </p>
 
       <h3>Bad: React 18 code under React 19</h3>
@@ -149,8 +156,8 @@ function WhatBreaks() {
       </p>
       <p>
         Why: React 19 removed the deprecated root API, string refs and the other
-        APIs in the upgrade guide, and it ignores <code>propTypes</code> and{' '}
-        <code>defaultProps</code> for function components. React 18.3 printed
+        APIs in the upgrade guide, and it ignores <code>propTypes</code> on every component and{' '}
+        <code>defaultProps</code> on function components. React 18.3 printed
         warnings for these calls; React 19 simply removes or skips them, so an
         upgraded app fails where the old call runs and silently loses a fallback
         where the old instruction used to apply. The replacement is{' '}
@@ -180,13 +187,13 @@ export const a11Lesson: Lesson = {
       steps: [
         'In the Good variant, note the counters with StrictMode on: two setups, two attempts, one recorded event and one visibility listener. Toggle StrictMode off: one setup and one attempt, still one event.',
         'In the Bad "an analytics effect that is not idempotent" variant, count the log lines with StrictMode on: two sends of one page view. Toggle StrictMode off: one send. The difference tells you the effect is not idempotent, not that StrictMode is wrong.',
-        'Keep StrictMode on while you fix the effect. Turning it off hides the bug; React 19 production builds run the effect once, so the duplicate only shows in development and in any later remount.',
+        'Keep StrictMode on while you fix the effect. Turning it off hides the bug; production builds run the effect once per mount, so this doubled count only shows in development.',
       ],
     },
     {
       tool: 'Timeline (dev-only re-run lines)',
       steps: [
-        'Open the Timeline tab after the demo mounts with StrictMode on: the effect setup, cleanup and setup again appear in commit order, and the lesson engine marks the repeated run as development-only.',
+        'In the Good variant open the Timeline tab after the demo mounts with StrictMode on: the effect setup, cleanup and setup again appear in order, and the lesson engine marks the repeated cleanup and run as development-only.',
         'Compare the two variants: the Good demo records one event after the re-run, while the Bad demo records a second send on the repeated setup.',
         'Unmount the demo and watch the cleanup line: the Good cleanup removes its listener, the Bad variant has no cleanup line to show.',
       ],
@@ -204,7 +211,7 @@ export const a11Lesson: Lesson = {
     same: 'StrictMode still double-invokes render and runs effect setup, cleanup and setup again in development in React 18 and React 19; production builds run each once. The effect you write has to survive that repeat in both versions, which is why an idempotent effect with a stable id and a cleanup is the fix rather than a StrictMode setting.',
     changed: {
       r18: 'ReactDOM.render still mounted an app, with a deprecation warning; ReactDOM.hydrate, unmountComponentAtNode and findDOMNode worked with warnings; string refs worked in class components; defaultProps on a function component filled in missing props; propTypes checks ran.',
-      r19: 'ReactDOM.render and ReactDOM.hydrate are removed in favour of createRoot and hydrateRoot; unmountComponentAtNode becomes root.unmount(); findDOMNode becomes a DOM ref; string refs are removed; propTypes and defaultProps on function components are silently ignored. Class components keep defaultProps.',
+      r19: 'ReactDOM.render and ReactDOM.hydrate are removed in favour of createRoot and hydrateRoot; unmountComponentAtNode becomes root.unmount(); findDOMNode becomes a DOM ref; string refs are removed; propTypes on every component and defaultProps on function components are silently ignored (class components keep defaultProps). StrictMode also double-invokes ref callbacks on mount.',
       note: 'The removals are why a migration needs a checklist, not only a version bump: a clean Console after the upgrade can mean the removed call throws only where it runs, and an ignored fallback leaves a prop undefined without a warning.',
     },
     newIn19: true,

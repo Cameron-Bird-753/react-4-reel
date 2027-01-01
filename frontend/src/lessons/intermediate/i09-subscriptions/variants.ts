@@ -39,7 +39,7 @@ export const noUnsubscribeVariant: Variant = {
   label: 'no cleanup: sockets pile up',
   kind: 'bad',
   summary:
-    'The room effect subscribes but returns no cleanup, so every room switch leaves another socket open. Each message is delivered once per open socket, and the State & leaks panel lists the extra subscriptions.',
+    'The room effect subscribes but returns no cleanup, so every room switch leaves another socket open. Every open socket adds its own lines, including those from rooms you left, and the State & leaks panel lists the extra subscriptions.',
   Demo: NoUnsubscribe,
   source: noUnsubscribeSource,
   highlights: [
@@ -49,7 +49,7 @@ export const noUnsubscribeVariant: Variant = {
     },
     {
       lines: [32, 42],
-      note: 'every open subscription runs this listener, so each message is added once per socket',
+      note: 'every open subscription keeps its own listener running, so each socket adds its own lines',
     },
     {
       lines: [43, 43],

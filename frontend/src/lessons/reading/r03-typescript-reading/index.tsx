@@ -119,8 +119,9 @@ function WhatBreaks() {
         The Good variant keeps the optional customer visible: it shows{' '}
         <code>No customer name yet</code> until the typed input handler supplies a name.
         Remove the <code>!</code> and the checker reports that the customer may be{' '}
-        <code>undefined</code>; replace the assertion with a type guard at the border and
-        the Bad data takes the message branch instead of throwing.
+        <code>undefined</code>. A type guard at the border checks what arrived, but a
+        missing customer is allowed by the type, so the guard alone does not stop this
+        crash: the panel must also drop the <code>!</code> and show the message.
       </p>
     </div>
   );
@@ -176,7 +177,7 @@ const name = order.customer!.toUpperCase();`,
       question:
         'The type check is green and the component crashes on the last line. Which part of the code let it through?',
       choices: [
-        'The as Order assertion promises a shape the data does not have, and the ! removes the check for the missing customer',
+        'The ! removes the check for the missing customer, and the as Order assertion accepts data that was never checked',
         'The Order type is wrong, because a customer should always be a string',
         'toUpperCase is not available on strings, so the checker should have caught it',
       ],
@@ -214,7 +215,7 @@ const [isDone, setIsDone] = useState(false);`,
   // then prevent the bug with a type guard at the data border.
   troubleshooting: {
     inspect:
-      'The Bad panel shows the error boundary message "Cannot read properties of undefined (reading \'toUpperCase\')". In the Console the same message is followed by the component stack; the source line is ORDER.customer!.toUpperCase(). The type check is green, so read the runtime value instead: log typeof ORDER.customer just before that line, or read the top frame of the stack in the Console. It says "undefined", although the ! told the checker the value was a string.',
+      'The Bad panel shows the error boundary message "Cannot read properties of undefined (reading \'toUpperCase\')". In the Console the same message is followed by a stack; its top frame points at the line with ORDER.customer!.toUpperCase(). The type check is green, so check the runtime value: in your own project, log typeof ORDER.customer just before that line. It prints "undefined", although the ! told the checker the value was a string.',
     prevent:
       'Add a type guard at the border where the data enters the app: function isOrder(value: unknown): value is Order checks every field and checks that customer is a string when it is present. Parse or receive the data once, run the guard, and only then pass the order to the panel. The guard accepts the Bad order, because the customer is optional; the panel must then handle the missing customer the way the Good variant does, by removing the ! and showing the message. The as and the any parameter are not needed once the shape is checked.',
   },
