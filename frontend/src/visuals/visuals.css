@@ -204,6 +204,13 @@
   font-weight: 700;
 }
 
+/* Not `disabled`: a button that is switched off while it has the focus would
+   take the arrow keys away from the player. */
+.scene-controls button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .scene-play {
   min-width: 6.5rem;
 }

@@ -68,6 +68,8 @@ export const o06Lesson: Lesson = {
       steps: [
         'Compare "Rows in the page" in the three variants.',
         'Type three letters in "every row" and read "Rows made so far".',
+        'Use the counts on the page and not the Timeline: the Timeline does not list components in memo.',
+        'These numbers are with StrictMode off. With it on, React renders twice in development and the counts double.',
       ],
     },
     {

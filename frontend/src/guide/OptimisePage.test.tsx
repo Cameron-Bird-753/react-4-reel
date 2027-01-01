@@ -28,9 +28,10 @@ it('links only to lessons that exist', () => {
 it('says stop when nobody feels that it is slow, and goes back', async () => {
   const user = userEvent.setup();
   render(<OptimisePage />);
+  expect(document.activeElement).toBe(document.body);
 
   await user.click(screen.getByRole('button', { name: 'No, I only see many renders' }));
-  expect(screen.getByRole('heading', { name: 'Stop here, do not optimise' })).toBeDefined();
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Stop here, do not optimise' }));
 
   await user.click(screen.getByRole('button', { name: 'Back' }));
   expect(screen.getByRole('heading', { name: 'Is it slow for a person who uses it?' })).toBeDefined();

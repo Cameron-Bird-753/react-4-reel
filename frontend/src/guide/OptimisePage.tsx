@@ -1,7 +1,7 @@
 // "Should I optimise this?": five questions, one at a time, that end in one
 // piece of advice (docs/architecture/visuals-spec.md section 3). The whole
 // guide is below as a plain list too.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../visuals/visuals.css';
 
 type Answer = { label: string; to: string };
@@ -32,7 +32,7 @@ export const QUESTIONS: Record<string, Question> = {
     answers: [
       { label: 'No, and the state can move to where it is used', to: 'move' },
       { label: 'No, but the state is shared and must stay up there', to: 'equal' },
-      { label: 'No, it gets it through a context', to: 'context' },
+      { label: 'It reads a context that changes', to: 'context' },
       { label: 'Yes, it needs it', to: 'kind' },
     ],
   },
@@ -103,7 +103,7 @@ export const ADVICE: Record<string, Advice> = {
   },
   transition: {
     title: 'Let the slow part come later',
-    text: 'The work has to be done, but the input need not wait for it: use useDeferredValue or startTransition.',
+    text: 'The work has to be done, but the input need not wait for it. Use startTransition for the slow update, or useDeferredValue together with memo on the slow part (or useMemo on the slow calculation). React can pause between components, not inside one slow component.',
     lesson: { id: 'a05', name: 'Transitions' },
   },
 };
@@ -115,16 +115,29 @@ export function OptimisePage() {
   const question = QUESTIONS[current];
   const advice = ADVICE[current];
 
+  // The pressed button is gone after each choice, so the focus moves to the new
+  // heading; that also makes a screen reader read it. Not on the first show.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(path);
+  useEffect(() => {
+    if (shown.current !== path) {
+      shown.current = path;
+      heading.current?.focus();
+    }
+  }, [path]);
+
   return (
     <section className="optimise-guide">
       <h1>Should I optimise this?</h1>
       <p>Answer a few questions. Most of the time the answer is no, and that is good news.</p>
 
-      <div aria-live="polite" className="scene-player">
+      <div className="scene-player">
         {question && (
           <>
             <p className="scene-count">Question {path.length}</p>
-            <h2>{question.ask}</h2>
+            <h2 ref={heading} tabIndex={-1}>
+              {question.ask}
+            </h2>
             <p>{question.help}</p>
             <div className="scene-controls">
               {question.answers.map((answer) => (
@@ -138,7 +151,9 @@ export function OptimisePage() {
         {advice && (
           <>
             <p className="scene-count">Advice</p>
-            <h2>{advice.title}</h2>
+            <h2 ref={heading} tabIndex={-1}>
+              {advice.title}
+            </h2>
             <p>{advice.text}</p>
             {advice.lesson && (
               <p>

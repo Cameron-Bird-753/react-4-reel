@@ -71,6 +71,7 @@ export const o04Lesson: Lesson = {
       steps: [
         'In the Good variant, type three letters: "Calculations" stays. Press the sort button: it goes up by one (by two with StrictMode on).',
         'In "never a hit", type three letters: it goes up on each one.',
+        'These numbers are with StrictMode off. With it on, they are higher.',
       ],
     },
     {

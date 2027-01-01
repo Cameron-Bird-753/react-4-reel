@@ -11,7 +11,7 @@ function Plain() {
         You give a colleague the same key each morning, so the lock need not be changed. That helps only if somebody checks: "is this the same key as yesterday?" If the lock is changed each morning anyway, keeping the key was for nothing.
       </p>
       <p>
-        useCallback keeps the key: it gives you the same function again. memo on the child is the person who checks. One without the other does nothing.
+        useCallback keeps the key: it gives you the same function again. memo on the child is the person who checks. For a child that gets a function, you need both.
       </p>
       <p>
         The first Bad version keeps the function and nobody checks. In the second one somebody checks, but the key really is a new one each time, because the function was told to change with every letter you type.
@@ -71,6 +71,8 @@ export const o02Lesson: Lesson = {
       steps: [
         'In the Good variant, type three letters: "Toolbar renders" stays.',
         'Do the same in both Bad variants: it goes up by three.',
+        'Use the counts on the page and not the Timeline: the Timeline does not list components in memo.',
+        'These numbers are with StrictMode off. With it on, React renders twice in development and the counts double.',
       ],
     },
     {
@@ -84,7 +86,7 @@ export const o02Lesson: Lesson = {
       tool: 'reading the code',
       steps: [
         'For each useCallback, look where the function goes.',
-        'Is it a prop of a memo component, or a dependency of a hook? If neither, it does nothing.',
+        'Is it a prop of a memo component, a dependency of a hook, or part of a context value? If none of these, it does nothing.',
       ],
     },
   ],

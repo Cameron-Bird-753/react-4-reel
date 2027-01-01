@@ -69,6 +69,8 @@ export const o01Lesson: Lesson = {
         'In the Good variant, type three letters: "Chart renders" stays at 1.',
         'In "memo on the cheap part", do the same: "Label renders" stays and "Chart renders" goes up by three.',
         'In "a guess instead of a measurement", compare "Filter work" with "Chart work".',
+        'Use the counts on the page and not the Timeline: the Timeline does not list components in memo.',
+        'These numbers are with StrictMode off. With it on, React renders twice in development and the counts double.',
       ],
     },
     {

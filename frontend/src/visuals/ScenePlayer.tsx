@@ -66,7 +66,7 @@ export function ScenePlayer({ scene }: { scene: Scene }) {
         <Picture step={step} />
       </div>
 
-      <div className="scene-words" aria-live={running ? 'off' : 'polite'}>
+      <div className="scene-words" aria-live={playing ? 'off' : 'polite'}>
         <p className="scene-step-title">
           <span className="scene-count">
             Step {step + 1} of {scene.steps.length}
@@ -82,10 +82,10 @@ export function ScenePlayer({ scene }: { scene: Scene }) {
         <button type="button" className="scene-play" onClick={togglePlay}>
           {running ? 'Pause' : atEnd ? 'Play again' : 'Play'}
         </button>
-        <button type="button" disabled={step === 0} onClick={() => goTo(step - 1)}>
+        <button type="button" aria-disabled={step === 0} onClick={() => goTo(step - 1)}>
           Back
         </button>
-        <button type="button" disabled={atEnd} onClick={() => goTo(step + 1)}>
+        <button type="button" aria-disabled={atEnd} onClick={() => goTo(step + 1)}>
           Next
         </button>
         <label>

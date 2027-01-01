@@ -40,7 +40,7 @@ const entry: FieldGuideEntry = {
           ],
         },
       ],
-      fix: 'Make the calculation itself quicker, or let the slow part follow later with useDeferredValue (lesson a05).',
+      fix: 'Make the calculation itself quicker, or give it a value from useDeferredValue and list that deferred value as the dependency (lesson a05).',
     },
   ],
   demo: { good: goodVariant, bad: objectDepVariant },

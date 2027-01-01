@@ -45,7 +45,7 @@ function WhatBreaks() {
       </p>
       <h3>Bad: one value is missing</h3>
       <p>
-        Choose this variant, type "queue" and press Send filter: it sends "" and not "queue". Press Add alert once and send again: now "queue" is sent. Bugs of this kind come and go, because any change of the listed value repairs them for a moment.
+        Choose this variant, type "queue" and press Send filter: it sends " (0 alerts)", without your word. Press Add alert once and send again: now it sends "queue (1 alerts)". Bugs of this kind come and go, because any change of the listed value repairs them for a moment.
       </p>
     </div>
   );

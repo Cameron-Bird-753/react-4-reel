@@ -7,7 +7,7 @@ const STEPS = [
   { code: 'useCallback(add, [])', count: 1, made: 1, carries: 'count = 0', result: '0 + 1 = 1' },
   { code: 'useCallback(add, [])', count: 1, made: 1, carries: 'count = 0', result: '' },
   { code: 'useCallback(add, [])', count: 1, made: 1, carries: 'count = 0', result: '0 + 1 = 1, again' },
-  { code: 'useCallback(add, [count])', count: 2, made: 2, carries: 'count = 1', result: '1 + 1 = 2' },
+  { code: 'useCallback(add, [count])', count: 1, made: 2, carries: 'count = 1', result: '1 + 1 = 2' },
   { code: 'setCount(n => n + 1), []', count: 2, made: 1, carries: 'nothing', result: 'newest n, 1 + 1 = 2' },
 ];
 
@@ -51,7 +51,7 @@ export const staleClosureScene: Scene = {
     { title: 'The first click', caption: 'add works out 0 + 1 and sets 1. The screen shows 1. Everything looks right.' },
     { title: 'The next render', caption: 'The dependency list is empty, so useCallback hands back the same old add. Its backpack still holds 0.' },
     { title: 'The second click', caption: 'add works out 0 + 1 again. The count is set to 1, which it is already. However often you click, it stays 1.' },
-    { title: 'Fix 1: say what it uses', caption: 'With [count] in the list, a new add is made whenever count changes. Its backpack is up to date, but the function is a new one each time.' },
+    { title: 'Fix 1: say what it uses', caption: 'With [count] in the list, a new add is made whenever count changes. Its backpack is up to date, so the next click sets 2. But the function is a new one each time.' },
     { title: 'Fix 2: carry nothing', caption: 'With the updater n => n + 1, React passes in the newest count. add needs no count of its own, so the empty list is honest.' },
   ],
 };

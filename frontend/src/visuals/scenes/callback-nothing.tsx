@@ -51,12 +51,14 @@ export const callbackNothingScene: Scene = {
   question: 'Why did useCallback change nothing?',
   lessons: ['o02', 'a02'],
   Picture,
+  limits:
+    'memo alone is enough when all props are simple values. useCallback also helps without memo when the function is a dependency of an effect.',
   steps: [
     { title: 'A plain handler', caption: 'The function is written in the component, so each render makes a new one. The child gets another handler each time.' },
     { title: 'Add useCallback', caption: 'Now React hands back the first function again. The code still writes a new function on each render, but it is thrown away.' },
     { title: 'The child renders all the same', caption: 'The parent rendered, so the child renders too. Nobody compared the two handlers. useCallback has saved nothing here.' },
     { title: 'Add memo to the child', caption: 'Now somebody compares. Same handler, same other props: React skips the child. The two work as a pair.' },
     { title: 'A dependency that always changes', caption: 'The handler depends on text, and text changes on each key. So there is a new function on each key, and memo cannot skip.' },
-    { title: 'memo alone', caption: 'memo without a stable handler fails as well: it compares and finds a difference each time. You need both, or neither.' },
+    { title: 'memo alone', caption: 'memo compares, but this handler is a new function each time, so it always finds a difference. When a memo child gets a function, that function must stay the same.' },
   ],
 };

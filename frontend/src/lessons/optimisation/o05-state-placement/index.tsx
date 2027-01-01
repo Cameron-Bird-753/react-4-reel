@@ -70,6 +70,8 @@ export const o05Lesson: Lesson = {
       tool: 'the render count on screen',
       steps: [
         'Type three letters in each variant and compare "Chart renders".',
+        'Use the counts on the page and not the Timeline: the Timeline does not list components in memo.',
+        'These numbers are with StrictMode off. With it on, React renders twice in development and the counts double.',
       ],
     },
     {

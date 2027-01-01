@@ -60,6 +60,6 @@ export const memoSlotScene: Scene = {
     { title: 'A change: a miss', caption: 'Now it is "blue". The calculation runs, and the new answer takes the place of the old one.' },
     { title: 'Back to red: a miss again', caption: 'There is only one slot. The answer for "red" is gone, so React has to calculate it again.' },
     { title: 'An object: always a miss', caption: 'The object is written in the component, so it is a new one on each render. The slot never matches. You pay for the memo and get nothing.' },
-    { title: 'Use the simple value', caption: 'Put the string itself in the list. Equal strings are the same, so the slot matches again.' },
+    { title: 'Use the simple value', caption: 'Put the string itself in the list. The first render fills the slot; after that, equal strings match and it is a hit.' },
   ],
 };

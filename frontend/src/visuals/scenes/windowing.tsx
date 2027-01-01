@@ -37,10 +37,10 @@ function Picture({ step }: PictureProps) {
         the screen
       </Words>
       <Words x={268} y={44} small tone="dim">
-        rows built
+        rows in the page
       </Words>
       <Words x={268} y={68} tone={windowed ? 'ok' : 'bad'}>
-        {windowed ? 'about 20' : 'all 1,500'}
+        {windowed ? 'about 15' : 'all 1,500'}
       </Words>
       <Words x={268} y={220} small tone="dim">
         {step === 1 ? 'memo, first show' : step === 2 ? 'memo, later render' : windowed ? 'only near the screen' : 'no memo'}

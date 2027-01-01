@@ -104,6 +104,20 @@ describe('the player', () => {
     expect(position()).toBe(`Step 2 of ${last}`);
   });
 
+  it('keeps the focus on Next at the last step, so the arrow keys go on working', () => {
+    render(<ScenePlayer scene={scene} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+    next.focus();
+    for (let step = 0; step < last + 2; step += 1) {
+      fireEvent.click(next);
+    }
+    expect(position()).toBe(`Step ${last} of ${last}`);
+    expect(next).toHaveProperty('disabled', false);
+    expect(document.activeElement).toBe(next);
+    fireEvent.keyDown(next, { key: 'ArrowLeft' });
+    expect(position()).toBe(`Step ${last - 1} of ${last}`);
+  });
+
   it('announces captions only while it is not playing', () => {
     const { container } = render(<ScenePlayer scene={scene} />);
     const words = container.querySelector('.scene-words');
