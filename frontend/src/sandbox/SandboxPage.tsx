@@ -269,7 +269,7 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
           </button>
           {mapOpen &&
             (map ? (
-              <RenderMapPanel map={map} chosen={chosen} onChoose={setChosen} />
+              <RenderMapPanel getMap={() => map} chosen={chosen} onChoose={setChosen} />
             ) : (
               <p className="map-note">
                 The map cannot be drawn: there are too many components, or the code changed the data.

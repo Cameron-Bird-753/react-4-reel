@@ -358,7 +358,7 @@ export function createRenderMap(
     const byProps = new Map<object, number>();
     const byName = new Map<string, number | null>();
     const nameOf = (item: { name: string; memo: boolean; key: string | null }) =>
-      JSON.stringify([item.name, item.memo, item.key]);
+      `${item.name}\u0000${item.memo}\u0000${item.key}`;
     rec.last.places.forEach((place, index) => {
       byProps.set(place.props, index);
       const name = nameOf(place);

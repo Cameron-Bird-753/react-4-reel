@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent } from 'react';
 import { labRenderMap } from '../lab/renderMap';
 import type { MapSnapshot } from '../lab/renderMapCore';
-import { boxSentences, commitSentence, groupText, nodeLabel, shortReasons } from './mapText';
+import { boxSentences, commitSentence, nodeLabel, shortReasons } from './mapText';
 import { GROUP_SHOWN, findBox, viewCommit } from './mapTree';
 import type { MapBox, MapGroup, MapItem } from './mapTree';
 import './panels.css';
@@ -18,7 +18,10 @@ export const PLAY_MS = 1500;
 export type ChosenCommit = { session: number | string; n: number } | null;
 
 export type RenderMapPanelProps = {
-  map: MapSnapshot;
+  // A new function for each new map, never the map itself: in development React
+  // compares changed props deeply for the browser's Performance panel, and a map
+  // can hold 20,000 records (render-map-spec section 6).
+  getMap: () => MapSnapshot;
   // The owner keeps it, so it survives a change of tab.
   chosen: ChosenCommit;
   onChoose: (chosen: ChosenCommit) => void;
@@ -27,12 +30,13 @@ export type RenderMapPanelProps = {
 };
 
 // The map of the running lesson demo.
-export function LabRenderMap(props: Omit<RenderMapPanelProps, 'map' | 'besideTimeline'>) {
+export function LabRenderMap(props: Omit<RenderMapPanelProps, 'getMap' | 'besideTimeline'>) {
   const map = useSyncExternalStore(labRenderMap.subscribe, labRenderMap.getSnapshot);
-  return <RenderMapPanel {...props} map={map} besideTimeline />;
+  return <RenderMapPanel {...props} getMap={() => map} besideTimeline />;
 }
 
-export function RenderMapPanel({ map, chosen, onChoose, besideTimeline = false }: RenderMapPanelProps) {
+export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = false }: RenderMapPanelProps) {
+  const map = getMap();
   const [playing, setPlaying] = useState(false);
   // True after a step by hand: only then the commit line is read out.
   const [stepped, setStepped] = useState(false);
@@ -127,7 +131,7 @@ export function RenderMapPanel({ map, chosen, onChoose, besideTimeline = false }
   const selectedNode = map.nodes.find((node) => node.id === selectedId);
 
   const boxes = {
-    map,
+    getMap,
     at,
     selectedId,
     onSelect: (id: number) =>
@@ -171,7 +175,7 @@ export function RenderMapPanel({ map, chosen, onChoose, besideTimeline = false }
         {selectedNode && (
           <div className="map-story">
             <p>
-              <strong>{nodeLabel(selectedNode)}</strong>{' '}
+              <strong>{nodeLabel(selectedNode)}:</strong>{' '}
               {box
                 ? boxSentences(map, view, box, at === newest).join(' ')
                 : `has no box in commit ${at}.`}
@@ -225,6 +229,10 @@ export function RenderMapPanel({ map, chosen, onChoose, besideTimeline = false }
               started a render, it says &quot;cause not known&quot;.
             </li>
             <li>
+              Boxes beside each other are in page order when the map is certain of it, else in the
+              order in which they came.
+            </li>
+            <li>
               A commit in which no box rendered or left is not counted.
               {besideTimeline &&
                 ' The Timeline also lists calls without a commit, and the extra calls of StrictMode.'}
@@ -243,7 +251,7 @@ const NOT_DRAWN = {
 } as const;
 
 type BoxProps = {
-  map: MapSnapshot;
+  getMap: () => MapSnapshot;
   at: number;
   selectedId: number | null;
   onSelect: (id: number) => void;
@@ -270,7 +278,7 @@ function Mark({ at, lit }: { at: number; lit: boolean }) {
 }
 
 function MapBoxItem({ box, ...rest }: { box: MapBox } & BoxProps) {
-  const { map, at, selectedId, onSelect } = rest;
+  const { getMap, at, selectedId, onSelect } = rest;
   const { node, reasons } = box;
   const lit = reasons !== null;
   return (
@@ -289,7 +297,7 @@ function MapBoxItem({ box, ...rest }: { box: MapBox } & BoxProps) {
         </span>{' '}
         {node.key !== null && <span className="map-key">key {node.key}</span>}{' '}
         <span className="map-why">
-          {lit ? `rendered: ${shortReasons(map, node, reasons)}` : 'not rendered'}
+          {lit ? `rendered: ${shortReasons(getMap(), node, reasons)}` : 'not rendered'}
         </span>
       </button>
       {box.inside.length > 0 && <MapList items={box.inside} {...rest} />}
@@ -298,24 +306,23 @@ function MapBoxItem({ box, ...rest }: { box: MapBox } & BoxProps) {
 }
 
 function MapGroupItem({ group, ...rest }: { group: MapGroup } & BoxProps) {
-  const lit = group.rendered.length > 0 || group.insideRendered > 0;
   return (
     <li className="map-item map-item-wide">
       <button
         type="button"
-        className={lit ? 'map-box map-box-lit' : 'map-box'}
+        className={group.lit ? 'map-box map-box-lit' : 'map-box'}
         aria-expanded={group.open}
         onClick={() => rest.onToggleGroup(group.id)}
       >
         <span className="map-box-head">
-          <Mark at={rest.at} lit={lit} />
+          <Mark at={rest.at} lit={group.lit} />
           <span className="map-name">
             {group.name}: {group.size} of them
           </span>{' '}
           {group.memo && <span className="map-tag">memo</span>}
         </span>{' '}
         <span className="map-why">
-          {groupText(rest.map, group)} {group.open ? 'Close' : 'Open'}
+          {group.text} {group.open ? 'Close' : 'Open'}
         </span>
       </button>
       {group.open && (

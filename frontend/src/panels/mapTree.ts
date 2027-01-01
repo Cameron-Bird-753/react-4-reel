@@ -2,6 +2,7 @@
 // (docs/architecture/render-map-spec.md section 2). Pure, so the lessons and the
 // Sandbox draw the same tree and each rule can be tested without a demo.
 import type { MapCommit, MapNode, MapReason, MapSnapshot } from '../lab/renderMapCore';
+import { groupText } from './mapText';
 
 export const GROUP_FROM = 13;
 export const GROUP_SHOWN = 30;
@@ -24,9 +25,9 @@ export type MapGroup = {
   name: string;
   memo: boolean;
   size: number;
-  rendered: { node: MapNode; reasons: MapReason[] }[];
-  // Boxes inside these that rendered: a closed group must not hide them.
-  insideRendered: number;
+  // One of them rendered, or a box inside them: a closed group must not hide it.
+  lit: boolean;
+  text: string;
   open: boolean;
   boxes: MapBox[];
 };
@@ -153,17 +154,19 @@ export function viewCommit(
             }
           }
         }
+        const renderedHere = list.flatMap((member) => {
+          const why = reasons.get(member.id);
+          return why ? [{ node: member, reasons: why }] : [];
+        });
+        const insideRendered = countRendered(list) - renderedHere.length;
         items.push({
           kind: 'group',
           id,
           name: node.name,
           memo: node.memo,
           size: list.length,
-          rendered: list.flatMap((member) => {
-            const why = reasons.get(member.id);
-            return why ? [{ node: member, reasons: why }] : [];
-          }),
-          insideRendered: countRendered(list) - list.filter(({ id }) => reasons.has(id)).length,
+          lit: renderedHere.length > 0 || insideRendered > 0,
+          text: groupText(map, list.length, renderedHere, insideRendered),
           open,
           boxes,
         });

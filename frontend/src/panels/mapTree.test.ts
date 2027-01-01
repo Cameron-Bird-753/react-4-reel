@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { MapNode, MapReason, MapSnapshot } from '../lab/renderMapCore';
-import { boxSentences, commitSentence, groupText, shortReasons } from './mapText';
+import { boxSentences, commitSentence, shortReasons } from './mapText';
 import { MAX_BOXES, findBox, viewCommit } from './mapTree';
 import type { MapGroup, MapItem } from './mapTree';
 
@@ -81,7 +81,7 @@ it('puts many boxes of one name in a group that hides nothing', () => {
   const app = findBox(viewCommit(snapshot, 1)?.tree ?? [], 1);
   const group = app?.inside[0] as MapGroup;
   expect(app?.inside).toHaveLength(1);
-  expect(groupText(snapshot, group)).toBe('2 rendered (own state), 198 not. Inside them 1 rendered.');
+  expect(group.text).toBe('2 rendered (own state), 198 not. Inside them 1 rendered.');
 
   const open = viewCommit(snapshot, 1, new Set([group.id]));
   expect((findBox(open?.tree ?? [], 1)?.inside[0] as MapGroup).boxes).toHaveLength(30);

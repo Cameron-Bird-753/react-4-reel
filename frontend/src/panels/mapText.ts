@@ -1,7 +1,7 @@
 // The words of the render map (docs/architecture/render-map-spec.md section 2).
 // Each sentence says only what the recorder saw.
 import type { MapChange, MapNode, MapReason, MapSnapshot } from '../lab/renderMapCore';
-import type { MapBox, MapGroup, MapView } from './mapTree';
+import type { MapBox, MapView } from './mapTree';
 
 // The same label as in the Timeline: the number only from the second one on.
 export function nodeLabel(node: MapNode): string {
@@ -39,9 +39,14 @@ export function shortReasons(map: MapSnapshot, node: MapNode, reasons: readonly 
 }
 
 // "500 rendered (first time), 0 not."
-export function groupText(map: MapSnapshot, group: MapGroup): string {
+export function groupText(
+  map: MapSnapshot,
+  size: number,
+  rendered: readonly { node: MapNode; reasons: readonly MapReason[] }[],
+  insideRendered: number,
+): string {
   const tally = new Map<string, number>();
-  for (const { node, reasons } of group.rendered) {
+  for (const { node, reasons } of rendered) {
     const why = shortReasons(map, node, reasons);
     tally.set(why, (tally.get(why) ?? 0) + 1);
   }
@@ -51,9 +56,8 @@ export function groupText(map: MapSnapshot, group: MapGroup): string {
       : tally.size > 1
         ? ` (${Array.from(tally, ([text, count]) => `${count} ${text}`).join(', ')})`
         : '';
-  const count = group.rendered.length;
-  const inside = group.insideRendered > 0 ? ` Inside them ${group.insideRendered} rendered.` : '';
-  return `${count} rendered${why}, ${group.size - count} not.${inside}`;
+  const inside = insideRendered > 0 ? ` Inside them ${insideRendered} rendered.` : '';
+  return `${rendered.length} rendered${why}, ${size - rendered.length} not.${inside}`;
 }
 
 function changeText(change: MapChange): string {

@@ -12,8 +12,8 @@ never fills a gap with what is likely.
 
 ## 1. What is recorded (`lab/renderMapCore.ts`)
 One recorder, `createRenderMap(React)`, with no imports at run time. The lessons use one instance of it (`lab/renderMap.ts`); the
-Sandbox runs the same file inside its frame (section 5). It uses only public React: one ref, one context and two insertion effects in
-the wrapper of a component. It does not read fibers or any other React internals.
+Sandbox runs the same file inside its frame (section 5). It uses only public React: one ref and two insertion effects in
+the wrapper of a component, and the public fields of elements. It does not read fibers or any other React internals.
 
 | Fact | How it is known |
 |---|---|
@@ -21,7 +21,8 @@ the wrapper of a component. It does not read fibers or any other React internals
 | It rendered **in this commit** | `useInsertionEffect` without dependencies. React runs it in the commit phase, only for a component that was called and committed. A call whose result React threw away never gets there. Insertion effects are not repeated by StrictMode and not by Suspense or Activity when they show a hidden part again. |
 | It left the tree | The cleanup of an insertion effect with `[]`, in the commit that removes it. |
 | Where one commit ends | React never mixes the two phases in one root: between two commits with a traced component there is always a call of a traced component. So the next call ends the open commit; else the end of the turn (a microtask) does. |
-| Its place in the tree | A context: each wrapper gives its own record to everything inside it. So "parent" is the nearest component **on the map** above it in the React tree, also through a portal. |
+| Its place in the tree | After each call the recorder walks through what the component returned (elements, arrays, `children`, portals) and notes which components it finds there. So the parent is the nearest component **on the map** above it. When nobody saw it, or two components show the same element, the place is "not known". (A context would also work, but it would add a row for every component to React DevTools.) |
+| The order of boxes | The order in that same output, per commit, so a moved box moves on the map. When one box of a parent cannot be found for certain, the old order stays. |
 | Who wrote the element | The lab's JSX runtime notes which component was rendering when `<Child />` was made, and its `key`. |
 | Its state and context values | The traced `useState`, `useReducer` and `useContext` of that render, in call order. |
 
@@ -70,7 +71,7 @@ while its tab is open. Measured numbers: section 6.
 - Classes, `forwardRef`, `lazy`, `React.createElement`, and components that helper files outside the demo write, have no box. What is inside them hangs from the next
   box above.
 - HTML elements, fragments, providers and Suspense have no box. A part that Suspense hides keeps its box.
-- Boxes beside each other are in the order in which they came, which is not always the order on the page.
+- Boxes beside each other are in page order only when the map is certain of it; else they stay in the order in which they came.
 - A commit in which no box rendered or left is not in the list.
 - "Rendered" means that React called the function and committed. It does not mean that the page changed.
 - The map counts commits. The Timeline counts calls, so it also lists calls whose result React threw away and StrictMode's second calls.
@@ -90,4 +91,22 @@ and mark, never by colour alone. Text is at least 12 px. Colours are tokens from
   forged tree cannot make a loop. A bad message is dropped. Names are shown as text. The sandbox attributes and the CSP do not change.
 
 ## 6. Measured
-See the end of this file; filled in with the build.
+Chrome, development React, 1440 px, 40 actions each, 2026-12-31: milliseconds from the action to the next free moment, median / 90th percentile.
+
+| Demo and action | Before (Timeline open) | Now (Timeline open) | Now (map open) |
+|---|---|---|---|
+| o06 memo rows (1,500), Show again | 8.4 to 16.1 / 28.5 to 47.1 | 12.5 to 13.7 / 32.9 to 34.6 | 16.7 / 39.6 |
+| o06 memo rows, type a letter | 5.6 / 18.6 | 7.1 / 20.3 | 7.7 / 20.0 |
+| o06 all rows, type a letter | 8.5 / 23.4 | 8.5 / 23.2 | 8.6 / 20.9 |
+| a02 new props, type a letter | 5.3 / 8.2 | 5.3 / 8.2 | 5.5 / 6.4 |
+| i06 passed through, Reset | 2.4 / 3.0 | 2.2 / 2.8 | 4.5 / 5.9 |
+
+So recording costs 1 to 2 ms with 1,500 memo rows and is not measurable in the other demos. That is why it stays on.
+
+The Timeline and the text of the demos were also compared, before and now, in all 189 lesson variants with the same actions, with StrictMode off and on (about 2,600 lines each): no
+difference except measured times, random values and races that also differ between two runs of the old version.
+
+Props of the panel's components never hold the map itself. React's development build compares changed props deeply for the browser's Performance panel, and with 20,000 records that took 250 ms.
+
+**Known, older than the map:** a *build* made on Windows holds `lab/jsx-runtime.ts` twice (the plugin in `vite.config.ts` gives a path with `\`, the normal import one with `/`). Then hooks of child components are
+not traced there, so their `setState`, effect and State & leaks lines are missing. The dev server, which is how the app is used, is not affected, nor is the map: both copies share its recorder.
