@@ -82,6 +82,8 @@ function addRecord(type: ResourceType, label: string, owner: Who | null): number
 // the demo and moves to `leftovers`: it keeps running, so a remount still shows
 // the bug, until DemoLab calls `stopLeftovers`.
 let disposers = new Map<number, () => void>();
+// The same for resources without a record. Stopping one twice is harmless.
+let hiddenDisposers: (() => void)[] = [];
 let leftovers: Array<() => void> = [];
 
 // Called when the learner leaves the demo for good (Reset, StrictMode switch,
@@ -175,6 +177,11 @@ export function trackResource(
 ): TrackedResource | null {
   const context = trackingContext();
   if (!context.tracked) {
+    // Started during render: the panel has no owner to show it under, but the
+    // end of the session must still stop it (the i09 subscribe-in-render demo).
+    if (dispose && activeSession !== null && suppressed === 0) {
+      hiddenDisposers.push(dispose);
+    }
     return null;
   }
   const id = addRecord(type, label, owner);
@@ -417,6 +424,7 @@ function startTimeout(original: HostFunction, args: unknown[]): unknown {
   }
   const ms = typeof delay === 'number' ? delay : 0;
   const id = addRecord('timeout', `setTimeout ${ms} ms`, context.owner);
+  const record = records.get(id);
   // The wrapper needs the handle to forget the timer when it fires, and the
   // handle only exists after the real `setTimeout` returned.
   const timer: { handle?: unknown } = {};
@@ -425,7 +433,10 @@ function startTimeout(original: HostFunction, args: unknown[]): unknown {
     if (timer.handle !== undefined) {
       timerHandles.delete(timer.handle);
     }
-    stopRecord(id);
+    // Ids restart with a new session (see trackResource).
+    if (records.get(id) === record) {
+      stopRecord(id);
+    }
     return (handler as HostFunction).apply(this, callArgs);
   };
   timer.handle = original(wrapped, delay, ...rest);
@@ -469,8 +480,9 @@ function stopTracking(): void {
   activeSession = null;
   session.restore();
   session.removeGuards();
-  leftovers.push(...disposers.values());
+  leftovers.push(...disposers.values(), ...hiddenDisposers);
   disposers = new Map();
+  hiddenDisposers = [];
   timerHandles = new Map();
   trackedListeners = [];
   inContainerEvent = false;

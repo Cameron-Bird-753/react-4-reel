@@ -309,7 +309,10 @@ export function SearchBox() {
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
+          onChange={(event) => {
+            setQuery(event.currentTarget.value);
+            setFailedQuery('');
+          }}
         />
       </label>
       {failed && <p role="alert">The search failed. Please try again.</p>}
@@ -373,7 +376,10 @@ export function SearchBox() {
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
+          onChange={(event) => {
+            setQuery(event.currentTarget.value);
+            setFailedQuery('');
+          }}
         />
       </label>
       {failed && <p role="alert">The search failed. Please try again.</p>}

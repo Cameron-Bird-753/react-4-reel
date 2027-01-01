@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useEffect } from '@lab/react';
 import type { TraceEvent } from './bus';
 import { labBus } from './bus';
 import { traceComponent } from './jsx-runtime';
-import { labResources, startTracking, trackResource } from './resources';
+import { labResources, startTracking, stopLeftovers, trackResource } from './resources';
 import type { Resource } from './resources';
 import type { ResourceType } from './bus';
 import { labValues } from './values';
@@ -387,4 +387,49 @@ it('ignores a late stop from an older session when the id is in use again', () =
   ]);
   stopSecond();
   container.remove();
+});
+
+it('ignores an old timeout that fires when its id is in use again', () => {
+  vi.useFakeTimers();
+  try {
+    const container = document.createElement('div');
+    const button = document.createElement('button');
+    container.append(button);
+    document.body.append(container);
+    const inClick = (run: () => void) => {
+      button.addEventListener('click', run, { once: true });
+      button.click();
+    };
+
+    const stopFirst = startTracking(container);
+    inClick(() => setTimeout(() => {}, 300));
+    stopFirst();
+    labResources.clear();
+
+    const stopSecond = startTracking(container);
+    inClick(() => setInterval(() => {}, 1000));
+    vi.advanceTimersByTime(400);
+
+    expect(labResources.getSnapshot().resources).toMatchObject([
+      { type: 'interval', alive: true },
+    ]);
+    stopSecond();
+    stopLeftovers();
+    expect(vi.getTimerCount()).toBe(0);
+    container.remove();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('stops a resource that was started during render, although the panel does not list it', () => {
+  const container = document.createElement('div');
+  const dispose = vi.fn();
+
+  const stop = startTracking(container);
+  expect(trackResource('subscription', 'socket', null, dispose)).toBeNull();
+  stop();
+  stopLeftovers();
+
+  expect(dispose).toHaveBeenCalledTimes(1);
 });
