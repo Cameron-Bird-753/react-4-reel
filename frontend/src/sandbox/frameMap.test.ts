@@ -49,8 +49,8 @@ export default function App() {
   );
 }`;
 
-async function run(map: Awaited<ReturnType<typeof loadMapSources>>, strict = false) {
-  const result = await compile(CODE);
+async function run(map: Awaited<ReturnType<typeof loadMapSources>>, strict = false, code = CODE) {
+  const result = await compile(code);
   if (!result.ok) {
     throw new Error('compile failed');
   }
@@ -87,11 +87,11 @@ it.each([false, true])('reports the map of the learner code, strict %s', async (
   ]);
   expect(map?.commits).toHaveLength(2);
   expect(map?.commits[1].renders.find(({ id }) => id === 1)?.reasons).toEqual([
-    { kind: 'state', hook: 1, from: '"light"', to: '"dark"' },
+    { kind: 'state', hook: 1, from: '"light"', to: '"dark"', rendering: false },
   ]);
   expect(map?.commits[1].renders.find(({ id }) => id === 3)?.reasons).toEqual([
     { kind: 'context', hook: 1, name: null },
-    { kind: 'props', by: 1, changed: [] },
+    { kind: 'props', by: 1, earlier: false, changed: [] },
   ]);
   watch(false);
 });
@@ -105,3 +105,32 @@ it.each([null, { '../lab/renderMapCore': 'throw new Error("x")', './frameMap': '
     await waitFor(() => expect(screen.getByText('dark')).toBeTruthy());
   },
 );
+
+const TYPES = `import { Component, memo } from 'react';
+const Row = memo(function Row() { return null; });
+function Tab() { return null; }
+function Broken(): never { throw new Error('broken'); }
+class Catch extends Component<{ children: unknown }, { stack: string }> {
+  state = { stack: '' };
+  componentDidCatch(_error: Error, info: { componentStack: string }) { this.setState({ stack: info.componentStack }); }
+  static getDerivedStateFromError() { return {}; }
+  render() { return this.state.stack ? <pre>{this.state.stack}</pre> : (this.state.stack === '' && !this.failed ? (this.failed = true, this.props.children) : null); }
+  failed = false;
+}
+export default function App() {
+  return <><p>{'row ' + String((<Row />).type === Row) + ', tab ' + String((<Tab />).type === Tab)}</p><Catch><Broken /></Catch></>;
+}`;
+
+it.each([
+  ['without the map', false, 'row true, tab true'],
+  // The limit that the panel names: only a component without memo differs.
+  ['with the map', true, 'row true, tab false'],
+])('keeps types and names of the learner code %s', async (_name, withMap, types) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await run(withMap ? await loadMapSources() : null, false, TYPES);
+  expect(screen.getByText(types)).toBeTruthy();
+  const stack = await waitFor(() => screen.getByText(/at Broken/));
+  expect(stack.textContent).toMatch(/at App/);
+  expect(stack.textContent).not.toMatch(/Quiet/);
+  vi.restoreAllMocks();
+});

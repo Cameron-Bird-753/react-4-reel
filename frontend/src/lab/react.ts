@@ -5,7 +5,7 @@
 // and live values to the lab bus/values store and otherwise behave exactly
 // like React's hooks. Every other export is React's own runtime export.
 //
-// `memo` is React's own memo plus a note for the render map
+// `memo` is React's own memo around a wrapper that reports to the render map
 // (docs/architecture/render-map-spec.md section 1); the eight hooks tell the
 // map their values too. The map also follows components in `memo`, which the
 // bus and the values store do not.
@@ -83,11 +83,8 @@ export default React;
 
 type AnyFn = (...args: never[]) => unknown;
 
-export const memo = ((Component: unknown, compare?: unknown) => {
-  const memoType = (React.memo as (...args: unknown[]) => object)(Component, compare);
-  labRenderMap.rememberMemo(memoType, Component, compare);
-  return memoType;
-}) as unknown as typeof React.memo;
+export const memo = ((Component: unknown, compare?: unknown) =>
+  labRenderMap.memo(Component, compare)) as unknown as typeof React.memo;
 
 // The value a useState hook returned in the instance's last render: `from` of
 // a `set-state` event ("value of the last render", engine-spec section 6).

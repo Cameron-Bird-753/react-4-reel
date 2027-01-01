@@ -104,11 +104,17 @@ function readReason(value: unknown): MapReason {
         hook: count(reason.hook),
         from: maybe(reason.from, text),
         to: maybe(reason.to, text),
+        rendering: flag(reason.rendering),
       };
     case 'context':
       return { kind: 'context', hook: count(reason.hook), name: maybe(reason.name, text) };
     case 'props':
-      return { kind: 'props', by: maybe(reason.by, count), changed: list(reason.changed, 20, readChange) };
+      return {
+        kind: 'props',
+        by: maybe(reason.by, count),
+        earlier: flag(reason.earlier),
+        changed: list(reason.changed, 20, readChange),
+      };
     default:
       throw new BadMap();
   }
@@ -132,6 +138,8 @@ function readCommit(value: unknown): MapCommit {
       return { id: count(render.id), reasons: list(render.reasons, 50, readReason) };
     }),
     removed: list(commit.removed, MAX_ITEMS, count),
+    same: list(commit.same, MAX_ITEMS, count),
+    unknown: list(commit.unknown, MAX_ITEMS, count),
     orders: list(commit.orders, MAX_ITEMS, readOrder),
   };
 }

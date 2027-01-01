@@ -44,7 +44,7 @@ it('draws the boxes and lights the ones that rendered, with the reason in words'
   fireEvent.click(row);
   expect(row.getAttribute('aria-pressed')).toBe('true');
   expect(panel.textContent).toContain(
-    'GridRow (2): It is inside FilteredGrid. It did not render in commit 2. FilteredGrid around it rendered',
+    'GridRow (2): It is inside FilteredGrid. It did not render in commit 2. FilteredGrid around it rendered and wrote it again. memo compared',
   );
   expect(panel.textContent).toContain('The Timeline does not list components in memo. This map does.');
 });

@@ -81,10 +81,10 @@ try {
       }
     });
     window.r4rSandbox.root = root;
+    var app = React.createElement(App);
+    if (map) { map.top(app); }
     ReactDOM.flushSync(function () {
-      root.render(${input.strict
-        ? "React.createElement(React.StrictMode, null, React.createElement(App))"
-        : 'React.createElement(App)'});
+      root.render(${input.strict ? 'React.createElement(React.StrictMode, null, app)' : 'app'});
     });
     if (!failed) { report('ran', {}); }
   }

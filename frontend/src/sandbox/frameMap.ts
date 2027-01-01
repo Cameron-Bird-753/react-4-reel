@@ -49,7 +49,7 @@ export function startFrameMap(
 
   function trace<T>(type: T): T {
     if (!isPlainFunctionComponent(type)) {
-      return (map.memoStandIn(type) as T | null) ?? type;
+      return type;
     }
     let wrapper = wrappers.get(type);
     if (!wrapper) {
@@ -83,9 +83,7 @@ export function startFrameMap(
     useCallback: told('useCallback', other),
     useEffect: told('useEffect', other),
     useLayoutEffect: told('useLayoutEffect', other),
-    memo: told('memo', (result, [inner, compare]) =>
-      map.rememberMemo(result as object, inner, compare),
-    ),
+    memo: map.memo,
   };
 
   const jsxDevRuntime = {
@@ -102,5 +100,5 @@ export function startFrameMap(
     },
   };
 
-  return { react, jsxDevRuntime, trace };
+  return { react, jsxDevRuntime, trace, top: map.top };
 }

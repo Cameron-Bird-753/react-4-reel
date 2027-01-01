@@ -14,7 +14,7 @@ import type * as ReactNamespace from 'react';
 
 export type MapReact = Pick<
   typeof ReactNamespace,
-  'createContext' | 'isValidElement' | 'memo' | 'useInsertionEffect' | 'useRef'
+  'Fragment' | 'createContext' | 'isValidElement' | 'memo' | 'useInsertionEffect' | 'useMemo' | 'useRef'
 >;
 
 // What is new about a value: simple values can be shown, an object can only be
@@ -24,11 +24,13 @@ export type MapChange = { name: string; now: 'function' | 'object' | 'value' };
 export type MapReason =
   | { kind: 'first' }
   // `from` and `to` are null when one of them is not a simple value.
-  | { kind: 'state'; hook: number; from: string | null; to: string | null }
+  // `rendering`: it set this state while it rendered, so React called it again
+  // at once. That is not what started the render.
+  | { kind: 'state'; hook: number; from: string | null; to: string | null; rendering: boolean }
   | { kind: 'context'; hook: number; name: string | null }
-  // `by`: the component that wrote the element again in the same commit, or
-  // null when that was not seen.
-  | { kind: 'props'; by: number | null; changed: MapChange[] };
+  // `by`: the component that wrote the element, or null when that was not
+  // seen. `earlier`: not in this commit, but in a render before it.
+  | { kind: 'props'; by: number | null; earlier: boolean; changed: MapChange[] };
 
 export type MapNode = {
   // Given when the component is first called, so a parent is always lower.
@@ -56,6 +58,11 @@ export type MapCommit = {
   t: number;
   renders: MapRender[];
   removed: number[];
+  // Boxes that did not render although the box around them did. `same`: it
+  // showed the same element as before. `unknown`: no evidence for a cause. The
+  // ones in neither list were skipped by `memo`.
+  same: number[];
+  unknown: number[];
   // New order of the boxes inside a component, only when it changed.
   orders: { parent: number; children: number[] }[];
 };
@@ -87,7 +94,19 @@ export type MapHookKind = 'state' | 'reducer' | 'context' | 'other';
 
 type HookEntry = { hook: number; kind: MapHookKind; value: unknown; name: string | null };
 
-type Place = { props: object; name: string; memo: boolean; key: string | null };
+// An element of a component with a box, in the output of a call.
+type Place = {
+  props: Props;
+  name: string;
+  memo: boolean;
+  key: string | null;
+  // The same element can be there more than once.
+  count: number;
+  index: number;
+  // Only HTML elements, fragments and providers around it: nothing that could
+  // keep React from reaching it.
+  direct: boolean;
+};
 
 type Props = Record<string, unknown>;
 
@@ -107,22 +126,33 @@ type Rec = {
   removedIn: number | null;
   rendered: number;
   calls: number;
-  turn: number;
   // The last call that React committed.
   last: Call | null;
 };
 
+// One render of a component by React. It can be more than one call: StrictMode
+// calls twice, and so does a component that sets its own state while rendering.
+// `n`: how many of its renders were on the page when this one began.
+type Pass = { n: number; first: Call | null };
+
 // One call of a component function.
 export type Call = {
   rec: Rec;
+  pass: Pass;
   props: Props;
   hooks: HookEntry[];
   hookCount: number;
-  places: Place[];
+  // By props object, in the order of the output.
+  places: Map<object, Place>;
+  orderKnown: boolean;
   committed: boolean;
 };
 
-type OpenRender = { rec: Rec; call: Call; reasons: MapReason[]; writer: Rec | null };
+type Writer = { rec: Rec; pass: Pass };
+
+type OpenRender = { rec: Rec; call: Call; reasons: MapReason[] };
+
+type Drawn = { name: () => string; memo: boolean };
 
 type FunctionLike = (...args: never[]) => unknown;
 type AnyComponent = ReactNamespace.FunctionComponent<Props>;
@@ -191,6 +221,18 @@ function changedProps(previous: Props, next: Props): MapChange[] {
   return changed;
 }
 
+function sameProps(previous: Props, next: Props): boolean {
+  const names = Object.keys(previous);
+  return (
+    names.length === Object.keys(next).length &&
+    names.every((name) => Object.hasOwn(next, name) && Object.is(previous[name], next[name]))
+  );
+}
+
+function sizeOf(commit: MapCommit): number {
+  return commit.renders.length + commit.same.length + commit.unknown.length;
+}
+
 export type RenderMap = ReturnType<typeof createRenderMap>;
 
 export function createRenderMap(
@@ -215,21 +257,19 @@ export function createRenderMap(
   let openRemoved: Rec[] = [];
 
   let current: Call | null = null;
-  let turn = 1;
   let turnEnds = false;
   let changed = false;
   let snapshot: MapSnapshot | null = null;
   const listeners = new Set<() => void>();
 
   // Facts about an element, kept by its props object: React hands that same
-  // object to the component.
-  const writers = new WeakMap<object, Rec>();
-  const placers = new WeakMap<object, { recs: Rec[]; key: string | null }>();
+  // object to the component. All of it belongs to one session.
+  let writers = new WeakMap<object, Writer>();
+  let placers = new WeakMap<object, Rec[]>();
+  let tops = new WeakSet<object>();
   // Answers of a learner's own compare function for `memo`: false = different.
-  const verdicts = new WeakMap<object, boolean>();
-  const drawnTypes = new WeakMap<object, { name: string; memo: boolean }>();
-  const memoParts = new WeakMap<object, { inner: FunctionLike; compare: Compare | null }>();
-  const memoStandIns = new WeakMap<object, object>();
+  let verdicts = new WeakMap<object, boolean>();
+  const drawnTypes = new WeakMap<object, Drawn>();
 
   const sample = React.createContext(0);
   const providerTag = (sample.Provider as unknown as { $$typeof?: unknown }).$$typeof;
@@ -250,7 +290,6 @@ export function createRenderMap(
     turnEnds = true;
     queueMicrotask(() => {
       turnEnds = false;
-      turn += 1;
       closeCommit();
       if (changed) {
         changed = false;
@@ -280,6 +319,12 @@ export function createRenderMap(
         parent.kids = parent.kids.filter((kid) => kid.removedIn === null);
       }
     }
+    // A box that is gone stays in the list for a while, its props and values
+    // must not: they can hold on to anything of the demo.
+    for (const rec of removed) {
+      rec.last = null;
+      rec.kids = [];
+    }
     // In the order of the calls, so the numbers run from the top to the bottom.
     const added = renders
       .filter(({ rec }) => rec.addedIn === 0)
@@ -287,93 +332,160 @@ export function createRenderMap(
       .sort((a, b) => a.id - b.id);
     for (const rec of added) {
       rec.addedIn = n;
-      placeNew(rec);
       if (rec.number === 0) {
         const name = `${rec.memo} ${rec.name}`;
         rec.number = (numbers.get(name) ?? 0) + 1;
         numbers.set(name, rec.number);
       }
     }
-    // React calls the top component first. So the oldest box without a place
-    // is the top of the tree when there is no top yet.
-    if (!recs.some((rec) => rec.removedIn === null && rec.parent === null && rec.placeKnown)) {
-      const top = added.find((rec) => rec.parent === null);
-      if (top) {
-        top.placeKnown = true;
-      }
-    }
+    placeNew(added);
     recs.push(...added);
 
-    const inCommit = new Set(renders.map(({ rec }) => rec));
+    const passes = new Map(renders.map(({ rec, call }) => [rec, call.pass]));
+    const byName = new Map<Call, Map<string, Place | null>>();
+    const namesIn = (call: Call) => {
+      let names = byName.get(call);
+      if (!names) {
+        names = placesByName(call);
+        byName.set(call, names);
+      }
+      return names;
+    };
     const orders: MapCommit['orders'] = [];
-    const mayHaveNewOrder = new Set(inCommit);
+    const mayHaveNewOrder = new Set(passes.keys());
     for (const { parent } of added) {
       if (parent) {
         mayHaveNewOrder.add(parent);
       }
     }
     for (const rec of mayHaveNewOrder) {
-      if (sortKids(rec)) {
+      if (sortKids(rec, namesIn)) {
         orders.push({ parent: rec.id, children: rec.kids.map((kid) => kid.id) });
       }
     }
-    commits.push({
+    const same: number[] = [];
+    const unknown: number[] = [];
+    for (const parent of passes.keys()) {
+      for (const kid of parent.kids) {
+        if (!passes.has(kid) && parent.last && kid.last) {
+          if (parent.last.places.has(kid.last.props)) {
+            same.push(kid.id);
+          } else if (!skippedByMemo(kid, kid.last, namesIn(parent.last))) {
+            unknown.push(kid.id);
+          }
+        }
+      }
+    }
+    const commit: MapCommit = {
       n,
       t: performance.now() - startedAt,
-      renders: renders.map(({ rec, reasons, writer }) => ({
+      renders: renders.map(({ rec, call, reasons }) => ({
         id: rec.id,
-        reasons: reasons.map((reason) =>
-          reason.kind === 'props'
-            ? { ...reason, by: writer && inCommit.has(writer) ? writer.id : null }
-            : reason,
-        ),
+        reasons: reasons.map((reason) => {
+          const writer = reason.kind === 'props' ? writers.get(call.props) : undefined;
+          return writer
+            ? { ...reason, by: writer.rec.id, earlier: passes.get(writer.rec) !== writer.pass }
+            : reason;
+        }),
       })),
       removed: removed.map((rec) => rec.id),
+      same,
+      unknown,
       orders,
-    });
-    keptRenders += renders.length;
+    };
+    commits.push(commit);
+    keptRenders += sizeOf(commit);
     forgetOld();
     touch();
   }
 
-  function placeNew(rec: Rec): void {
-    const place = rec.last && placers.get(rec.last.props);
-    rec.key = place?.key ?? null;
-    // The same element can be used in two places. Then the place is not known.
-    const alive = place?.recs.filter((candidate) => candidate.removedIn === null && candidate.last);
-    if (place && alive?.length === 1) {
-      rec.parent = alive[0];
-      rec.placeKnown = true;
-      alive[0].kids.push(rec);
+  // The boxes that show this element in their last output.
+  function showing(props: object): Rec[] {
+    return (placers.get(props) ?? []).filter((rec) => rec.last?.places.has(props));
+  }
+
+  // Finds the box around each new box. One element can be used in two places,
+  // and a class can show it without being seen. So the place is only known
+  // when one single box shows the element, at least as often as there are boxes
+  // for it.
+  function placeNew(added: readonly Rec[]): void {
+    const byProps = new Map<object, Rec[]>();
+    for (const rec of added) {
+      if (rec.last) {
+        const list = byProps.get(rec.last.props);
+        if (list) {
+          list.push(rec);
+        } else {
+          byProps.set(rec.last.props, [rec]);
+        }
+      }
     }
+    for (const [props, twins] of byProps) {
+      if (tops.has(props) && twins.length === 1) {
+        twins[0].placeKnown = true;
+        continue;
+      }
+      const around = showing(props);
+      const places = around.map((rec) => rec.last?.places.get(props));
+      const key = places[0]?.key ?? null;
+      const taken = around[0]?.kids.filter((kid) => kid.last?.props === props).length ?? 0;
+      const known = around.length === 1 && (places[0]?.count ?? 0) - taken >= twins.length;
+      for (const rec of twins) {
+        rec.key = places.every((place) => place?.key === key) ? key : null;
+        // React calls the box around it first.
+        if (known && around[0].id < rec.id) {
+          rec.parent = around[0];
+          rec.placeKnown = true;
+          around[0].kids.push(rec);
+        }
+      }
+    }
+  }
+
+  const nameIn = (item: { name: string; memo: boolean; key: string | null }) =>
+    `${item.name}\u0000${item.memo}\u0000${item.key}`;
+
+  // Twice the same name and key: null, no longer certain.
+  function placesByName(call: Call): Map<string, Place | null> {
+    const names = new Map<string, Place | null>();
+    for (const place of call.places.values()) {
+      const name = nameIn(place);
+      names.set(name, names.has(name) || place.count > 1 ? null : place);
+    }
+    return names;
+  }
+
+  // Whether `memo` is certainly the reason that React did not call this one:
+  // its new element was seen, React could reach it, and the comparison says
+  // "the same".
+  function skippedByMemo(kid: Rec, last: Call, names: Map<string, Place | null>): boolean {
+    const place = kid.memo ? names.get(nameIn(kid)) : undefined;
+    if (!place) {
+      return false;
+    }
+    return kid.custom
+      ? verdicts.get(place.props) === true
+      : place.direct && sameProps(last.props, place.props);
   }
 
   // Puts the boxes inside `rec` in the order of its last output. Returns
   // whether the order is a new one. When one box cannot be found in the output
   // for certain, the old order stays.
-  function sortKids(rec: Rec): boolean {
-    if (rec.kids.length < 2 || !rec.last) {
+  function sortKids(rec: Rec, namesIn: (call: Call) => Map<string, Place | null>): boolean {
+    const { last } = rec;
+    if (rec.kids.length < 2 || !last?.orderKnown) {
       return false;
     }
-    const byProps = new Map<object, number>();
-    const byName = new Map<string, number | null>();
-    const nameOf = (item: { name: string; memo: boolean; key: string | null }) =>
-      `${item.name}\u0000${item.memo}\u0000${item.key}`;
-    rec.last.places.forEach((place, index) => {
-      byProps.set(place.props, index);
-      const name = nameOf(place);
-      // Twice the same name and key: no longer certain.
-      byName.set(name, byName.has(name) ? null : index);
-    });
     const found = new Map<Rec, number>();
     for (const kid of rec.kids) {
       // A box that memo skipped still has its old props, so its name and key
       // have to do.
-      const index = (kid.last && byProps.get(kid.last.props)) ?? byName.get(nameOf(kid));
-      if (index === undefined || index === null) {
+      const own = kid.last && last.places.get(kid.last.props);
+      const place = own ?? namesIn(last).get(nameIn(kid));
+      if (!place || place.count > 1) {
         break;
       }
-      found.set(kid, index);
+      found.set(kid, place.index);
     }
     if (found.size === rec.kids.length) {
       rec.kids.sort((a, b) => (found.get(a) ?? 0) - (found.get(b) ?? 0));
@@ -394,7 +506,7 @@ export function createRenderMap(
         return;
       }
       dropped += 1;
-      keptRenders -= old.renders.length;
+      keptRenders -= sizeOf(old);
       for (const order of old.orders) {
         baseOrders.set(order.parent, order.children);
       }
@@ -416,11 +528,15 @@ export function createRenderMap(
       return;
     }
     call.committed = true;
-    const reasons = reasonsFor(call, rec.last);
-    openRenders.push({ rec, call, reasons, writer: writers.get(call.props) ?? null });
+    openRenders.push({ rec, call, reasons: reasonsFor(call, rec.last) });
     rec.rendered += 1;
-    rec.turn = 0;
     rec.last = call;
+    call.pass.first = null;
+    // Only what is on the page: a render that React threw away shows nothing.
+    for (const props of call.places.keys()) {
+      const others = showing(props).filter((other) => other !== rec);
+      placers.set(props, [...others, rec]);
+    }
     endTurnLater();
   }
 
@@ -428,7 +544,24 @@ export function createRenderMap(
     if (rec.session === session && rec.removedIn === null) {
       openRemoved.push(rec);
       endTurnLater();
+    } else if (rec.session !== session) {
+      rec.last = null;
+      rec.kids = [];
     }
+  }
+
+  // A function of its own: React keeps what this returns until the component
+  // leaves, and a function made inside `useRender` would hold on to the props of
+  // the first call.
+  function whenRemoved(rec: Rec): () => () => void {
+    return () => () => remove(rec);
+  }
+
+  function stateReason(hook: number, before: unknown, after: unknown, rendering: boolean): MapReason {
+    const from = simpleText(before);
+    const to = simpleText(after);
+    const both = from !== null && to !== null;
+    return { kind: 'state', hook, from: both ? from : null, to: both ? to : null, rendering };
   }
 
   function reasonsFor(call: Call, last: Call | null): MapReason[] {
@@ -436,25 +569,28 @@ export function createRenderMap(
       return [{ kind: 'first' }];
     }
     const reasons: MapReason[] = [];
-    if (last.hooks.length === call.hooks.length) {
+    const whileRendering: MapReason[] = [];
+    // The first call of this render has the values that it started with.
+    const first = call.pass.first ?? call;
+    if (last.hooks.length === call.hooks.length && first.hooks.length === call.hooks.length) {
       call.hooks.forEach((entry, index) => {
         const before = last.hooks[index];
-        if (before.kind !== entry.kind || Object.is(before.value, entry.value)) {
+        const start = first.hooks[index];
+        if (before.kind !== entry.kind || start.kind !== entry.kind) {
           return;
         }
         if (entry.kind === 'context') {
-          reasons.push({ kind: 'context', hook: entry.hook, name: entry.name });
+          if (!Object.is(before.value, entry.value)) {
+            reasons.push({ kind: 'context', hook: entry.hook, name: entry.name });
+          }
           return;
         }
-        const from = simpleText(before.value);
-        const to = simpleText(entry.value);
-        const both = from !== null && to !== null;
-        reasons.push({
-          kind: 'state',
-          hook: entry.hook,
-          from: both ? from : null,
-          to: both ? to : null,
-        });
+        if (!Object.is(before.value, start.value)) {
+          reasons.push(stateReason(entry.hook, before.value, start.value, false));
+        }
+        if (!Object.is(start.value, entry.value)) {
+          whileRendering.push(stateReason(entry.hook, start.value, entry.value, true));
+        }
       });
     }
     if (call.props !== last.props) {
@@ -462,10 +598,15 @@ export function createRenderMap(
       const { memo, custom } = call.rec;
       const passedMemo = custom ? verdicts.get(call.props) === false : different.length > 0;
       if (!memo || passedMemo) {
-        reasons.push({ kind: 'props', by: null, changed: different.slice(0, MAX_CHANGED) });
+        reasons.push({
+          kind: 'props',
+          by: null,
+          earlier: false,
+          changed: different.slice(0, MAX_CHANGED),
+        });
       }
     }
-    return reasons;
+    return [...reasons, ...whileRendering];
   }
 
   // ----- called in React's render phase -----
@@ -492,24 +633,37 @@ export function createRenderMap(
         removedIn: null,
         rendered: 0,
         calls: 0,
-        turn: 0,
         last: null,
       };
       nextId += 1;
     }
     const rec = recRef.current;
-    // StrictMode calls a component twice in the same turn.
-    if (rec.turn !== turn) {
-      rec.turn = turn;
+    // React keeps this object while it calls the component again for the same
+    // render, and makes a new one for the next render or the next try.
+    const pass = React.useMemo<Pass>(
+      () => ({ n: rec.rendered, first: null }),
+      [rec.rendered],
+    );
+    const call: Call = {
+      rec,
+      pass,
+      props,
+      hooks: [],
+      hookCount: 0,
+      places: new Map(),
+      orderKnown: true,
+      committed: false,
+    };
+    if (pass.first === null) {
+      pass.first = call;
       rec.calls += 1;
       endTurnLater();
       if (rec.rendered > 0) {
         touch();
       }
     }
-    const call: Call = { rec, props, hooks: [], hookCount: 0, places: [], committed: false };
     React.useInsertionEffect(() => commit(call));
-    React.useInsertionEffect(() => () => remove(rec), [rec]);
+    React.useInsertionEffect(whenRemoved(rec), [rec]);
     return call;
   }
 
@@ -527,16 +681,35 @@ export function createRenderMap(
   // it, with only HTML elements, fragments and types without a box in between.
   function output(call: Call, content: unknown): void {
     const todo: unknown[] = [content];
+    // What sits inside a type without a box, and what was given to it in other
+    // props than `children`. That comes last: it can be a lot of plain data.
+    const inside = new WeakSet<object>();
+    const given: unknown[] = [];
+    let late = false;
     let seen = 0;
-    while (todo.length > 0 && seen < MAX_OUTPUT) {
+    while (seen < MAX_OUTPUT) {
+      if (todo.length === 0) {
+        if (given.length === 0) {
+          return;
+        }
+        todo.push(given.pop());
+        late = true;
+      }
       const item = todo.pop();
       if (typeof item !== 'object' || item === null) {
         continue;
       }
       seen += 1;
+      const indirect = inside.has(item);
+      const add = (value: unknown, behind: boolean) => {
+        if (behind && typeof value === 'object' && value !== null) {
+          inside.add(value);
+        }
+        todo.push(value);
+      };
       if (Array.isArray(item)) {
-        for (let index = item.length - 1; index >= 0; index -= 1) {
-          todo.push(item[index]);
+        for (let index = Math.min(item.length, MAX_OUTPUT) - 1; index >= 0; index -= 1) {
+          add(item[index], indirect);
         }
         continue;
       }
@@ -544,14 +717,14 @@ export function createRenderMap(
         // A portal. Its fields are not public: if they change, the parts in
         // portals get "place not known" and the test of this file fails.
         if ('containerInfo' in item && 'children' in item) {
-          todo.push(item.children);
+          add(item.children, indirect);
         }
         continue;
       }
       const props = item.props as Props;
       const type = item.type as unknown;
-      if (typeof type === 'string') {
-        todo.push(props.children);
+      if (typeof type === 'string' || type === React.Fragment || isContext(type)) {
+        add(props.children, indirect);
         continue;
       }
       const drawn =
@@ -559,41 +732,54 @@ export function createRenderMap(
           ? drawnTypes.get(type as object)
           : undefined;
       if (drawn) {
-        place(call, props, drawn, item.key);
+        place(call, props, drawn, item.key, !indirect);
+        // Only the type without a box knows where it shows this one.
+        call.orderKnown &&= !late;
         continue;
       }
       noteNotDrawn(type);
-      for (const value of Object.values(props).reverse()) {
-        todo.push(value);
+      for (const name of Object.keys(props)) {
+        if (name !== 'children' && typeof props[name] === 'object' && props[name] !== null) {
+          inside.add(props[name]);
+          given.push(props[name]);
+        }
       }
+      add(props.children, true);
     }
   }
 
   function place(
     call: Call,
-    props: object,
-    drawn: { name: string; memo: boolean },
+    props: Props,
+    drawn: Drawn,
     rawKey: string | null,
+    direct: boolean,
   ): void {
-    const key = rawKey === null ? null : cut(String(rawKey));
-    call.places.push({ props, key, ...drawn });
-    const known = placers.get(props);
-    if (!known) {
-      placers.set(props, { recs: [call.rec], key });
-    } else if (!known.recs.includes(call.rec)) {
-      known.recs.push(call.rec);
+    const known = call.places.get(props);
+    if (known) {
+      known.count += 1;
+      known.direct &&= direct;
+      return;
     }
-    if (known && known.key !== key) {
-      known.key = null;
-    }
+    call.places.set(props, {
+      props,
+      name: drawn.name(),
+      memo: drawn.memo,
+      key: rawKey === null ? null : cut(String(rawKey)),
+      count: 1,
+      index: call.places.size,
+      direct,
+    });
+  }
+
+  function isContext(type: unknown): boolean {
+    const tag =
+      typeof type === 'object' && type !== null ? (type as { $$typeof?: unknown }).$$typeof : undefined;
+    return tag !== undefined && (tag === providerTag || tag === consumerTag);
   }
 
   function noteNotDrawn(type: unknown): void {
     if (typeof type === 'symbol' || type === null || type === undefined) {
-      return;
-    }
-    const tag = (type as { $$typeof?: unknown }).$$typeof;
-    if (typeof type === 'object' && tag !== undefined && (tag === providerTag || tag === consumerTag)) {
       return;
     }
     const inside = type as { type?: unknown; render?: unknown };
@@ -625,20 +811,36 @@ export function createRenderMap(
   // The JSX runtime tells which element the running component wrote.
   function written(props: unknown): void {
     if (current && typeof props === 'object' && props !== null) {
-      writers.set(props, current.rec);
+      writers.set(props, { rec: current.rec, pass: current.pass });
     }
   }
 
   // ----- wrappers -----
 
-  function draws(type: object, name: string, memo: boolean): void {
-    drawnTypes.set(type, { name, memo });
+  function draws(type: object, name: string | (() => string), memo: boolean): void {
+    drawnTypes.set(type, { name: typeof name === 'string' ? () => name : name, memo });
   }
 
-  // A wrapper that reports to the map and to nothing else.
-  function quiet(Component: FunctionLike, name: string, memo: boolean, custom: boolean): AnyComponent {
+  // The element that the demo starts with. Only this one is called the top of
+  // the tree: a class at the top has no box, and then no box is the top.
+  function top(element: ReactNamespace.ReactElement): void {
+    if (drawnTypes.has(element.type as unknown as object)) {
+      tops.add(element.props as object);
+    } else {
+      noteNotDrawn(element.type);
+    }
+  }
+
+  // A wrapper that reports to the map and to nothing else. It has the name of
+  // the component, so React's messages name the learner's component.
+  function quiet(
+    Component: FunctionLike,
+    name: string | (() => string),
+    memo: boolean,
+    custom: boolean,
+  ): AnyComponent {
     const Quiet: AnyComponent = (props) => {
-      const call = useRender(name, memo, custom, props);
+      const call = useRender(typeof name === 'string' ? name : name(), memo, custom, props);
       const previous = enter(call);
       let content: ReactNamespace.ReactNode;
       try {
@@ -649,50 +851,44 @@ export function createRenderMap(
       output(call, content);
       return content;
     };
-    Quiet.displayName = name;
+    const own = Component as unknown as { name: string; displayName?: string };
+    Object.defineProperty(Quiet, 'name', { value: own.name, configurable: true });
+    if (own.displayName) {
+      Quiet.displayName = own.displayName;
+    }
     return Quiet;
   }
 
-  // `memo` of the traced React: React's own object, and a note of its parts.
-  function rememberMemo(memoType: object, inner: unknown, compare: unknown): void {
-    if (isPlainFunctionComponent(inner) && !('defaultProps' in inner)) {
-      memoParts.set(memoType, {
-        inner,
-        compare: typeof compare === 'function' ? (compare as Compare) : null,
-      });
+  // `memo` of the traced React: React's own memo, with the same rule, around a
+  // quiet wrapper. So `<Row />.type === Row` stays true. What cannot be wrapped
+  // goes to React as it is and has no box.
+  function memo(inner: unknown, compare?: unknown): object {
+    const makeMemo = React.memo as unknown as (inner: unknown, compare?: unknown) => object;
+    if (!isPlainFunctionComponent(inner) || 'defaultProps' in inner) {
+      return makeMemo(inner, compare);
     }
-  }
-
-  // The stand-in for a remembered memo type: a memo with the same rule around
-  // a quiet wrapper. Other types come back as null.
-  function memoStandIn(type: unknown): object | null {
-    if (typeof type !== 'object' || type === null) {
-      return null;
-    }
-    const existing = memoStandIns.get(type);
-    if (existing) {
-      return existing;
-    }
-    const parts = memoParts.get(type);
-    if (!parts) {
-      return null;
-    }
-    const own = componentName(type);
-    const name = own === 'Anonymous' ? componentName(parts.inner) : own;
-    const { compare } = parts;
-    const standIn = React.memo(
-      quiet(parts.inner, name, true, compare !== null),
-      compare
+    const custom = typeof compare === 'function';
+    // Read late: a learner sets `displayName` after this call.
+    let known: string | null = null;
+    const name = () => {
+      if (known === null) {
+        const own = componentName(memoType);
+        known = own === 'Anonymous' ? componentName(inner) : own;
+      }
+      return known;
+    };
+    const memoType = makeMemo(
+      quiet(inner, name, true, custom),
+      custom
         ? (previous: Props, next: Props) => {
-            const same = compare(previous, next);
+            const same = (compare as Compare)(previous, next);
             verdicts.set(next, Boolean(same));
             return same;
           }
-        : undefined,
+        : compare,
     );
-    memoStandIns.set(type, standIn);
-    draws(standIn, name, true);
-    return standIn;
+    draws(memoType, name, true);
+    return memoType;
   }
 
   // ----- reading -----
@@ -743,6 +939,12 @@ export function createRenderMap(
     notDrawn = new Map();
     openRenders = [];
     openRemoved = [];
+    // An element at the top of a file lives on; what was known about it is from
+    // the old session.
+    writers = new WeakMap();
+    placers = new WeakMap();
+    tops = new WeakSet();
+    verdicts = new WeakMap();
     touch();
   }
 
@@ -755,8 +957,8 @@ export function createRenderMap(
     written,
     draws,
     quiet,
-    rememberMemo,
-    memoStandIn,
+    memo,
+    top,
     getSnapshot,
     subscribe,
     clear,
