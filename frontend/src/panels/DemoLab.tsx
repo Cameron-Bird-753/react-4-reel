@@ -32,6 +32,8 @@ import { labResources, startTracking, stopLeftovers } from '../lab/resources';
 import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
 import { DomPanel } from './DomPanel';
+import { LabRenderMap } from './RenderMapPanel';
+import type { ChosenCommit } from './RenderMapPanel';
 import { StatePanel } from './StatePanel';
 import { TimelinePanel } from './TimelinePanel';
 import './panels.css';
@@ -139,6 +141,7 @@ function startSession(
 const TABS = [
   { id: 'dom', label: 'DOM' },
   { id: 'timeline', label: 'Timeline' },
+  { id: 'map', label: 'Render map' },
   { id: 'state', label: 'State & leaks' },
 ] as const;
 
@@ -162,6 +165,8 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
   // means a tab switch does not lose the paused lines or the revealed count.
   const [paused, setPaused] = useState(false);
   const [revealed, setRevealed] = useState(0);
+  // The commit chosen in the render map; null follows the newest one.
+  const [chosenCommit, setChosenCommit] = useState<ChosenCommit>(null);
   const [activeTab, setActiveTab] = useState<TabId>('timeline');
   const settings = useSyncExternalStore(labSettings.subscribe, labSettings.get, labSettings.get);
 
@@ -370,6 +375,8 @@ export function DemoLab({ Demo, controls }: DemoLabProps) {
           />
         ) : active.id === 'dom' ? (
           <DomPanel container={containerRef.current} />
+        ) : active.id === 'map' ? (
+          <LabRenderMap chosen={chosenCommit} onChoose={setChosenCommit} />
         ) : (
           <StatePanel />
         )}

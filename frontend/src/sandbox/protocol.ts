@@ -8,14 +8,16 @@ export const FRAME_TAG = 'r4r-sandbox';
 export type FrameMessage = {
   source: 'r4r-sandbox';
   runId: string | null;
-  type: 'ready' | 'ran' | 'error' | 'console';
+  type: 'ready' | 'ran' | 'error' | 'console' | 'map';
   level?: 'log' | 'warn' | 'error';
   text?: string;
   message?: string;
   componentStack?: string;
+  // Not checked here: `readMapSnapshot` (readMap.ts) reads it field by field.
+  map?: unknown;
 };
 
-const TYPES = ['ready', 'ran', 'error', 'console'];
+const TYPES = ['ready', 'ran', 'error', 'console', 'map'];
 const LEVELS = ['log', 'warn', 'error'];
 
 function optionalString(value: unknown): boolean {
@@ -62,4 +64,9 @@ export function acceptFrameMessage(
 // The parent's message that hands the frame its script.
 export function runMessage(runId: string, script: string) {
   return { source: FRAME_TAG, type: 'run', runId, script } as const;
+}
+
+// Asks the running frame to send its render map, or to stop sending it.
+export function watchMessage(on: boolean) {
+  return { source: FRAME_TAG, type: 'watch', on } as const;
 }

@@ -8,6 +8,11 @@ import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import { compile } from './compile';
 import type { CompileError } from './compile';
 import { clearDraft, getDraft, setDraft } from './drafts';
+import { EMPTY_MAP } from '../lab/renderMapCore';
+import type { MapSnapshot } from '../lab/renderMapCore';
+import { RenderMapPanel } from '../panels/RenderMapPanel';
+import type { ChosenCommit } from '../panels/RenderMapPanel';
+import { loadMapSources } from './mapSources';
 import { loadReactSources } from './reactSources';
 import { buildRunScript } from './runScript';
 import { SandboxConsole } from './SandboxConsole';
@@ -49,8 +54,8 @@ export function SandboxPage({ starterId }: { starterId?: string }) {
       <h1>Sandbox</h1>
       <p>
         Write a small React component and run it. Your code runs in a locked frame on this computer: no
-        network, no storage, no pop-ups (use console.log). The live panels of the lessons do not watch
-        the sandbox.
+        network, no storage, no pop-ups (use console.log). Of the live panels of the lessons, only the
+        render map works here.
       </p>
       <div className="sandbox-starter">
         <label htmlFor="sandbox-starter-select">Starter</label>
@@ -85,6 +90,9 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
   const [errors, setErrors] = useState<CompileError[]>([]);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [lines, setLines] = useState<ConsoleLine[]>([]);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [map, setMap] = useState<MapSnapshot | null>(EMPTY_MAP);
+  const [chosen, setChosen] = useState<ChosenCommit>(null);
   const [needsReset, setNeedsReset] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -108,12 +116,13 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
       setStatus(`Compile errors: ${result.errors.length}`);
       return;
     }
-    const { sources } = await loadReactSources();
+    const [{ sources }, mapSources] = await Promise.all([loadReactSources(), loadMapSources()]);
     if (mine !== token.current) {
       return;
     }
-    const script = buildRunScript({ sources, code: result.code, strict });
+    const script = buildRunScript({ sources, code: result.code, strict, map: mapSources });
     setLines([]);
+    setMap(EMPTY_MAP);
     setStatus('Running...');
     setFrame({ id: newRunId(), script });
   }
@@ -121,6 +130,8 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
   const handleEvent = useCallback((event: SandboxEvent) => {
     if (event.type === 'console') {
       setLines((previous) => [...previous, { level: event.level, text: event.text }]);
+    } else if (event.type === 'map') {
+      setMap(event.map);
     } else if (event.type === 'ran') {
       setStatus('Ran without errors');
     } else if (event.type === 'error') {
@@ -251,7 +262,20 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
             Reset frame
           </button>
         )}
-        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} onEvent={handleEvent} />}
+        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} watchMap={mapOpen} onEvent={handleEvent} />}
+        <div className="sandbox-map">
+          <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)}>
+            Render map: see what renders
+          </button>
+          {mapOpen &&
+            (map ? (
+              <RenderMapPanel map={map} chosen={chosen} onChoose={setChosen} />
+            ) : (
+              <p className="map-note">
+                The map cannot be drawn: there are too many components, or the code changed the data.
+              </p>
+            ))}
+        </div>
         <SandboxConsole lines={lines} onClear={() => setLines([])} />
       </div>
     </div>

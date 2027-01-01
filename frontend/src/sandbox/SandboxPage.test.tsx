@@ -226,3 +226,38 @@ it('shows a link to the lesson for a starter that has one', () => {
   render(<SandboxPage starterId="counter" />);
   expect(screen.queryByRole('link', { name: /^From lesson/ })).toBeNull();
 });
+
+it('shows the render map of the frame on demand and starts again on a new run', async () => {
+  render(<SandboxPage />);
+  await pressRun();
+  const toggle = screen.getByRole('button', { name: 'Render map: see what renders' });
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText(/No render yet/)).toBeDefined();
+
+  send({
+    type: 'map',
+    map: {
+      session: 'a',
+      nodes: [
+        {
+          id: 1, name: 'App', number: 1, key: null, memo: false, parent: null, placeKnown: true,
+          addedIn: 1, removedIn: null, rendered: 1, calls: 1,
+        },
+      ],
+      commits: [{ n: 1, t: 0, renders: [{ id: 1, reasons: [{ kind: 'first' }] }], removed: [], orders: [] }],
+      dropped: 0,
+      orders: [],
+      notDrawn: [],
+    },
+  });
+  expect(screen.getByRole('button', { name: 'App 1x rendered: first time' })).toBeDefined();
+  // The Sandbox has no Timeline to compare with.
+  expect(screen.queryByText(/Timeline/)).toBeNull();
+
+  send({ type: 'map', map: null });
+  expect(screen.getByText(/The map cannot be drawn/)).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+  await waitFor(() => expect(screen.getByText(/No render yet/)).toBeDefined(), { timeout: 10000 });
+});
