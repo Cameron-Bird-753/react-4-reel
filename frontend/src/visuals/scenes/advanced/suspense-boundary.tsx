@@ -91,6 +91,7 @@ export const suspenseBoundaryScene: Scene = {
   title: 'Who waits for whom',
   question: 'What stays on the screen while one part waits?',
   lessons: ['a06'],
+  clip: 'suspense',
   Picture,
   limits:
     'Reading a promise with use is new in React 19. In React 18, Suspense waits for lazy code, or for data through a library that supports it. An update inside a transition can keep the old content instead of showing the fallback again.',

@@ -88,6 +88,7 @@ export const eventLoopScene: Scene = {
   title: 'What runs first?',
   question: 'Why does a timer of 0 ms run last?',
   lessons: ['b04'],
+  clip: 'event-loop',
   Picture,
   limits:
     'The promise here has already settled. The part of an async function after await waits with the promise callbacks too, but only once its promise has settled. So the order of two answers depends on how long each request takes.',

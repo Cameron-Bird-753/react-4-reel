@@ -64,6 +64,7 @@ export const contextJumpScene: Scene = {
   title: 'A value that skips the middle',
   question: 'How can a deep component read a value that nobody passes to it?',
   lessons: ['i06'],
+  clip: 'beacon',
   Picture,
   limits:
     'The lesson has five components in the middle; the drawing shows two. In React 19 you write <UserContext value={...}>; in React 18 it is <UserContext.Provider value={...}>, which still works in 19. When the value changes, all its readers render.',
