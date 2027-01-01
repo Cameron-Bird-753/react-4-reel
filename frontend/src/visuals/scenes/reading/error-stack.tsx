@@ -66,7 +66,7 @@ export const errorStackScene: Scene = {
   question: 'Where do I look in a long red error?',
   lessons: ['r09'],
   Picture,
-  limits: 'This error is thrown in your own code, so your file is at the top. When a library throws, its lines come first. Then go down to the first line from your own file. In a production build the names are short and a source map is needed.',
+  limits: 'This error is thrown in your own code, so your file is at the top. When a library throws, its lines come first. Then go down to the first line from your own file. For an error while React renders, the lines below your component are React, not the parent component. The component stack shows the parents, and a wrong prop comes from one of them. In a production build the names are short and a source map is needed.',
   steps: [
     { title: 'A click starts it', caption: 'React hears the click and calls your onClick. React waits until onClick is finished, so both calls are open.' },
     { title: 'Calls pile up', caption: 'onClick calls renderCart, and renderCart calls totalItems. Each new call goes on top. This pile is the call stack.' },

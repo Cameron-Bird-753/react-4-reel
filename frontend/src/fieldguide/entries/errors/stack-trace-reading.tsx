@@ -17,7 +17,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'Library code threw the error, but your code called it: the frames above your first line are library functions that this line started, and the frames below it are its callers. So the line to open is the first frame that names your code.',
+        'The stack mixes your code with library code. If a library function threw, its frames stand above your first line: your line called it. If your own line threw, as in this demo, it is the first frame. The frames below it are its callers. So the line to open is the first frame that names your code.',
       howToConfirm: [
         {
           tool: "Console and stack trace (this entry's demo)",

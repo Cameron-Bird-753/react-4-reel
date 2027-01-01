@@ -65,6 +65,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodCartTotalsVariant, bad: effectChainVariant },
   concepts: ['pure-render', 'effects-sync'],
   lessons: ['i02'],
+  scene: 'derived-value',
   learnMore: `I am learning React (intermediate level). Explain when an effect is the wrong tool: an effect that only calculates a value, and an effect that only reacts to a click. I understand function components, props, useState, useEffect, render versus commit and StrictMode's development double runs.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

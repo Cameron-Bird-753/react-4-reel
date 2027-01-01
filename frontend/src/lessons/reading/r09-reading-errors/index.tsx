@@ -25,7 +25,7 @@ function Plain() {
         in one sentence. The lines under it are the stack trace: the calls that led to the
         failure, newest first. Each line names a function and a place in a file. The first
         line that names a file you wrote is usually the line to open. Lines above it, if
-        there are any, are library code that your line called; the lines below it are the
+        there are any, are library or browser code that your line called; the lines below it are the
         callers, so they show how your line was reached.
       </p>
       <p>

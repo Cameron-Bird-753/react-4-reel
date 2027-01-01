@@ -6,7 +6,7 @@ import type { PictureProps, Scene } from '../../types';
 const PARTS = [
   { name: 'props', ask: 'Who owns this?', found: 'items: the parent' },
   { name: 'state', ask: 'What is remembered?', found: 'coupon: this component' },
-  { name: 'derived values', ask: 'Can it be calculated?', found: 'total: made from items' },
+  { name: 'derived values', ask: 'Can it be calculated?', found: 'total: items and coupon' },
   { name: 'effects', ask: 'Where is the cleanup?', found: 'page title: put back' },
   { name: 'handlers', ask: 'What does it change?', found: 'Remove: asks the parent' },
   { name: 'JSX', ask: 'What if it is empty?', found: 'says "Nothing here"' },
@@ -54,6 +54,6 @@ export const readTopDownScene: Scene = {
     { title: 'Effects', caption: 'What does it keep in step with the world outside? The title of the browser tab. The cleanup puts the old title back.' },
     { title: 'Handlers', caption: 'What changes when the user does something? Remove does not touch the list. It calls onRemove, and the parent changes its own list.' },
     { title: 'JSX', caption: 'What is on the page, also when the list is empty, still loading or failed? All of these cases have a line here.' },
-    { title: 'Now a bug is a question', caption: 'Somebody says: "The total is wrong." You know that the total is a derived value, so you open that part first, and then look at the items that go into it.' },
+    { title: 'Now a bug is a question', caption: 'Somebody says: "The total is wrong." You know that the total is a derived value, so you open that part first, and then look at the items and the coupon that go into it.' },
   ],
 };

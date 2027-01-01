@@ -312,7 +312,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'CSS transition',
     plain: 'A rule that makes the browser draw the steps between the old look and the new look of an element.',
     technical:
-      'When a style with a transition changes on an element that was already drawn, the browser animates between the two values; React renders once and does not draw the frames. An element that is new, for example after a key change, has no old value, so it does not animate without @starting-style.',
+      'When a style with a transition changes on an element that was already drawn, the browser animates between the two values; React renders once and does not draw the frames. An element that is new, for example after a key change, or that was display: none has no old value to start from, so it does not animate without @starting-style.',
     scene: 'page-moves',
   },
   'deferred-value': {
@@ -560,6 +560,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A bug where the result depends on which of two events happens first.',
     technical:
       'A timing-dependent bug in which concurrent operations read or write shared state in an order the code did not control.',
+    scene: 'race',
   },
   'stale-response': {
     term: 'Stale response',

@@ -80,7 +80,7 @@ function WhatBreaks() {
         cart already holds mug and teapot. Then the effect copies the new subtotal and the
         page says $40 and &quot;Free shipping: yes&quot;. The &quot;Commits with the old
         total&quot; counter goes up by one. The two commits are so close that you may not
-        see the first one; on a slow page it flickers.
+        see the first one; on a slow page it can flicker.
       </p>
       <p>
         The subtotal is state, not a calculation: a second <code>useState</code> holds it and{' '}

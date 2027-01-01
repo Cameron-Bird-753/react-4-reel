@@ -11,17 +11,18 @@ const LINES: readonly DiffLine[] = [
   { text: 'const list = useRows();', old: 1 },
   { text: 'const rows = useRows();', next: 1 },
   { text: 'setInterval(load, 1000);', next: 2 },
-  { text: '<li key={row.id}>', old: 2 },
-  { text: '<li key={index}>', next: 3 },
-  { text: '{row.text}</li>', old: 3, next: 4 },
+  { text: 'return <ul>', old: 2, next: 3 },
+  { text: '<li key={row.id}>', old: 3 },
+  { text: '<li key={index}>', next: 4 },
+  { text: '{row.text}</li>', old: 4, next: 5 },
 ];
 const sideY = (index: number) => 70 + index * 32;
-const diffY = (index: number) => 62 + index * 30;
+const diffY = (index: number) => 62 + index * 27;
 
 function Row({ x, y, text, tone, hidden }: { x: number; y: number; text: string; tone: Tone; hidden?: boolean }) {
   return (
     <Move x={x} y={y} hidden={hidden}>
-      <rect className={`v-box v-${tone}`} x={-8} y={-18} width={220} height={26} rx={4} />
+      <rect className={`v-box v-${tone}`} x={-8} y={-17} width={220} height={23} rx={4} />
       <text className="v-text v-small">{text}</text>
     </Move>
   );
@@ -62,12 +63,12 @@ function Picture({ step }: PictureProps) {
       <Words x={278} y={diffY(2)} small tone="ok" hidden={step !== 3}>plus: put in</Words>
       <Words x={278} y={diffY(1)} small tone="active" hidden={step !== 4}>a new name</Words>
       <Words x={278} y={diffY(2)} small tone="active" hidden={step !== 4}>the same work</Words>
-      <Words x={278} y={diffY(4)} small tone="bad" hidden={step !== 5}>each row had its own id</Words>
-      <Words x={278} y={diffY(5)} small tone="bad" hidden={step !== 5}>now it has only a place</Words>
+      <Words x={278} y={diffY(5)} small tone="bad" hidden={step !== 5}>each row had its own id</Words>
+      <Words x={278} y={diffY(6)} small tone="bad" hidden={step !== 5}>now it has only a place</Words>
       <Words x={278} y={diffY(3)} small tone="bad" hidden={step !== 6}>what stops this timer?</Words>
       <Words x={278} y={diffY(4)} small tone="bad" hidden={step !== 6}>no line says it</Words>
       <Words x={20} y={288} small hidden={step > 2} tone={step === 0 ? 'plain' : 'active'}>
-        {['two versions of one file', 'the first and the last line are the same', 'red: only in the old file, green: only in the new one'][Math.min(step, 2)]}
+        {['two versions of one file', 'three lines are the same in both files', 'red: only in the old file, green: only in the new one'][Math.min(step, 2)]}
       </Words>
       <Words x={44} y={288} small tone="active" hidden={step < 3}>
         {['one list, in the order of the file', 'two marked lines, the same work', 'two marked lines, another behaviour', 'ask also for the line that is missing'][Math.max(step, 3) - 3]}
