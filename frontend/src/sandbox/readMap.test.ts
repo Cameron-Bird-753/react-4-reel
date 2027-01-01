@@ -58,3 +58,15 @@ it.each<[string, (map: MapSnapshot) => unknown]>([
 ])('refuses %s', (_name, change) => {
   expect(readMapSnapshot(change(good()), 'r')).toBeNull();
 });
+
+it('refuses a small message that names one long list many times', () => {
+  const sent = good();
+  const renders = Array.from({ length: 5000 }, () => sent.commits[0].renders[1]);
+  const commits = Array.from({ length: 50 }, (_, index) => ({ ...sent.commits[0], n: index + 1, renders }));
+  // A structured clone, as in `postMessage`, keeps the shared list shared.
+  const arrived = structuredClone({ ...sent, commits });
+  expect(arrived.commits[0].renders).toBe(arrived.commits[1].renders);
+  expect(readMapSnapshot(arrived, 'r')).toBeNull();
+  // The budget is for one map, not for all of them together.
+  expect(readMapSnapshot(good(), 'r')).not.toBeNull();
+});

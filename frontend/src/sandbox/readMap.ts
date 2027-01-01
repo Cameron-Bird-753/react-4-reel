@@ -12,10 +12,16 @@ import type {
 } from '../lab/renderMapCore';
 
 const MAX_ITEMS = 5000;
+// Of all lists together. A message can name one list many times and still be
+// small; here each copy is built again.
+const MAX_TOTAL = 50_000;
 const MAX_COMMITS = 50;
 const MAX_TEXT = 60;
 
 class BadMap extends Error {}
+
+// What is left of MAX_TOTAL for the map that is being read.
+let room = 0;
 
 type Fields = Record<string, unknown>;
 
@@ -60,6 +66,10 @@ function maybe<T>(value: unknown, read: (value: unknown) => T): T | null {
 
 function list<T>(value: unknown, max: number, read: (value: unknown) => T): T[] {
   if (!Array.isArray(value) || value.length > max) {
+    throw new BadMap();
+  }
+  room -= value.length;
+  if (room < 0) {
     throw new BadMap();
   }
   return Array.from(value as unknown[], read);
@@ -150,6 +160,7 @@ function readNotDrawn(value: unknown): MapNotDrawn {
 }
 
 export function readMapSnapshot(data: unknown, runId: string): MapSnapshot | null {
+  room = MAX_TOTAL;
   try {
     const map = fields(data);
     const nodes = list(map.nodes, MAX_ITEMS, readNode);
