@@ -4,7 +4,7 @@ Status: built on 2026-12-31; accepted for building (owner, 2026-12-31: "I am a v
 better"; "a section on optimisations and issues with optimisations, like using useMemo and useCallback incorrectly").
 
 Two parts: **scenes** (animated explanations of one idea each) and a fifth track, **Optimisation**, whose lessons use the normal
-lesson engine. No new packages, no network: SVG and CSS for the scenes, three short pre-rendered Blender clips.
+lesson engine. No new packages, no network: SVG and CSS for the scenes, eight short pre-rendered Blender clips.
 
 ## 1. Scenes
 A scene is a list of steps over one drawing. Going to the next step changes attributes and classes; CSS transitions do the
@@ -42,8 +42,8 @@ mislead. Times in scenes are marked as examples.
 |---|---|---|---|
 | `render-commit` | What happens between setState and the screen? (clip `blueprint`) | b10 | b07, a01 |
 | `snapshot` | Why does `count` not change right after `setCount`? | b12 | a04 |
-| `keys` | Why does typed text jump to another row? | b15 | a01 |
-| `effect-cleanup` | Why does the clock run faster each time? | b18 | b17, i08 |
+| `keys` | Why does typed text jump to another row? (clip `rows`) | b15 | a01 |
+| `effect-cleanup` | Why does the clock run faster each time? (clip `cleanup`) | b18 | b17, i08 |
 | `race` | Why do old search results appear? | b19 | i03 |
 | `identity` | Why are two equal objects "different"? (clip `twins`) | b02 | a02, o02 |
 | `rerender-wave` | Who renders when a parent renders? (clip `wave`) | a02 | i07, o05 |
@@ -65,11 +65,18 @@ Scripts in `tools/blender/` build each clip from nothing (Blender 5.3, EEVEE, no
 and ffmpeg makes `frontend/src/visuals/clips/<id>.webm` (VP9, 960x540, 30 fps, no sound, at most 1.5 MB) and a `<id>.png` poster. The app shows them
 with a native `<video controls muted playsinline preload="none" poster>`, never autoplay, and a text description beside it.
 
-| Clip | About 6 to 8 s | Teaches |
+| Clip | About 6 to 9 s | Teaches |
 |---|---|---|
 | `blueprint` | A glowing glass blueprint of a small tower beside the solid tower. A new blueprint appears with one block changed; only that block is swapped in the solid one. | Render makes a description; commit changes only the difference. |
 | `wave` | A tree of spheres. A pulse starts at a parent and lights every child below. Second run: a glass wall stands before one branch and the pulse stops there. | A render goes down; memo stops it when props are the same. |
 | `twins` | Two boxes that look the same turn round and show different tags; then two arrows from two names end at one single box. | Equal contents are not the same reference. |
+| `rows` | List rows with flags (the typed text). Milk comes in at the top: with index keys the flags stay and end on the wrong rows, with ids they move along. | A key says which row is the same one as before. |
+| `event-loop` | One machine, two tubes. Promise balls go first; a promise made by the first timer goes before the second timer. | One thing at a time; all promise callbacks run before the next timer. |
+| `beacon` | A beacon lights three readers past dark blocks; its value changes from 1 to 2 and all readers follow, also behind a memo wall. | A context value reaches its readers only, and memo does not stop it. |
+| `suspense` | A wall with one gap; a frame "loading" holds it until the block arrives. | A boundary around the slow part lets the rest stand. |
+| `cleanup` | Gears pile up without a cleanup; with one, the old gear leaves before the next starts. | Cleanup runs before the effect runs again. |
+
+`rows` belongs to the scene `keys`, `cleanup` to `effect-cleanup`. What a clip leaves out is said in its `text` in `clips.ts`.
 
 ## 3. Optimisation track
 New track id `optimisation`, name "Optimisation", after Advanced. Lessons `o01` to `o06` in `frontend/src/lessons/optimisation/`, lab `dashboard`,

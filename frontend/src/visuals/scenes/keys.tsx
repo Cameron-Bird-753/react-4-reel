@@ -57,6 +57,7 @@ export const keysScene: Scene = {
   title: 'What a key holds together',
   question: 'Why does typed text jump to another row?',
   lessons: ['b15', 'a01'],
+  clip: 'rows',
   Picture,
   steps: [
     { title: 'Two rows', caption: 'The key is the position. Someone typed "ripe ones" in the row of Apples. That text lives in the input, not in your data.' },

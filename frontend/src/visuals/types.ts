@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 export type SceneStep = { title: string; caption: string };
 
 // The pre-rendered Blender clips (visuals-spec section 2).
-export type ClipId = 'blueprint' | 'wave' | 'twins';
+export type ClipId = 'blueprint' | 'wave' | 'twins' | 'rows' | 'event-loop' | 'beacon' | 'suspense' | 'cleanup';
 
 export type PictureProps = { step: number };
 
