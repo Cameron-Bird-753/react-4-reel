@@ -114,13 +114,13 @@ Chrome, development React, 1440 px, 40 actions each, 2027-01-01: milliseconds fr
 
 | Demo and action | Before the map (Timeline open) | Now (Timeline open) | Now (map open) |
 |---|---|---|---|
-| o06 memo rows (1,500), Show again | 8.4, 8.6 / 27.1, 29.4 | 12.3, 13.1 / 32.6, 33.7 | 16.1 / 37.6 |
-| o06 memo rows, type a letter | 5.4 / 18.3, 19.1 | 6.6, 6.8 / 20.7, 20.9 | 7.1 / 20.9 |
-| o06 all rows, type a letter | 8.0, 8.4 / 22.4, 22.6 | 8.2, 8.3 / 22.6, 23.2 | 7.9 / 19.9 |
-| a02 new props, type a letter | 4.5, 5.2 / 7.7, 8.0 | 4.6, 5.0 / 7.6, 7.7 | 4.7 / 5.7 |
-| i06 passed through, Reset | 2.2, 2.3 / 2.8, 2.9 | 2.2, 2.4 / 2.9, 3.0 | 4.2 / 5.3 |
+| o06 memo rows (1,500), Show again | 8.4, 8.6 / 27.1, 29.4 | 12.3, 12.6 / 32.6, 34.2 | 15.3, 15.5 / 36.5, 37.0 |
+| o06 memo rows, type a letter | 5.4 / 18.3, 19.1 | 7.3 / 20.1, 21.2 | 7.4, 7.9 / 19.5, 20.1 |
+| o06 all rows, type a letter | 8.0, 8.4 / 22.4, 22.6 | 8.1, 8.5 / 22.8, 22.9 | 7.8, 8.1 / 20.0, 20.1 |
+| a02 new props, type a letter | 4.5, 5.2 / 7.7, 8.0 | 4.6, 4.7 / 7.7, 7.8 | 4.8, 5.0 / 5.5, 5.8 |
+| i06 passed through, Reset | 2.2, 2.3 / 2.8, 2.9 | 2.3 / 2.8, 3.0 | 4.0, 4.1 / 5.2, 5.6 |
 
-So recording costs about 4 ms when 1,500 memo rows appear at once, 1 to 2 ms for a keystroke with them, and is not measurable in the other demos. That is why it stays on in the lessons.
+So recording costs about 4 ms when 1,500 memo rows appear at once, about 2 ms for a keystroke with them, and is not measurable in the other demos. That is why it stays on in the lessons.
 
 The Timeline and the text of the demos were also compared, before and now, in all 189 lesson variants with the same actions, with StrictMode off and on (about 2,770 lines each): no
 difference except measured times, file addresses, random values, races, and how far an endless retry (a06) had come. These also differ between two runs of the old version.
