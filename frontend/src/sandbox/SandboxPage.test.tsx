@@ -20,6 +20,7 @@ vi.mock('./SandboxFrame', () => ({
       <div
         data-testid="frame"
         data-runid={props.runId}
+        data-map={String(props.script.includes('"./frameMap": function'))}
         data-strict={String(props.script.includes('React.createElement(React.StrictMode'))}
       />
     );
@@ -229,11 +230,26 @@ it('shows a link to the lesson for a starter that has one', () => {
 
 it('shows the render map of the frame on demand and starts again on a new run', async () => {
   render(<SandboxPage />);
-  await pressRun();
+  const plain = await pressRun();
+  // Without the map the code runs as it is, with no recorder around it.
+  expect(plain.getAttribute('data-map')).toBe('false');
+  const plainId = plain.getAttribute('data-runid');
   const toggle = screen.getByRole('button', { name: 'Render map: see what renders' });
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByText(/Opening the map runs your code again/)).toBeDefined();
   fireEvent.click(toggle);
   expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  await waitFor(() => expect(screen.getByTestId('frame').getAttribute('data-map')).toBe('true'), { timeout: 10000 });
+  const mapId = screen.getByTestId('frame').getAttribute('data-runid');
+  expect(mapId).not.toBe(plainId);
+  // To close and open it again costs no new run.
+  fireEvent.click(toggle);
+  expect(screen.getByText(/This run still has the map/)).toBeDefined();
+  fireEvent.click(toggle);
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(screen.getByTestId('frame').getAttribute('data-runid')).toBe(mapId);
   expect(screen.getByText(/No render yet/)).toBeDefined();
 
   send({
@@ -246,7 +262,7 @@ it('shows the render map of the frame on demand and starts again on a new run', 
           addedIn: 1, removedIn: null, rendered: 1, calls: 1,
         },
       ],
-      commits: [{ n: 1, t: 0, renders: [{ id: 1, reasons: [{ kind: 'first' }] }], removed: [], orders: [] }],
+      commits: [{ n: 1, t: 0, renders: [{ id: 1, reasons: [{ kind: 'first' }] }], removed: [], same: [], unknown: [], orders: [] }],
       dropped: 0,
       orders: [],
       notDrawn: [],
@@ -260,4 +276,19 @@ it('shows the render map of the frame on demand and starts again on a new run', 
   expect(screen.getByText(/The map cannot be drawn/)).toBeDefined();
   fireEvent.click(screen.getByRole('button', { name: 'Run' }));
   await waitFor(() => expect(screen.getByText(/No render yet/)).toBeDefined(), { timeout: 10000 });
+});
+
+it('opens the map without a run when nothing runs, or when the code hangs', async () => {
+  render(<SandboxPage />);
+  const toggle = screen.getByRole('button', { name: 'Render map: see what renders' });
+  fireEvent.click(toggle);
+  expect(screen.queryByTestId('frame')).toBeNull();
+  fireEvent.click(toggle);
+  const id = (await pressRun()).getAttribute('data-runid');
+  send({ type: 'timeout' });
+  fireEvent.click(toggle);
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(screen.getByTestId('frame').getAttribute('data-runid')).toBe(id);
 });

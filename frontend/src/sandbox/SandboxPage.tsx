@@ -45,7 +45,8 @@ function readStrictMode(): boolean {
   return getUiPrefs().strictMode;
 }
 
-type Frame = { id: string; script: string };
+// `hasMap`: the code of this run was started with the render map's recorder.
+type Frame = { id: string; script: string; hasMap: boolean };
 
 export function SandboxPage({ starterId }: { starterId?: string }) {
   const starter = findStarter(starterId);
@@ -99,6 +100,8 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
   // A newer Run makes an older, still compiling one stop.
   const token = useRef(0);
   const hasRun = useRef(false);
+  // Read at the moment the script is built, so it may change while compiling.
+  const mapWanted = useRef(false);
 
   async function run(strict: boolean) {
     hasRun.current = true;
@@ -116,7 +119,11 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
       setStatus(`Compile errors: ${result.errors.length}`);
       return;
     }
-    const [{ sources }, mapSources] = await Promise.all([loadReactSources(), loadMapSources()]);
+    const { sources } = await loadReactSources();
+    // Only on demand: the recorder puts a wrapper around each component, and the
+    // code can notice that (render-map-spec section 5).
+    const hasMap = mapWanted.current;
+    const mapSources = hasMap ? await loadMapSources() : null;
     if (mine !== token.current) {
       return;
     }
@@ -124,7 +131,7 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
     setLines([]);
     setMap(EMPTY_MAP);
     setStatus('Running...');
-    setFrame({ id: newRunId(), script });
+    setFrame({ id: newRunId(), script, hasMap });
   }
 
   const handleEvent = useCallback((event: SandboxEvent) => {
@@ -169,6 +176,16 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
     setUiPrefs({ strictMode: next });
     if (hasRun.current) {
       void run(next);
+    }
+  }
+
+  function toggleMap() {
+    const open = !mapOpen;
+    setMapOpen(open);
+    mapWanted.current = open;
+    // A frame that hangs or was stopped is not started again from here.
+    if (open && frame && !frame.hasMap && !needsReset) {
+      void run(strictMode);
     }
   }
 
@@ -262,11 +279,23 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
             Reset frame
           </button>
         )}
-        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} watchMap={mapOpen} onEvent={handleEvent} />}
+        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} watchMap={mapOpen && frame.hasMap} onEvent={handleEvent} />}
         <div className="sandbox-map">
-          <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)}>
+          <button
+            type="button"
+            aria-expanded={mapOpen}
+            aria-describedby={mapOpen ? undefined : 'sandbox-map-help'}
+            onClick={toggleMap}
+          >
             Render map: see what renders
           </button>
+          {!mapOpen && (
+            <p id="sandbox-map-help" className="map-note">
+              {frame?.hasMap
+                ? 'This run still has the map. Press Run to run the code without it.'
+                : 'Opening the map runs your code again, with a small recorder around each component.'}
+            </p>
+          )}
           {mapOpen &&
             (map ? (
               <RenderMapPanel getMap={() => map} chosen={chosen} onChoose={setChosen} />
