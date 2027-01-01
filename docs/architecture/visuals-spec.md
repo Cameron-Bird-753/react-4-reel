@@ -1,6 +1,6 @@
 # Visuals and the Optimisation track
 
-Status: accepted for building (owner, 2026-12-31: "I am a visual learner, the more animations (css all the way to blender) the
+Status: built on 2026-12-31; accepted for building (owner, 2026-12-31: "I am a visual learner, the more animations (css all the way to blender) the
 better"; "a section on optimisations and issues with optimisations, like using useMemo and useCallback incorrectly").
 
 Two parts: **scenes** (animated explanations of one idea each) and a fifth track, **Optimisation**, whose lessons use the normal
@@ -32,7 +32,10 @@ focus is in the player. With reduced motion the transitions are off and the step
 **Pictures:** `role="img"` with the step's caption as its name; colour never carries meaning alone (also a word, a shape or a
 pattern); colours only from the tokens in `index.css`; text at least 12 px at the drawing's normal size; fits 390 px wide.
 
-**Honesty rule:** a picture is a model. Each scene says in its last step or under it what the drawing leaves out, when that could
+**Honesty rule:** a picture is a model. `memo-slot` says that useMemo keeps only the last result and that React may drop it;
+`rerender-wave` and the clip `wave` say that own state or changed context still renders a memo component; `transition-lanes` says that the work does not get
+faster and that React can only pause between components; `memo-cost` says that one failed comparison is tiny and that the real cost is harder code and
+false confidence. Each scene says in its last step or under it what the drawing leaves out, when that could
 mislead. Times in scenes are marked as examples.
 
 | Id | Question it answers | Main lesson | Also in |
@@ -44,17 +47,18 @@ mislead. Times in scenes are marked as examples.
 | `race` | Why do old search results appear? | b19 | i03 |
 | `identity` | Why are two equal objects "different"? (clip `twins`) | b02 | a02, o02 |
 | `rerender-wave` | Who renders when a parent renders? (clip `wave`) | a02 | i07, o05 |
+| `children-from-above` | How can a part inside a rendering component stay quiet? | o05 | |
 | `batching` | Why one render for three updates? | a04 | b12 |
 | `callback-nothing` | Why did useCallback change nothing? | o02 | a02 |
 | `stale-closure` | Why does the callback see an old value? | o03 | b17 |
 | `memo-slot` | When does useMemo hit, and when does it always miss? | o04 | a02 |
-| `memo-cost` | When does memo cost more than it saves? | o01 | a03 |
+| `memo-cost` | When does memo buy nothing? | o01 | a03 |
 | `transition-lanes` | How can typing stay smooth while a list is slow? | a05 | o06 |
 | `windowing` | Why is a long list slow even with memo? | o06 | |
 
 Pages: `#/visuals` (all scenes as cards: title, question, lessons) and `#/visuals/<id>`. A lesson named in a scene shows a **Watch it**
 section directly under the jump list, closed by default except for its main scene, with a link to the page. The section is in the
-jump list and the section rail only when the lesson has a scene. The home page and the top bar link `Visuals`.
+jump list and the section rail only when the lesson has a scene; choosing it there also opens it. The home page and the top bar link `Visuals`.
 
 ## 2. Blender clips
 Scripts in `tools/blender/` build each clip from nothing (Blender 5.3, EEVEE, no downloaded models or textures), render PNG frames,
@@ -72,28 +76,37 @@ New track id `optimisation`, name "Optimisation", after Advanced. Lessons `o01` 
 all rules of `lesson-spec.md` apply. a02 already covers inline props and a wrong `useMemo` array, a03 the compiler, r11 reading a profile,
 a05 transitions: these lessons do not repeat them and link to them.
 
-Measured numbers: a demo shows render counts (exact) and, where time matters, its own measured milliseconds from
-`performance.now()` around a real busy loop of fixed work, labelled "measured here". Texts never promise a number. Tests
-check counts, never times.
+Measured numbers: a demo shows render counts with on-screen refs, as a02 does, and, where time matters, milliseconds labelled "measured here".
+The heavy work and the clock live in a plain `.ts` helper (`slow-work.ts`), which tests mock; one block is about 100 ms or less. The numbers are shown without
+setting state in render and without an extra commit, and no demo uses `<Profiler>` for timing (a normal production build does not report it).
+Texts never promise a number. Tests check differences in counts with StrictMode off, never times. The lab's wrapper gives plain demo components extra work that
+memo components do not get, and memo children are missing from the Timeline: o06 therefore compares counts only, uses memo rows in both row variants or plain
+`<li>` elements, and lessons that count memo children say that the Timeline does not list them.
+
+Each of o02, o04 and o05 says once that the React Compiler does much of this memoisation by itself, that this app does not use it, and links a03. o02 says that
+useCallback also helps without memo when the function is a dependency of an effect.
 
 | Lesson | Good | Bad variants | The point |
 |---|---|---|---|
-| `o01` Measure first | The one slow chart is memoised; typing is quick | `memo-the-cheap`: ten small labels are memoised and the chart is not. `slow-in-render`: the heavy calculation runs in the parent on every keystroke | Find the slow part, then fix only that. |
+| `o01` Measure first | A cost table per part points at the chart; the chart is memoised and typing is quick | `memo-the-cheap`: the small labels are memoised, the chart is not, so it is as slow as before. `guess-the-filter`: the quick filter gets a useMemo and the chart is not touched | Find the slow part, then fix only that. |
 | `o02` useCallback that does nothing | memo child and stable handler | `no-memo-child`: useCallback, but the child is not memo. `changing-deps`: the callback depends on the text that changes on each key | useCallback saves nothing by itself: it only keeps an identity that someone must compare. |
 | `o03` useCallback that lies | Functional update, or honest deps | `empty-deps`: "Add" always counts from the first render's value. `missing-dep`: sends with an old filter | A wrong dependency list is a bug in the result, not in speed. |
-| `o04` useMemo that always misses | Dependencies are primitives | `object-dep`: an options object made in render is a dependency, so it recalculates each time. `memo-with-effect`: a side effect inside useMemo runs at the wrong times | Check that a cache ever hits; keep the calculation pure. |
+| `o04` useMemo that always misses | Dependencies are primitives | `object-dep`: an options object made in render is a dependency, so it recalculates each time. `memo-with-effect`: a "saved" log written inside useMemo runs during render and is skipped when the values are equal, so a save goes missing (also with StrictMode off) | Check that a cache ever hits; keep the calculation pure. |
 | `o05` Fix the structure first | State moved into the small part that uses it | `state-too-high`: the text state at the top renders the whole page. `memo-children`: a memo panel gets JSX children, which are new each time | Moving state down, or passing children from above, often needs no memo. |
 | `o06` Long lists | Only the visible rows are rendered | `all-rows`: 1,500 rows. `memo-rows`: memo on each row helps updates, not the first show | memo skips repeats; it cannot skip the first time. |
 
 Each lesson has a prediction on at least one variant, two review snippets, and one Field Guide entry in `entries/performance/`:
-`usecallback-no-effect`, `callback-old-value`, `usememo-recalculates`, `page-slow-everything-memoised` (o01), `typing-renders-page` (o05); o06 links the existing
-`huge-list-slow`. Glossary: new terms only where a lesson marks one.
+`usecallback-no-effect`, `callback-old-value` (only useCallback dependencies; links `function-shows-old-value`), `usememo-recalculates`,
+`slow-although-memoised` (o01), `typing-renders-page` (o05; only state placed too high, links `everything-rerenders-when-typing`); o06 links the
+existing `huge-list-slow`. Glossary: new terms only where a lesson marks one.
 
 A page `#/optimise` ("Should I optimise this?") is a decision guide: five questions, one at a time (Is it slow for a user?
 Did you measure which component? Can the state move down? Is the work itself heavy? Does the same input come again?), each answer leads to the next
-question or to an advice card with its lesson. It works without animation and can be read as a plain list.
+question or to an advice card with its lesson. It works without animation and can be read as a plain list. "Not slow" ends in "Stop here, do not optimise"; there are
+branches for context (i07) and for transitions (a05).
 
 ## 4. Order of work (one branch, one PR)
+A scene names an o-lesson only from the step that creates the lesson.
 1. Player, page, routes, lesson section, registry tests, scenes `render-commit`, `snapshot`, `keys`, `effect-cleanup`, `race`.
 2. Scenes `identity`, `rerender-wave`, `batching`, `transition-lanes`.
 3. Track, o01 to o03 with scenes `memo-cost`, `callback-nothing`, `stale-closure` and entries.
@@ -106,4 +119,7 @@ question or to an advice card with its lesson. It works without animation and ca
   same step gives the same markup, no colour literal in a scene.
 - Player test: play, stop at the end, manual step pauses, keys, timers gone after unmount.
 - Each lesson: demo tests that prove the good counts and the bad ones, and an end-to-end test, as the other lessons have.
+- Existing lists and tests that change: track map (`engine/types.ts` and its test), `App.test.tsx` (tracks, top bar, home links), `router.ts`, breadcrumbs,
+  `theme.test.ts` (add `visuals.css`), `fieldguide/entries.test.ts` (id list), `LESSON_CYCLE`, `SectionRail` (targets as a prop), `engine-spec.md` (five tracks),
+  `curriculum.md`. The `Visuals` link comes after Sandbox in the top bar and before it on the home page.
 - `npm test`, `npm run build`, and the pages opened in a browser with no console error and no sideways scroll.

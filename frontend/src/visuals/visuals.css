@@ -1,0 +1,285 @@
+/* Scenes: docs/architecture/visuals-spec.md section 1. Colours are tokens from
+   index.css. All motion is a transition, so reduced motion only switches the
+   transitions off and every step still works. */
+
+.scene-player {
+  max-width: 46rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.scene-picture {
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.v-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.v-move {
+  transition:
+    transform 0.9s ease-in-out,
+    opacity 0.5s ease-in-out;
+}
+
+.v-fade {
+  transition: opacity 0.5s ease-in-out;
+}
+
+.is-hidden {
+  opacity: 0;
+}
+
+.v-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 0.5s ease-in-out,
+    stroke 0.5s ease-in-out;
+}
+
+.v-box.v-ghost {
+  fill: none;
+  stroke-dasharray: 6 4;
+}
+
+.v-box.v-active {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.v-box.v-ok {
+  stroke: var(--ok);
+  stroke-width: 3;
+}
+
+.v-box.v-bad {
+  stroke: var(--bad);
+  stroke-width: 3;
+}
+
+.v-box.v-warn {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.v-box.v-dim {
+  stroke: var(--border);
+}
+
+.v-text {
+  fill: var(--fg);
+  font-size: 16px;
+}
+
+.v-small {
+  font-size: 14px;
+}
+
+.v-word-active {
+  fill: var(--accent);
+}
+
+.v-word-ok {
+  fill: var(--ok);
+}
+
+.v-word-bad {
+  fill: var(--bad);
+}
+
+.v-word-warn {
+  fill: var(--warn);
+}
+
+.v-word-dim {
+  fill: var(--muted);
+}
+
+.v-line {
+  stroke-width: 2;
+}
+
+.v-stroke-plain {
+  stroke: var(--fg);
+}
+
+.v-stroke-active {
+  stroke: var(--accent);
+}
+
+.v-stroke-ok {
+  stroke: var(--ok);
+}
+
+.v-stroke-bad {
+  stroke: var(--bad);
+}
+
+.v-stroke-warn {
+  stroke: var(--warn);
+}
+
+.v-stroke-dim {
+  stroke: var(--border-strong);
+}
+
+.v-fill-plain {
+  fill: var(--fg);
+}
+
+.v-fill-active {
+  fill: var(--accent);
+}
+
+.v-fill-ok {
+  fill: var(--ok);
+}
+
+.v-fill-bad {
+  fill: var(--bad);
+}
+
+.v-fill-warn {
+  fill: var(--warn);
+}
+
+.v-fill-dim {
+  fill: var(--border-strong);
+}
+
+.v-bar {
+  transform-origin: 0 0;
+  transition: transform 0.9s ease-in-out;
+}
+
+/* Room for the longest caption, so the buttons do not jump between steps. */
+.scene-words {
+  min-height: 7.5rem;
+  margin-top: 0.75rem;
+}
+
+.scene-step-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.scene-count {
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.scene-caption {
+  margin: 0.25rem 0 0;
+}
+
+.scene-controls,
+.scene-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.scene-steps {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-steps button {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.scene-steps button[aria-current='step'] {
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+.scene-play {
+  min-width: 6.5rem;
+}
+
+.scene-player :focus-visible,
+.scene-cards a:focus-visible,
+.optimise-guide :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.scene-limits {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
+
+.scene-clip {
+  max-width: 46rem;
+  margin: 0 0 1.5rem;
+}
+
+.scene-clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.scene-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-cards li {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.scene-cards h2 {
+  margin: 0.5rem 0 0;
+  font-size: 1.1rem;
+}
+
+.scene-cards p {
+  margin: 0.25rem 0 0;
+}
+
+.lesson-scene {
+  margin: 1rem 0;
+}
+
+.lesson-scene summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lesson-scene .scene-player {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .scene-player {
+    padding: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-move,
+  .v-fade,
+  .v-box,
+  .v-bar {
+    transition: none;
+  }
+}

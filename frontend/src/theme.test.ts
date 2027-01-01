@@ -16,6 +16,7 @@ import fieldguideCssRaw from './fieldguide/fieldguide.css?raw';
 import engineCssRaw from './engine/engine.css?raw';
 import indexCssRaw from './index.css?raw';
 import panelsCssRaw from './panels/panels.css?raw';
+import visualsCssRaw from './visuals/visuals.css?raw';
 
 // Hex colours and rgb()/rgba() functions; named colours and `transparent`
 // carry no literal to replace and are left alone.
@@ -47,6 +48,7 @@ function outsideRootBlock(css: string): string {
 const indexCss = cssText(indexCssRaw, './index.css');
 const engineCss = cssText(engineCssRaw, './engine/engine.css');
 const panelsCss = cssText(panelsCssRaw, './panels/panels.css');
+const visualsCss = cssText(visualsCssRaw, './visuals/visuals.css');
 const fieldguideCss = cssText(fieldguideCssRaw, './fieldguide/fieldguide.css');
 
 it('sets color-scheme: dark so native controls follow the theme', () => {
@@ -62,6 +64,7 @@ it('uses only tokens in the other CSS files', () => {
     ['engine.css', engineCss],
     ['panels.css', panelsCss],
     ['fieldguide.css', fieldguideCss],
+    ['visuals.css', visualsCss],
   ];
   for (const [name, css] of files) {
     expect(literalsIn(css), name).toEqual([]);

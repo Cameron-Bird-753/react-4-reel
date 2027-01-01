@@ -14,6 +14,8 @@ import { LABS, TRACKS } from './types';
 import { LessonJumpList, LessonSections } from './LessonSections';
 import { SectionRail } from './SectionRail';
 import { VariantView } from './VariantView';
+import { LessonScene } from '../visuals/LessonScene';
+import { sceneForLesson } from '../visuals/scenes';
 import './engine.css';
 
 export type LessonPageProps = {
@@ -66,6 +68,7 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
   // Lessons outside `LESSON_CYCLE` show no cycle line at all (usability-spec
   // section 7).
   const cycleSteps = LESSON_CYCLE[lesson.id];
+  const scene = sceneForLesson(lesson.id);
 
   return (
     <section className="lesson-page">
@@ -84,7 +87,9 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
         )}
       </header>
 
-      <LessonJumpList />
+      <LessonJumpList hasScene={scene !== undefined} />
+
+      {scene && <LessonScene scene={scene} lessonId={lesson.id} />}
 
       {/* Full width, outside the demo column (usability-spec section 8). */}
       <DemoTour />
@@ -103,7 +108,7 @@ export function LessonPage({ lesson, variantId, onVariantChange }: LessonPagePro
 
       <LessonSections lesson={lesson} />
 
-      <SectionRail />
+      <SectionRail hasScene={scene !== undefined} />
     </section>
   );
 }

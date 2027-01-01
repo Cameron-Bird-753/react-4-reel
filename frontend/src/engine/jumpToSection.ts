@@ -6,6 +6,11 @@ import type { MouseEvent } from 'react';
 export function jumpToSection(id: string) {
   return (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    const target = document.getElementById(id);
+    // A closed section ("Watch it") opens when the reader asks for it.
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true;
+    }
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 }

@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import { LABS, TRACKS } from './types';
 
-it('names the four tracks, including Reading & Reviewing', () => {
+it('names the five tracks, including Reading & Reviewing', () => {
   expect(TRACKS).toEqual({
     beginner: 'Beginner',
     intermediate: 'Intermediate',
     advanced: 'Advanced',
+    optimisation: 'Optimisation',
     reading: 'Reading & Reviewing',
   });
 });

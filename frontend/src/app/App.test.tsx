@@ -75,7 +75,7 @@ afterEach(async () => {
   await waitFor(() => expect(globalThis.setTimeout).toBe(originalSetTimeout));
 });
 
-it('shows the app heading and the four tracks as links with counts', () => {
+it('shows the app heading and the five tracks as links with counts', () => {
   render(<App />);
 
   expect(screen.getByRole('heading', { level: 1, name: 'react-4-reel' })).toBeDefined();
@@ -83,6 +83,7 @@ it('shows the app heading and the four tracks as links with counts', () => {
     ['beginner', 'Beginner'],
     ['intermediate', 'Intermediate'],
     ['advanced', 'Advanced'],
+    ['optimisation', 'Optimisation'],
     ['reading', 'Reading & Reviewing'],
   ];
   for (const [id, name] of tracks) {
@@ -115,11 +116,12 @@ it('links to the update-cycle guide from the top bar (after Drills) and the home
   const headerLinks = within(header)
     .getAllByRole('link')
     .map((link) => [link.textContent, link.getAttribute('href')]);
-  expect(headerLinks.slice(0, 4)).toEqual([
+  expect(headerLinks.slice(0, 5)).toEqual([
     ['Home', '#/'],
     ['Drills', '#/drills'],
     ['How React updates', '#/react-cycle'],
     ['Sandbox', '#/sandbox'],
+    ['Visuals', '#/visuals'],
   ]);
 
   // The Reference list repeats the link on the home page.
@@ -221,7 +223,7 @@ it('counts visited lessons on the home page', () => {
   render(<App lessons={[makeLesson()]} />);
 
   expect(screen.getByText('1 lesson · 1 visited')).toBeDefined();
-  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(3);
+  expect(screen.getAllByText('0 lessons · 0 visited')).toHaveLength(4);
 });
 
 it('shows the lesson page for a known lesson id', () => {

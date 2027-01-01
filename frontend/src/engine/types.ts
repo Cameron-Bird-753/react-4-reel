@@ -2,11 +2,12 @@
 // in docs/architecture/engine-spec.md section 2.
 import type { ComponentType } from 'react';
 
-// Display names for the four tracks, in the order the home page lists them.
+// Display names for the five tracks, in the order the home page lists them.
 export const TRACKS = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
   advanced: 'Advanced',
+  optimisation: 'Optimisation',
   reading: 'Reading & Reviewing',
 } as const;
 export type TrackId = keyof typeof TRACKS;

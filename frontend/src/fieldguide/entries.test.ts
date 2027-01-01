@@ -23,7 +23,7 @@ it('has no registry problems in the registered entry folder', () => {
   expect(entryRegistryProblems).toEqual([]);
 });
 
-it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry, the a10 forwardref-everywhere React 19 entry, the a11 analytics, effects-run-twice, proptypes/defaultProps and legacy-root React 19 entries, the r07 test-passes-tests-nothing testing entry and the r10 hydration-mismatch rendering entry', () => {
+it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the b02/b03/b05/b09/b12/r02 state entries, the i01 props-copied state entry, the i02 effect-for-a-calculation entry, the b04/b19/i03 async entries, the b07/b10/b12 rendering entries, the b11 and i04 DOM entries, the b08, r03 and i05 TypeScript entries, the b13 forms entries, the b14 and i04 accessibility entries, the b15 lists entries, the b16 rendering and state entries, the b20 error and rendering entries and the r04 security entries, the i09 performance memory entry, the a02 performance memo and huge-list entries, the a05 typing-feels-slow entry, the a06 suspends-forever entry, the a07 optimistic-not-rolled-back entry, the a08 widgets-disagree-mid-update entry, the i10 whole-page blank and boundary-does-not-catch error entries, the i11 layout-flicker rendering entry, the a10 forwardref-everywhere React 19 entry, the a11 analytics, effects-run-twice, proptypes/defaultProps and legacy-root React 19 entries, the r07 test-passes-tests-nothing testing entry the r10 hydration-mismatch rendering entry and the five performance entries of the Optimisation track', () => {
   const ids = fieldGuideEntries.map((entry) => entry.id).sort();
 
   expect(ids).toEqual([
@@ -31,6 +31,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'await-in-useeffect',
     'boundary-does-not-catch',
     'browser-extension-breaks-page',
+    'callback-old-value',
     'cannot-read-properties-of-undefined',
     'cant-reach-with-tab',
     'clock-runs-faster',
@@ -80,6 +81,7 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'screen-reader-says-nothing',
     'script-runs-from-user-text',
     'secret-visible-in-browser',
+    'slow-although-memoised',
     'spinner-never-stops',
     'stack-trace-reading',
     'state-leaks-wrong-item',
@@ -92,7 +94,10 @@ it('registers the b18 and b17 effect entries, the b01/b06/b07 error entries, the
     'two-places-different-values',
     'typed-text-jumps-row',
     'typing-feels-slow',
+    'typing-renders-page',
     'uncontrolled-to-controlled',
+    'usecallback-no-effect',
+    'usememo-recalculates',
     'value-is-default',
     'value-one-step-behind',
     'whole-list-flashes',

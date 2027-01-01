@@ -32,10 +32,12 @@ The types of `lesson-spec.md` §2 (`Variant`, `Lesson`, `CodeReview`) with these
 Hash routes (`#/...`); unknown route shows "Page not found" with a link home.
 | Route | Page |
 |---|---|
-| `#/` | heading "react-4-reel", the four tracks with lesson count and visited count, links to Field Guide, Concepts, Glossary |
+| `#/` | heading "react-4-reel", the five tracks with lesson count and visited count, links to Field Guide, Concepts, Glossary |
 | `#/track/<track>` | lessons of the track in registry order, grouped by lab; each shows id, title, plainGoal and "visited" / "not started" as text |
 | `#/lesson/<id>` | the lesson page (r4r-1007; until then the lesson title and "Lesson page coming soon") |
 | `#/field-guide`, `#/field-guide/<id>`, `#/concepts`, `#/concepts/<id>`, `#/glossary` | r4r-1008 (until then "coming soon") |
+| `#/visuals`, `#/visuals/<id>` | the animations: all as cards, or one with its player (`visuals-spec.md` section 1) |
+| `#/optimise` | the guide "Should I optimise this?" (`visuals-spec.md` section 3) |
 | `#/react-cycle`, `#/react-cycle?step=<id>` | the update-cycle guide "How React updates the page" (r4r-1106; usability-spec section 5.2); an unknown step falls back to Trigger |
 | `#/sandbox`, `#/sandbox?starter=<id>` | the Sandbox page (r4r-1112; section 13); an unknown starter shows the first one; top bar link "Sandbox" after "How React updates", last item of the home Reference list, breadcrumb "Sandbox" |
 Every page has a top bar with "Home" and the breadcrumb (Track > Lab > Lesson where it applies).
