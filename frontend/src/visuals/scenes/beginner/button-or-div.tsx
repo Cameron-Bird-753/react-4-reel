@@ -67,6 +67,6 @@ export const buttonOrDivScene: Scene = {
     { title: 'With the keyboard', caption: 'Now without a mouse. The focus is on "Details" in both shops. The screen reader says the name and what the thing is.' },
     { title: 'Press Tab', caption: 'In the first shop the focus jumps over the div to "View cart". In the second it goes to the button, and the reader says "button".' },
     { title: 'Press Space on "Add to cart"', caption: 'The real button adds an item, and its cart goes to 2. In the first shop the keyboard cannot reach "Add to cart" at all.' },
-    { title: 'Half a repair', caption: 'With tabIndex the div can have the focus. But it still has no role, and Enter and Space do nothing. A button gives you all of this for free.' },
+    { title: 'Half a repair', caption: 'With tabIndex the div can have the focus. But it still has no role, and Enter and Space do nothing until you write code for them. The demo in the lesson adds Enter and forgets Space. A button gives you all of this for free.' },
   ],
 };

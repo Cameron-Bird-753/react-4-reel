@@ -79,14 +79,14 @@ export const strictDrillScene: Scene = {
   lessons: ['a11'],
   Picture,
   limits:
-    'The extra run of the effects comes when a part is first put in the page; the double render comes with every render. For a thing that should happen once, such as counting a page view, a cleanup is not enough: give the event a fixed id, so that it is counted once.',
+    'The extra run of the effects comes when a part is first put in the page; the double render comes with every render. For a thing that should happen once, such as counting a page view, a cleanup is not enough: give the event a fixed id, so that it is counted once. React 19 also runs each ref callback one extra time when a part is first put in the page.',
   steps: [
     { title: 'For your users', caption: 'In production React renders the part once, and the effect runs once. The effect adds a listener outside React.' },
     { title: 'Render twice', caption: 'In development, StrictMode calls the component two times. A pure component gives the same answer both times. If it does more than calculate, you can see it now.' },
     { title: 'Effect on', caption: 'The effect runs and adds its listener, as in production.' },
     { title: 'Effect off', caption: 'At once StrictMode acts as if the part goes away. The cleanup runs and removes the listener.' },
     { title: 'Effect on again', caption: 'The effect runs again and adds a listener. There is one, the same as in production. An effect with a good cleanup passes the drill.' },
-    { title: 'A missing cleanup', caption: 'Now the effect returns no cleanup. Nothing removes listener 1, and the second run adds listener 2. Each event is now handled twice, and you see it on the first day.' },
+    { title: 'A missing cleanup', caption: 'Now the effect makes its handler inside itself and returns no cleanup. Nothing removes listener 1, and the second run adds listener 2. Each event is now handled twice, and you see it on the first day.' },
     { title: 'Why it matters', caption: 'Without StrictMode the bug is only hidden. A user opens the page, leaves, and comes back: two listeners. Do not switch the drill off. Write the cleanup.' },
   ],
 };

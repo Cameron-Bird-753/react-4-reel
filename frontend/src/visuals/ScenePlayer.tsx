@@ -6,7 +6,8 @@ import type { KeyboardEvent } from 'react';
 import type { Scene } from './types';
 import './visuals.css';
 
-export const STEP_MS = { normal: 3200, slow: 5000 } as const;
+// Long enough to read a caption of 20 to 30 words and watch the picture.
+export const STEP_MS = { normal: 7000, slow: 11000 } as const;
 type Speed = keyof typeof STEP_MS;
 
 export function ScenePlayer({ scene }: { scene: Scene }) {
@@ -99,7 +100,8 @@ export function ScenePlayer({ scene }: { scene: Scene }) {
 
       <ol className="scene-steps" aria-label="Steps">
         {scene.steps.map((item, index) => (
-          <li key={item.title}>
+          // Titles can repeat, and the steps never change their order.
+          <li key={index}>
             <button
               type="button"
               aria-current={index === step ? 'step' : undefined}

@@ -128,6 +128,17 @@ describe('the player', () => {
     expect(words?.getAttribute('aria-live')).toBe('off');
   });
 
+  it.each(scenes.map((each) => [each.id, each] as const))('draws every step of %s without a console error', (_id, each) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<ScenePlayer scene={each} />);
+      each.steps.slice(1).forEach(() => fireEvent.click(screen.getByRole('button', { name: 'Next' })));
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it('leaves no timer behind', () => {
     const view = render(<ScenePlayer scene={scene} />);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));

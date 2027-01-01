@@ -25,7 +25,7 @@ Files: `frontend/src/visuals/` with `types.ts`, `ScenePlayer.tsx`, `ScenesPage.t
 `visuals.css`, `clips/`.
 
 **Player:** Play / Pause, Back, Next, Restart, a row of step buttons, speed (slow, normal), "Step 2 of 6". It starts paused. Play
-moves on every 3.2 s (slow 5 s) and stops at the last step; Play on the last step starts again. The caption is a live region only
+moves on every 7 s (slow 11 s) and stops at the last step; Play on the last step starts again. The caption is a live region only
 while the learner steps by hand, so playing does not flood a screen reader. Any manual step pauses. Left and Right arrow keys work while
 focus is in the player. With reduced motion the transitions are off and the steps still work.
 

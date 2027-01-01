@@ -85,6 +85,6 @@ export const effectWhenScene: Scene = {
     { title: 'Another tick', caption: 'The same again. The list [step] is equal to last time, so React leaves that effect alone. An empty list has nothing that could change.' },
     { title: 'The step changes', caption: 'Someone picks 5 in place of 1. React compares the lists: step is different, so the effect with [step] runs again.' },
     { title: 'Who knows the new step?', caption: 'The effect with the empty list never ran again. Its timer still adds 1. The list must name each value from the component that the effect reads.' },
-    { title: 'An object in the list', caption: 'Put an object made in the render into the list, and it is a new one each time. Now this effect runs after every render too. If it also sets state, it never stops.' },
+    { title: 'An object in the list', caption: 'Put an object made in the render into the list, and it is a new one each time. Now this effect runs after every render too. If it also sets state to a new value each time, it never stops.' },
   ],
 };

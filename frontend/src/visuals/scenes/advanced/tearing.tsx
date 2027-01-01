@@ -19,7 +19,7 @@ const STEPS: Step[] = [
   { store: 13, held: [13, 12], screen: [13, 12], notes: ['own copy', 'own copy, late'], says: 'torn: 13 and 12', tone: 'bad' },
   { store: 13, held: [13, undefined], screen: [12, 12], notes: ['has read 13', 'not yet'], says: 'still the last picture', tone: 'dim', pause: true },
   { store: 14, held: [13, 14], screen: [13, 14], notes: ['has read 13', 'has read 14'], says: 'torn: 13 and 14', tone: 'bad' },
-  { store: 14, held: [13, 14], screen: [12, 12], notes: ['13 is old', '14 is right'], says: 'not shown yet', tone: 'dim', check: true },
+  { store: 14, held: [13, 14], screen: [13, 13], notes: ['13 is old', '14 is right'], says: 'not shown yet', tone: 'dim', check: true },
   { store: 14, held: [14, 14], screen: [14, 14], notes: ['has read 14', 'has read 14'], says: 'both the same', tone: 'ok' },
 ];
 const WIDGETS = [
@@ -79,13 +79,13 @@ export const tearingScene: Scene = {
   lessons: ['a08'],
   Picture,
   limits:
-    'A render can only pause like this inside a transition or other non-urgent work. The price of the fix is that a change of an outside store is always rendered without a pause. React 18 and 19 do the same here.',
+    'A render can only pause like this inside a transition or other non-urgent work. With useSyncExternalStore, a change of the store itself is always rendered without a pause; that is the price of the fix. React 18 and 19 do the same here.',
   steps: [
     { title: 'One store', caption: 'The number of jobs lives in a store outside React. Two widgets, North and South, show it. Both say 12.' },
     { title: 'Two copies', caption: 'Each widget copies the number into its own state. The store goes to 13. North has copied it, South is late, and the screen shows 13 and 12. This is called tearing.' },
     { title: 'Read it while rendering?', caption: 'Start again at 12, without copies: each widget reads the store while it renders. In a transition React can pause between parts. North has read 13, South has to wait.' },
     { title: 'Changed in the pause', caption: 'In the pause the store goes to 14. South now reads 14. One render holds two numbers, and the screen is torn again.' },
-    { title: 'Check before showing', caption: 'With useSyncExternalStore, React looks at the store again before it changes the page. North read 13, but the store says 14. This render is not shown.' },
+    { title: 'Check before showing', caption: 'Start again with 13 on the screen, now with useSyncExternalStore. A transition for something else renders both widgets, and in its pause the store goes to 14. React looks at the store again before it changes the page: North read 13, so this render is not shown.' },
     { title: 'Once more, in one go', caption: 'React renders again, and this time it does not pause. Both widgets read 14, and the screen shows one truth.' },
   ],
 };

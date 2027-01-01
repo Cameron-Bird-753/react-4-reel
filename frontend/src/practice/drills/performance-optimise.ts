@@ -85,7 +85,7 @@ function TagEditor({ tags, dispatch }: TagEditorProps) {
 function Composer({ roomId }: { roomId: string }) {
   const [message, setMessage] = useState('');
   const send = useCallback(() => {
-    postMessage(roomId, message);
+    sendMessage(roomId, message);
   }, [roomId, message]);
 
   return (

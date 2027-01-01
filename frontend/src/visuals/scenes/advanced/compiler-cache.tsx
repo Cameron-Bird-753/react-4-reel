@@ -104,7 +104,7 @@ export const compilerCacheScene: Scene = {
   steps: [
     { title: 'Without the compiler', caption: 'A row is selected, so Grid renders again. It makes all three values again, also the filtered list and the function, which did not need it.' },
     { title: 'The code goes through', caption: 'The compiler reads Grid when the app is built, before it runs. It writes the component again, with a cache in it. You write no memo by hand.' },
-    { title: 'What the cache knows', caption: 'The compiler saw what each value reads. The list reads the filter. The function reads nothing that changes. The rows read the list and the selected row.' },
+    { title: 'What the cache knows', caption: 'The compiler saw what each value reads. The list reads the filter. The function reads nothing that changes. The rows read the list and the selected row, and also the function, which stays the same.' },
     { title: 'The first render', caption: 'Nothing is kept yet, so all three are made and put in the cache. A cache does not make the first render faster.' },
     { title: 'A row is selected', caption: 'Only the selected row changed. The list and the function are kept. The rows read the selected row, so they are made again.' },
     { title: 'The filter changes', caption: 'The list reads the filter, so it is made again. The rows read the list, so they are too. When the inputs are new, the work has to be done.' },
