@@ -17,6 +17,9 @@ it.each<[string, Route]>([
   ['#/concepts/pure-render', { name: 'concept', id: 'pure-render' }],
   ['#/glossary', { name: 'glossary' }],
   ['#/drills', { name: 'drills' }],
+  ['#/visuals', { name: 'visuals' }],
+  ['#/visuals/keys', { name: 'visual', id: 'keys' }],
+  ['#/optimise', { name: 'optimise' }],
   ['#/react-cycle', { name: 'react-cycle' }],
   ['#/react-cycle?step=commit', { name: 'react-cycle', step: 'commit' }],
   ['#/react-cycle?step=effects', { name: 'react-cycle', step: 'effects' }],
@@ -38,6 +41,8 @@ it.each([
   '#/lesson/',
   '#/glossary/extra',
   '#/sandbox/extra',
+  '#/visuals/keys/extra',
+  '#/optimise/extra',
   '#/unknown',
 ])('treats %s as not found', (hash) => {
   expect(parseRoute(hash)).toEqual({ name: 'not-found' });

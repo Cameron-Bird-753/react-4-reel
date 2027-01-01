@@ -30,6 +30,7 @@ frontend/
     lab/          trace shim (`@lab/react`), resource tracker, event bus
     lessons/      beginner/ intermediate/ advanced/ reading/ ; one folder per lesson
     fieldguide/   entries/<category>/<id>.tsx, concept cards, glossary
+    visuals/      animations: scene player, drawings, Blender clips (visuals-spec.md; scripts in tools/blender/)
     sandbox/      editor sandbox: TypeScript compiler, locked frame, Sandbox page
 ```
 - Demo code is real source: the code viewer shows the demo file itself (`?raw` import), with the trace import shown as plain `react` (lesson-spec §3).

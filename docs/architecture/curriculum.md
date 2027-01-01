@@ -59,6 +59,16 @@ i01 Lifting state and single source of truth (deeper ownership) - i02 Derived st
 ## Advanced (12, outline)
 a01 Reconciliation deep dive (type, position, key) - a02 memo/useMemo/useCallback: when they help and when they don't - a03 React Compiler (opt-in; verify status) - a04 Batching (18 automatic) and flushSync - a05 useTransition, useDeferredValue - a06 Suspense, lazy, `use` (19) - a07 Actions: form `action`, useActionState, useFormStatus, useOptimistic (19) - a08 External stores, useSyncExternalStore, tearing - a09 Portals, event bubbling through the React tree, accessible dialogs - a10 useId, useImperativeHandle, forwardRef -> ref prop (19) - a11 StrictMode deep dive and 18 -> 19 migration traps - a12 Capstone: review a mini code base (Dashboard) with seeded bugs, plus the editor sandbox (Sandbox page, `#/sandbox`).
 
+## Optimisation (6, after Advanced; spec: `visuals-spec.md` section 3)
+- o01 Measure first, then fix one thing
+- o02 useCallback that does nothing
+- o03 useCallback that remembers too much
+- o04 useMemo that never hits
+- o05 Fix the structure before you add memo
+- o06 Long lists: render what can be seen
+
+The guide page `#/optimise` ("Should I optimise this?") leads to these lessons. The animations are listed in `visuals-spec.md` section 1.
+
 ## Reading & Reviewing (12, a skills track; unlocks alongside the others)
 The end goal is reading code bases and spotting issues, so this track practises exactly that on code the learner did not write.
 - **R1 Reading an unfamiliar React project** (after b08): `package.json`, entry point, folder layout, `tsconfig`, where routes/state/data live, finding a component from what's on screen.

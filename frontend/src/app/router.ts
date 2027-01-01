@@ -26,6 +26,10 @@ export type Route =
   // The editor sandbox (sandbox-spec section 6); `starter` is the `?starter=`
   // value as given (the page falls back to the first starter for an unknown id).
   | { name: 'sandbox'; starter?: string }
+  // The animations (visuals-spec section 1) and the optimisation guide.
+  | { name: 'visuals' }
+  | { name: 'visual'; id: string }
+  | { name: 'optimise' }
   | { name: 'not-found' };
 
 function isTrackId(value: string): value is TrackId {
@@ -60,6 +64,9 @@ export function parseRoute(path: string): Route {
       const variant = new URLSearchParams(query).get('v');
       return variant ? { name: 'lesson', id: value, variant } : { name: 'lesson', id: value };
     }
+    if (section === 'visuals' && value !== '') {
+      return { name: 'visual', id: value };
+    }
     if (section === 'concepts' && value !== '') {
       return { name: 'concept', id: value };
     }
@@ -77,6 +84,12 @@ export function parseRoute(path: string): Route {
     }
     if (segments[0] === 'field-guide') {
       return { name: 'field-guide' };
+    }
+    if (segments[0] === 'visuals') {
+      return { name: 'visuals' };
+    }
+    if (segments[0] === 'optimise') {
+      return { name: 'optimise' };
     }
     if (segments[0] === 'drills') {
       return { name: 'drills' };

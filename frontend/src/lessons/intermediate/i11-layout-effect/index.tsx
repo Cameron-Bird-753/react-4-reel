@@ -51,6 +51,13 @@ function Technical() {
         the <Term id="flicker">flicker</Term>.
       </p>
       <p>
+        &quot;After the paint&quot; is the normal case for useEffect, not a promise.
+        When the update comes from a click or a key press, React may run the
+        effect before the browser paints, and then you do not see the jump. Do
+        not rely on that: when the screen must never show the first value, use
+        useLayoutEffect.
+      </p>
+      <p>
         The Timeline shows the difference. With useLayoutEffect, the{' '}
         <code>layout effect run</code> line comes before the commit line of the
         re-render that repositions the tooltip. With useEffect, a{' '}
@@ -157,7 +164,7 @@ export const i11Lesson: Lesson = {
     },
   ],
   versions: {
-    same: 'React 18 and React 19 provide both hooks with the same timing: useLayoutEffect runs after the DOM update and before the browser paints, and useEffect runs after the paint. The dependency array, the cleanup and the StrictMode double invocation of effects also behave the same in both versions. Use a layout effect only for work that must change what is painted, and keep it small, because it delays the paint.',
+    same: 'React 18 and React 19 provide both hooks with the same timing: useLayoutEffect runs after the DOM update and before the browser paints, and useEffect normally runs after the paint. After a click or a key press React may run useEffect before the paint too, so the flicker is not certain, but only useLayoutEffect promises that it cannot be seen. The dependency array, the cleanup and the StrictMode double invocation of effects also behave the same in both versions. Use a layout effect only for work that must change what is painted, and keep it small, because it delays the paint.',
     source: 'https://react.dev/reference/react/useLayoutEffect',
   },
   review: [

@@ -124,3 +124,7 @@ Left as they are, because the lesson text already tells the learner:
 - r12: main.tsx has no StrictMode.
 
 What was run: the full test suite, and headless Chrome for the 390px and 1440px widths, the i08 Console output, the b18 leak after Unmount and after a variant switch, and the b20 slider at 0 and 2000 ms. The b07 Console output was compared in jsdom before and after the wrapper change and is the same. The two r12 search boxes were type-checked with strict settings, not run. React DevTools was not used and React 18 was not run.
+
+## Findings of the review after the merge (2026-12-31)
+
+Fixed: r12's search kept an old "failed" message for a word that later worked (both code bases); the i09 "subscribe in render" sockets kept running after a change of variant or page (test); an old timeout could stop the record of a new resource with the same number (test); b20's text gave the delays without the slider time.

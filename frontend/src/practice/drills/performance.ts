@@ -1,6 +1,7 @@
 // Performance drills: docs/architecture/practice-spec.md section 2. Each drill
 // trains the Field Guide entry named by `entryId`.
 import type { Drill } from '../types';
+import optimiseDrills from './performance-optimise';
 
 const drills: Drill[] = [
   {
@@ -55,6 +56,7 @@ function List({ items }: { items: Item[] }) {
     answer: 0,
     why: 'The filter itself is cheap compared with rendering and updating thousands of DOM rows on each keystroke. Render only the visible window (virtualize) or few enough rows, and keep the filter result memoized for the current query.',
   },
+  ...optimiseDrills,
 ];
 
 export default drills;

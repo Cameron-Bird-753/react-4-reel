@@ -55,6 +55,12 @@ import { a09Lesson } from './advanced/a09-portals';
 import { a10Lesson } from './advanced/a10-ids-and-refs';
 import { a11Lesson } from './advanced/a11-strictmode-migration';
 import { a12Lesson } from './advanced/a12-dashboard-capstone';
+import { o01Lesson } from './optimisation/o01-measure-first';
+import { o02Lesson } from './optimisation/o02-callback-nothing';
+import { o03Lesson } from './optimisation/o03-callback-old-value';
+import { o04Lesson } from './optimisation/o04-memo-misses';
+import { o05Lesson } from './optimisation/o05-state-placement';
+import { o06Lesson } from './optimisation/o06-long-lists';
 
 // The lesson registry, in curriculum order. Add a lesson by importing its
 // `index.tsx` below and appending it to `lessons`; each lesson folder lives at
@@ -117,6 +123,12 @@ export const lessons: Lesson[] = [
   a10Lesson,
   a11Lesson,
   a12Lesson,
+  o01Lesson,
+  o02Lesson,
+  o03Lesson,
+  o04Lesson,
+  o05Lesson,
+  o06Lesson,
 ];
 
 export function findLesson(id: string): Lesson | undefined {

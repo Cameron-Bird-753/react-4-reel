@@ -170,6 +170,12 @@ export const LESSON_CYCLE: Record<string, CycleStepId[]> = {
   a10: ['render', 'commit'],
   a11: ['render', 'effects'],
   a12: ['render', 'commit', 'effects'],
+  o01: ['render'],
+  o02: ['render'],
+  o03: ['trigger', 'render'],
+  o04: ['render'],
+  o05: ['trigger', 'render'],
+  o06: ['render', 'commit'],
   r11: ['render', 'commit'],
 };
 

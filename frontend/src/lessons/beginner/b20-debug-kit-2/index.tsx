@@ -511,7 +511,7 @@ export const b20Lesson: Lesson = {
     inspect:
       'React DevTools > Components: the app holds a results state and a status state; after the two queries the results hook holds the sho items. In the Timeline, the effect runs for "sho" and "shoe" each start a request and their answers add setState lines, the last ones with the older query\'s data.',
     order:
-      'The effect for "sho" runs first and its answer is due after 600 ms; the effect for "shoe" runs next and its answer is due after 100 ms. The newer answer therefore lands first, and the older one lands second and writes last.',
+      'The effect for "sho" runs first and its answer waits the slider time plus 600 ms; the effect for "shoe" runs next and its answer waits the slider time plus only 100 ms. The newer answer therefore lands first, and the older one lands second and writes last.',
     hypothesis:
       'Nothing checks which run an answer belongs to. Give each run an ignore flag that the cleanup raises, or abort the request in the cleanup. Repeat the same two queries: the list ends on the shoe items.',
     prevent:

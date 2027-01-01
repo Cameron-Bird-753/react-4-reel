@@ -22,14 +22,21 @@ export const RAIL_TARGETS: RailTarget[] = [
   ...LESSON_SECTIONS.map((section) => ({ id: sectionId(section.slug), title: section.title })),
 ];
 
+// A lesson with an animation has a "Watch it" section before the demo
+// (visuals-spec section 1).
+export const RAIL_TARGETS_WITH_SCENE: RailTarget[] = [
+  { id: sectionId('watch'), title: 'Watch it' },
+  ...RAIL_TARGETS,
+];
+
 // The spec rule: the current section is the last target whose top is at or
 // above 40 % of the window height. The first target is the fallback.
 const CURRENT_LINE_RATIO = 0.4;
 
-function currentTargetId(): string {
+function currentTargetId(targets: RailTarget[]): string {
   const line = window.innerHeight * CURRENT_LINE_RATIO;
-  let current = RAIL_TARGETS[0].id;
-  for (const target of RAIL_TARGETS) {
+  let current = targets[0].id;
+  for (const target of targets) {
     const element = document.getElementById(target.id);
     if (element && element.getBoundingClientRect().top <= line) {
       current = target.id;
@@ -62,8 +69,9 @@ function backToTop() {
   }
 }
 
-export function SectionRail() {
-  const [currentId, setCurrentId] = useState(RAIL_TARGETS[0].id);
+export function SectionRail({ hasScene = false }: { hasScene?: boolean }) {
+  const targets = hasScene ? RAIL_TARGETS_WITH_SCENE : RAIL_TARGETS;
+  const [currentId, setCurrentId] = useState(targets[0].id);
   const [progress, setProgress] = useState(0);
   // Below 60rem the rail is hidden and only this button shows, once the reader
   // is more than one window height down. The width itself is CSS-only.
@@ -73,7 +81,7 @@ export function SectionRail() {
     let scheduled = false;
     let frame = 0;
     const update = () => {
-      setCurrentId(currentTargetId());
+      setCurrentId(currentTargetId(targets));
       setProgress(scrollProgress());
       setShowSmallBackToTop(window.scrollY > window.innerHeight);
     };
@@ -99,7 +107,7 @@ export function SectionRail() {
         window.cancelAnimationFrame(frame);
       }
     };
-  }, []);
+  }, [targets]);
 
   return (
     <>
@@ -108,7 +116,7 @@ export function SectionRail() {
           <div className="section-rail-fill" style={{ height: `${progress}%` }} />
         </div>
         <ol className="section-rail-list">
-          {RAIL_TARGETS.map((target) => {
+          {targets.map((target) => {
             const current = target.id === currentId;
             return (
               <li key={target.id}>

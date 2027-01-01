@@ -32,10 +32,12 @@ The types of `lesson-spec.md` §2 (`Variant`, `Lesson`, `CodeReview`) with these
 Hash routes (`#/...`); unknown route shows "Page not found" with a link home.
 | Route | Page |
 |---|---|
-| `#/` | heading "react-4-reel", the four tracks with lesson count and visited count, links to Field Guide, Concepts, Glossary |
+| `#/` | heading "react-4-reel", the five tracks with lesson count and visited count, links to Field Guide, Concepts, Glossary |
 | `#/track/<track>` | lessons of the track in registry order, grouped by lab; each shows id, title, plainGoal and "visited" / "not started" as text |
 | `#/lesson/<id>` | the lesson page (r4r-1007; until then the lesson title and "Lesson page coming soon") |
 | `#/field-guide`, `#/field-guide/<id>`, `#/concepts`, `#/concepts/<id>`, `#/glossary` | r4r-1008 (until then "coming soon") |
+| `#/visuals`, `#/visuals/<id>` | the animations: all as cards, or one with its player (`visuals-spec.md` section 1) |
+| `#/optimise` | the guide "Should I optimise this?" (`visuals-spec.md` section 3) |
 | `#/react-cycle`, `#/react-cycle?step=<id>` | the update-cycle guide "How React updates the page" (r4r-1106; usability-spec section 5.2); an unknown step falls back to Trigger |
 | `#/sandbox`, `#/sandbox?starter=<id>` | the Sandbox page (r4r-1112; section 13); an unknown starter shows the first one; top bar link "Sandbox" after "How React updates", last item of the home Reference list, breadcrumb "Sandbox" |
 Every page has a top bar with "Home" and the breadcrumb (Track > Lab > Lesson where it applies).
@@ -131,7 +133,7 @@ How the shim knows which component calls a hook (no stack parsing):
 
 ## 12. Practice: drills (`practice/`, practice-spec section 2)
 - Route `#/drills` (top-bar link "Drills", page title "Spot the bug"); the breadcrumb is "Spot the bug".
-- Data: `practice/types.ts` `Drill = CodeReview` (engine/types.ts) plus `id` and `entryId`; one file per `ENTRY_CATEGORIES` id at `practice/drills/<category>.ts`, each default-exporting a `Drill[]`. `practice/drills.ts` collects them into `drillsByCategory` and `allDrills`. At least two drills per category that has Field Guide entries (30 now); a test checks unique ids, an answer inside `choices`, and an `entryId` that exists in the same category.
+- Data: `practice/types.ts` `Drill = CodeReview` (engine/types.ts) plus `id` and `entryId`; one file per `ENTRY_CATEGORIES` id at `practice/drills/<category>.ts`, each default-exporting a `Drill[]`. `practice/drills.ts` collects them into `drillsByCategory` and `allDrills`. At least two drills per category that has Field Guide entries (42 now; the 12 for the Optimisation track are in `performance-optimise.ts`, which `performance.ts` includes); a test checks unique ids, an answer inside `choices`, and an `entryId` that exists in the same category.
 - Modes: "Daily five" and "By category". `practice/daily.ts` `dailyFive(drills, date)` is a seeded shuffle (FNV-1a of `date:id`) by the local `YYYY-MM-DD` from `todayStamp()`, so the same five drills run all day; "By category" filters the same drills by Field Guide category. A drill shows its snippet in `CodeViewer`, the choices as radio buttons, "Check", then Correct / Incorrect in words with the `why` and a link to the entry; the page shows "N of M solved".
 - Progress: localStorage key `r4r.practice.v1`, value `{ [drillId]: { correct: boolean, date: 'YYYY-MM-DD' } }` (the last result and its day). API (`practiceProgress.ts`): `getPracticeProgress()`, `recordDrillResult(id, correct, date)`, `subscribePracticeProgress(cb)`; the same missing/unparsable/wrong-shaped fallbacks as `app/progress.ts`, and lesson progress is unchanged.
 

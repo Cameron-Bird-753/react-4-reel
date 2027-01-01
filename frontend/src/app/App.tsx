@@ -12,6 +12,9 @@ import type { LabId, Lesson, TrackId } from '../engine/types';
 import { DrillsPage } from '../practice/DrillsPage';
 import { SandboxPage } from '../sandbox/SandboxPage';
 import { LABS, TRACKS } from '../engine/types';
+import { OptimisePage } from '../guide/OptimisePage';
+import { findScene } from '../visuals/scenes';
+import { ScenePage, ScenesPage } from '../visuals/ScenesPage';
 import { lessons as registryLessons } from '../lessons';
 import { getProgress, subscribeProgress } from './progress';
 import type { Progress } from './progress';
@@ -74,6 +77,12 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
       return <ReactCyclePage step={route.step} onStepChange={showCycleStep} />;
     case 'sandbox':
       return <SandboxPage starterId={route.starter} />;
+    case 'visuals':
+      return <ScenesPage lessons={lessons} />;
+    case 'visual':
+      return <ScenePage key={route.id} id={route.id} lessons={lessons} />;
+    case 'optimise':
+      return <OptimisePage />;
     case 'not-found':
       return <NotFoundPage />;
   }
@@ -132,6 +141,15 @@ function breadcrumbFor(route: Route, lessons: Lesson[]): Crumb[] {
       return [{ label: 'How React updates' }];
     case 'sandbox':
       return [{ label: 'Sandbox' }];
+    case 'visuals':
+      return [{ label: 'Visuals' }];
+    case 'visual':
+      return [
+        { label: 'Visuals', href: '#/visuals' },
+        { label: findScene(route.id)?.title ?? 'Animation not found' },
+      ];
+    case 'optimise':
+      return [{ label: 'Should I optimise this?' }];
     case 'not-found':
       return [{ label: 'Page not found' }];
   }
@@ -146,6 +164,7 @@ function TopBar({ crumbs }: { crumbs: Crumb[] }) {
       <a href="#/drills">Drills</a>
       <a href="#/react-cycle">How React updates</a>
       <a href="#/sandbox">Sandbox</a>
+      <a href="#/visuals">Visuals</a>
       {crumbs.length > 0 && (
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <ol>
@@ -197,6 +216,12 @@ function HomePage({ lessons, progress }: { lessons: Lesson[]; progress: Progress
         </li>
         <li>
           <a href="#/react-cycle">How React updates</a>
+        </li>
+        <li>
+          <a href="#/visuals">Visuals</a>
+        </li>
+        <li>
+          <a href="#/optimise">Should I optimise this?</a>
         </li>
         <li>
           <a href="#/sandbox">Sandbox</a>

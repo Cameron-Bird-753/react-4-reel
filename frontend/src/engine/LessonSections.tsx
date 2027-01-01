@@ -52,10 +52,17 @@ function isHttpsUrl(source: string): boolean {
   }
 }
 
-export function LessonJumpList() {
+export function LessonJumpList({ hasScene = false }: { hasScene?: boolean }) {
   return (
     <nav className="lesson-jump" aria-label="Lesson sections">
       <ol>
+        {hasScene && (
+          <li>
+            <a href={`#${sectionId('watch')}`} onClick={jumpToSection(sectionId('watch'))}>
+              Watch it
+            </a>
+          </li>
+        )}
         {LESSON_SECTIONS.map((section) => (
           <li key={section.slug}>
             <a href={`#${sectionId(section.slug)}`} onClick={jumpToSection(sectionId(section.slug))}>
