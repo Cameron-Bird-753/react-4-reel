@@ -29,3 +29,12 @@ it('lists terms sorted by their display term, with plain and technical meanings'
   expect(screen.getByText('Plain zebra.')).toBeDefined();
   expect(screen.getByText('Technical zebra.')).toBeDefined();
 });
+
+it('links a term to its animation', () => {
+  render(<GlossaryPage />);
+
+  const entry = document.getElementById('term-stack-trace');
+  const link = entry?.querySelector('a');
+  expect(link?.getAttribute('href')).toBe('#/visuals/error-stack');
+  expect(link?.textContent).toBe('Watch it: Where do I look in a long red error?');
+});

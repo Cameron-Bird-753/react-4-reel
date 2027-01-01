@@ -86,6 +86,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodTestReaderVariant, bad: testThatTestsNothingVariant },
   concepts: ['semantic-dom'],
   lessons: ['r07'],
+  scene: 'what-a-test-proves',
   learnMore: `I am learning React (reading level). Explain how a test can pass while the feature is broken. I understand function components, props, state, JSX and the DOM, and what a React Testing Library test looks like.
 1. Explain it in plain language first, then technically.
 2. Show a correct test and 2 common tests that pass without proving the behaviour, and what each one misses.

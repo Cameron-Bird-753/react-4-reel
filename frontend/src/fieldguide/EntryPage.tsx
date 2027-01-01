@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Lesson } from '../engine/types';
 import { VariantView } from '../engine/VariantView';
 import { lessons as registryLessons } from '../lessons';
+import { findScene } from '../visuals/scenes';
 import { ConceptLink } from './ConceptLink';
 import type { FieldGuideEntry } from './entries';
 import { ENTRY_CATEGORIES, fieldGuideEntries } from './entries';
@@ -35,6 +36,7 @@ export function EntryPage({ id, entries = fieldGuideEntries, lessons = registryL
     );
   }
 
+  const scene = entry.scene ? findScene(entry.scene) : undefined;
   const variants = entry.demo ? [entry.demo.good, entry.demo.bad] : [];
   const selectedVariant = variants.find((variant) => variant.id === selectedId) ?? variants[0];
 
@@ -46,6 +48,11 @@ export function EntryPage({ id, entries = fieldGuideEntries, lessons = registryL
       <h1>{entry.symptom}</h1>
       <p className="entry-plain-symptom">{entry.plainSymptom}</p>
       <p className="entry-category">Category: {ENTRY_CATEGORIES[entry.category]}</p>
+      {scene && (
+        <p>
+          <a href={`#/visuals/${scene.id}`}>Watch it: {scene.question}</a>
+        </p>
+      )}
 
       <section aria-labelledby="entry-causes">
         <h2 id="entry-causes">Causes</h2>

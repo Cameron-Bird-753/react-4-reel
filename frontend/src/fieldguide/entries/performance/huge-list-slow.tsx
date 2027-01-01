@@ -71,6 +71,7 @@ const entry: FieldGuideEntry = {
   ],
   concepts: [],
   lessons: ['a02'],
+  scene: 'windowing',
   learnMore: `I am learning React (advanced level). Explain how to keep a very large list fast in React. I understand components, props, rendering, memo and lists with keys.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (rendering every row at once, and expensive per-row work on every render), and what goes wrong in each (what the user would see, and why).
