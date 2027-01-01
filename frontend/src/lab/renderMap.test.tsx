@@ -294,6 +294,33 @@ it('counts a call that React threw away without a commit', async () => {
   expect(labBus.getEvents().filter((event) => event.kind === 'render')).toHaveLength(3);
 });
 
+it.each([false, true])('knows the cause after a call that React threw away, strict %s', async (strict) => {
+  function Form() {
+    const [n, setN] = useState(0);
+    const [same, setSame] = useState('a');
+    return jsx('div', {
+      children: [
+        jsx('button', { onClick: () => setN((value) => value + 1), children: `add ${n}` }, 'x'),
+        jsx('button', { onClick: () => setSame('b'), children: `same ${same}` }, 'y'),
+      ],
+    });
+  }
+  const element = React.createElement(traceComponent(Form));
+  render(strict ? <React.StrictMode>{element}</React.StrictMode> : element);
+  await settle();
+  fireEvent.click(screen.getByText(/^same/));
+  await settle();
+  // React calls it for this one, sees no change and commits nothing.
+  fireEvent.click(screen.getByText(/^same/));
+  let map = await settle();
+  expect(map.commits).toHaveLength(2);
+  expect(map.nodes[0]).toMatchObject({ rendered: 2, calls: 3 });
+  fireEvent.click(screen.getByText(/^add/));
+  map = await settle();
+  expect(last(map)).toEqual(['Form: state 1: 0 -> 1']);
+  expect(map.nodes[0]).toMatchObject({ rendered: 3, calls: 4 });
+});
+
 it('gives StrictMode no extra calls, commits or removals', async () => {
   const Inner = memo(function Inner() {
     return null;

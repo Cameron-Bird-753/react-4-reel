@@ -12,12 +12,12 @@ never fills a gap with what is likely.
 
 ## 1. What is recorded (`lab/renderMapCore.ts`)
 One recorder, `createRenderMap(React)`, with no imports at run time. The lessons use one instance of it (`lab/renderMap.ts`); the
-Sandbox runs the same file inside its frame (section 5). It uses only public React: one ref, one memo and two insertion effects
-in the wrapper of a component, and the public fields of elements. It does not read fibers or any other React internals.
+Sandbox runs the same file inside its frame (section 5). It uses only public React: one ref and two insertion effects in
+the wrapper of a component, and the public fields of elements. It does not read fibers or any other React internals.
 
 | Fact | How it is known |
 |---|---|
-| A component was called | The wrapper runs. Calls that belong to one render (StrictMode's second call, the extra call after `setState` while rendering) count once: React keeps one `useMemo` value for all of them. |
+| A component was called | The wrapper runs. Calls that belong to one render (StrictMode's second call, the extra call after `setState` while rendering) count once: they come at once, in the same turn, with no other component and no commit in between. |
 | It rendered **in this commit** | `useInsertionEffect` without dependencies. React runs it in the commit phase, only for a component that was called and committed. A call whose result React threw away never gets there. Insertion effects are not repeated by StrictMode and not by Suspense or Activity when they show a hidden part again. |
 | It left the tree | The cleanup of an insertion effect, in the commit that removes it. The box stays as long as a kept commit shows it; its props, values and output are let go at once. |
 | Where one commit ends | React never mixes the two phases in one root: between two commits with a traced component there is always a call of a traced component. So the next call ends the open commit; else the end of the turn (a microtask) does. |

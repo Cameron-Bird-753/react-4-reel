@@ -14,7 +14,7 @@ import type * as ReactNamespace from 'react';
 
 export type MapReact = Pick<
   typeof ReactNamespace,
-  'Fragment' | 'createContext' | 'isValidElement' | 'memo' | 'useInsertionEffect' | 'useMemo' | 'useRef'
+  'Fragment' | 'createContext' | 'isValidElement' | 'memo' | 'useInsertionEffect' | 'useRef'
 >;
 
 // What is new about a value: simple values can be shown, an object can only be
@@ -126,6 +126,7 @@ type Rec = {
   removedIn: number | null;
   rendered: number;
   calls: number;
+  pass: Pass | null;
   // The last call that React committed.
   last: Call | null;
 };
@@ -133,7 +134,7 @@ type Rec = {
 // One render of a component by React. It can be more than one call: StrictMode
 // calls twice, and so does a component that sets its own state while rendering.
 // `n`: how many of its renders were on the page when this one began.
-type Pass = { n: number; first: Call | null };
+type Pass = { n: number; turn: number; first: Call | null };
 
 // One call of a component function.
 export type Call = {
@@ -261,7 +262,9 @@ export function createRenderMap(
   let openRemoved: Rec[] = [];
 
   let current: Call | null = null;
+  let turn = 1;
   let turnEnds = false;
+  let lastCalled: Rec | null = null;
   let changed = false;
   let snapshot: MapSnapshot | null = null;
   const listeners = new Set<() => void>();
@@ -294,6 +297,8 @@ export function createRenderMap(
     turnEnds = true;
     queueMicrotask(() => {
       turnEnds = false;
+      turn += 1;
+      lastCalled = null;
       closeCommit();
       if (changed) {
         changed = false;
@@ -327,6 +332,7 @@ export function createRenderMap(
     // must not: they can hold on to anything of the demo.
     for (const rec of removed) {
       rec.last = null;
+      rec.pass = null;
       rec.kids = [];
     }
     // In the order of the calls, so the numbers run from the top to the bottom.
@@ -569,6 +575,7 @@ export function createRenderMap(
       endTurnLater();
     } else if (rec.session !== session) {
       rec.last = null;
+      rec.pass = null;
       rec.kids = [];
     }
   }
@@ -656,17 +663,23 @@ export function createRenderMap(
         removedIn: null,
         rendered: 0,
         calls: 0,
+        pass: null,
         last: null,
       };
       nextId += 1;
     }
     const rec = recRef.current;
-    // React keeps this object while it calls the component again for the same
-    // render, and makes a new one for the next render or the next try.
-    const pass = React.useMemo<Pass>(
-      () => ({ n: rec.rendered, first: null }),
-      [rec.rendered],
-    );
+    // React makes the extra calls of one render at once: in the same turn, with
+    // no other component and no commit in between. A call whose result React
+    // threw away leaves no trace, so the next one must not be taken for its
+    // second call.
+    let { pass } = rec;
+    const isNew = pass === null || pass.n !== rec.rendered || pass.turn !== turn || lastCalled !== rec;
+    if (pass === null || isNew) {
+      pass = { n: rec.rendered, turn, first: null };
+      rec.pass = pass;
+    }
+    lastCalled = rec;
     const call: Call = {
       rec,
       pass,
@@ -677,7 +690,7 @@ export function createRenderMap(
       orderKnown: true,
       committed: false,
     };
-    if (pass.first === null) {
+    if (isNew) {
       pass.first = call;
       rec.calls += 1;
       endTurnLater();
