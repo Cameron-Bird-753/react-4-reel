@@ -2,6 +2,7 @@
 // (docs/architecture/usability-spec.md section 5.2). The page keeps the
 // selected step in `?step=` so a link or a reload opens the same step; the app
 // shell owns the URL, the page only reports the choice.
+import { useState } from 'react';
 import type { CycleStepId } from '../engine/cycle';
 import { CYCLE_STEPS, LESSON_CYCLE, cycleStep } from '../engine/cycle';
 import { CodeViewer } from '../engine/CodeViewer';
@@ -9,6 +10,7 @@ import { CycleCounter } from '../lessons/guide/CycleCounter.demo';
 import cycleCounterSource from '../lessons/guide/CycleCounter.demo.tsx?raw';
 import { lessons } from '../lessons';
 import { DemoLab } from '../panels/DemoLab';
+import { CyclePicture } from './CyclePicture';
 import '../engine/engine.css';
 
 export type ReactCyclePageProps = {
@@ -18,6 +20,7 @@ export type ReactCyclePageProps = {
 };
 
 export function ReactCyclePage({ step = 'trigger', onStepChange }: ReactCyclePageProps) {
+  const [playing, setPlaying] = useState(false);
   const current = cycleStep(step);
   const currentIndex = CYCLE_STEPS.findIndex((candidate) => candidate.id === current.id);
   const previous = currentIndex > 0 ? CYCLE_STEPS[currentIndex - 1] : undefined;
@@ -28,7 +31,9 @@ export function ReactCyclePage({ step = 'trigger', onStepChange }: ReactCyclePag
     (LESSON_CYCLE[lesson.id] ?? []).includes(current.id),
   );
 
+  // A choice by hand stops the animation at that step.
   function select(id: CycleStepId): void {
+    setPlaying(false);
     onStepChange?.(id);
   }
 
@@ -61,6 +66,13 @@ export function ReactCyclePage({ step = 'trigger', onStepChange }: ReactCyclePag
       <p className="cycle-diagram-note">
         An effect or an event that sets state starts the cycle again at Trigger.
       </p>
+
+      <CyclePicture
+        step={current.id}
+        playing={playing}
+        onPlayingChange={setPlaying}
+        onStepChange={onStepChange}
+      />
 
       <section className="cycle-panel" aria-labelledby="cycle-step-title">
         <h2 id="cycle-step-title">{current.title}</h2>
