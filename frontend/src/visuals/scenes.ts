@@ -15,6 +15,9 @@ import { snapshotScene } from './scenes/snapshot';
 import { staleClosureScene } from './scenes/stale-closure';
 import { transitionLanesScene } from './scenes/transition-lanes';
 import { windowingScene } from './scenes/windowing';
+import { advancedScenes } from './scenes/advanced';
+import { beginnerScenes } from './scenes/beginner';
+import { intermediateScenes } from './scenes/intermediate';
 import type { Scene } from './types';
 
 export const scenes: readonly Scene[] = [
@@ -33,6 +36,9 @@ export const scenes: readonly Scene[] = [
   memoSlotScene,
   transitionLanesScene,
   windowingScene,
+  ...beginnerScenes,
+  ...intermediateScenes,
+  ...advancedScenes,
 ];
 
 export function findScene(id: string): Scene | undefined {

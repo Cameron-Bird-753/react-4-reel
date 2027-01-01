@@ -9,7 +9,7 @@ import { ScenePage, ScenesPage } from './ScenesPage';
 import { STEP_MS, ScenePlayer } from './ScenePlayer';
 import { findScene, sceneForLesson, scenes } from './scenes';
 
-const sources = import.meta.glob<string>('./{draw,scenes/*}.tsx', {
+const sources = import.meta.glob<string>('./{draw,scenes/**/*}.tsx', {
   query: '?raw',
   import: 'default',
   eager: true,
