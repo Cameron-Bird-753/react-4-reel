@@ -718,6 +718,8 @@
 
 .map-box {
   display: block;
+  /* Scrolled into sight together with its ring. */
+  scroll-margin: 0.4rem;
   max-width: 100%;
   padding: 0.3rem 0.5rem;
   border: 1px dashed var(--border-strong);
