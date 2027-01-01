@@ -19,10 +19,11 @@ it('shows the section 8 text, the guide link and Got it by default', () => {
     within(tour).getByRole('heading', { level: 2, name: 'How to read this demo' }),
   ).toBeDefined();
   expect(tour.textContent).toContain(
-    'The demo on the right is the code on the left, running for real. Use it, then read the three tabs:',
+    'The demo on the right is the code on the left, running for real. Use it, then read the four tabs:',
   );
   expect(tour.textContent).toContain('DOM: the real page elements.');
   expect(tour.textContent).toContain('Timeline: every step React takes, in order.');
+  expect(tour.textContent).toContain("Render map: the demo's components as boxes.");
   expect(tour.textContent).toContain('State & leaks: hook values now');
   expect(tour.textContent).toContain("Three steps: 1. Read 'What you are looking at'.");
 

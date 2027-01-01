@@ -2,12 +2,16 @@
 // (docs/architecture/sandbox-spec.md section 3). Pure: no learner code runs
 // here. The sources and the learner's code are inserted as code, never inside
 // a string, into a small module table.
+import type { MapSources } from './mapSources';
 import type { SandboxModuleId } from './reactSources';
 
 export type RunScriptInput = {
   sources: Record<SandboxModuleId, string>;
   code: string;
   strict: boolean;
+  // The render map's recorder (render-map-spec section 5). Without it the code
+  // runs in the same way and there is no map.
+  map?: MapSources | null;
 };
 
 function factory(text: string): string {
@@ -18,6 +22,9 @@ export function buildRunScript(input: RunScriptInput): string {
   const entries = (Object.keys(input.sources) as SandboxModuleId[]).map(
     (id) => `${JSON.stringify(id)}: ${factory(input.sources[id])}`,
   );
+  for (const [id, text] of Object.entries(input.map ?? {})) {
+    entries.push(`${JSON.stringify(id)}: ${factory(text)}`);
+  }
   entries.push(`"./App": ${factory(input.code)}`);
 
   return `(function () {
@@ -38,14 +45,28 @@ function require(id) {
   }
   var module = { exports: {} };
   cache[id] = module;
-  factories[id].call(module.exports, module, module.exports, require);
+  factories[id].call(module.exports, module, module.exports, id === './App' ? appRequire : require);
   return module.exports;
+}
+var map = null;
+try {
+  if (factories['./frameMap']) {
+    map = require('./frameMap').startFrameMap(require('react'), require('react/jsx-dev-runtime'), report);
+  }
+} catch (error) {
+  map = null;
+}
+function appRequire(id) {
+  if (map && id === 'react') { return map.react; }
+  if (map && id === 'react/jsx-dev-runtime') { return map.jsxDevRuntime; }
+  return require(id);
 }
 try {
   var App = require('./App').default;
   if (typeof App !== 'function') {
     report('error', { message: 'export default must be a component (a function).' });
   } else {
+    if (map) { App = map.trace(App); }
     var React = require('react');
     var ReactDOM = require('react-dom');
     var root = require('react-dom/client').createRoot(document.getElementById('root'), {
