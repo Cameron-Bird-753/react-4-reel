@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
+import { normalizePath } from 'vite';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { isDemoFile } from './src/lab/jsx-runtime.ts';
@@ -18,7 +19,9 @@ import { isDemoFile } from './src/lab/jsx-runtime.ts';
 // engine-spec section 5). This inline plugin is the whole switch; no package
 // is added.
 function labJsxRuntime(): Plugin {
-  const labRuntime = fileURLToPath(new URL('./src/lab/jsx-runtime.ts', import.meta.url));
+  // With `/` on Windows too: Vite's own ids have `/`, and with a second spelling
+  // the build would hold this module twice, each with its own trace state.
+  const labRuntime = normalizePath(fileURLToPath(new URL('./src/lab/jsx-runtime.ts', import.meta.url)));
 
   return {
     name: 'react-4-reel:lab-jsx-runtime',
@@ -96,7 +99,7 @@ export default defineConfig({
     alias: {
       // The trace shim (docs/decisions/instrumentation.md). Demo files import
       // hooks from `@lab/react`; the code viewer rewrites it back to `react`.
-      '@lab/react': fileURLToPath(new URL('./src/lab/react.ts', import.meta.url)),
+      '@lab/react': normalizePath(fileURLToPath(new URL('./src/lab/react.ts', import.meta.url))),
     },
   },
   test: {
