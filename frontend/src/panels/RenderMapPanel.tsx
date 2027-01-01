@@ -257,6 +257,10 @@ export function RenderMapPanel({ getMap, chosen, onChoose, besideTimeline = fals
               started a render, it says &quot;cause not known&quot;.
             </li>
             <li>
+              After two flushSync updates directly after each other, where the first changes nothing,
+              the map can say that the state was set while the component rendered. That is not so.
+            </li>
+            <li>
               &quot;Hook 2&quot; counts only useState, useReducer, useContext, useRef, useMemo, useCallback,
               useEffect and useLayoutEffect. It skips useId, useTransition and all others.
             </li>

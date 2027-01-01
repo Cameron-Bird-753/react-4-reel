@@ -55,7 +55,7 @@ When the box around it did render, the map says why this one did not, but only w
 - else **not known**. A class with `shouldComponentUpdate`, Suspense and a hidden `<Activity>` can all keep React away, and public React does not tell which.
 
 ### Bounds
-At most 200 commits and 20,000 records (renders, and boxes that did not render for another cause than `memo`) are kept (the newest commit always); older ones are dropped and the panel says how many. Counts
+At most 200 commits and 20,000 records (renders, boxes that did not render for another cause than `memo`, and the places in a changed order) are kept (the newest commit always); older ones are dropped and the panel says how many. Counts
 stay right, because each component keeps its total. Components that left the tree are forgotten with the last commit that shows them. One output is searched up to 20,000
 elements, `children` first; the `value` of a provider is not searched. A new session starts with no knowledge about elements from before.
 
@@ -85,6 +85,8 @@ while its tab is open. Measured numbers: section 6.
 - "Hook 2" counts the eight traced hooks only (`useState`, `useReducer`, `useContext`, `useRef`, `useMemo`, `useCallback`, `useEffect`, `useLayoutEffect`).
 - A wrapper sits around each component. So `<Tab />.type === Tab` is false for a component without `memo`. In the lessons that was so before the map (the Timeline needs it); in the Sandbox only while
   the map is on.
+- Two `flushSync` updates directly after each other, where the first changes nothing: the map can say that the state was set while rendering. Public React does not show that the first render was
+  thrown away.
 - HTML elements, fragments, providers and Suspense have no box. A part that Suspense hides keeps its box.
 - Boxes beside each other are in page order only when the map is certain of it; else they stay in the order in which they came.
 - A commit in which no box rendered or left is not in the list.

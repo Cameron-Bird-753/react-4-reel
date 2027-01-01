@@ -449,6 +449,34 @@ it('stays within its bounds and keeps the counts right', async () => {
   expect(map.nodes.length).toBeLessThanOrEqual(5);
 });
 
+it('counts a changed order too, because the sandbox page refuses a map that is too big', async () => {
+  const small = createRenderMap(React, { commits: 50, renders: 100 });
+  let flip = () => {};
+  const Row = small.memo(function Row() {
+    return null;
+  }) as React.FC;
+  const ids = Array.from({ length: 30 }, (_, index) => index);
+  const App = small.quiet(
+    () => {
+      const [up, setUp] = React.useState(true);
+      flip = () => setUp((value) => !value);
+      return (up ? ids : [...ids].reverse()).map((id) => <Row key={id} />);
+    },
+    'App',
+    false,
+    false,
+  );
+  render(<App />);
+  for (let index = 0; index < 9; index += 1) {
+    await act(async () => flip());
+  }
+  const places = small
+    .getSnapshot()
+    .commits.flatMap((commit) => commit.orders.flatMap((order) => order.children));
+  expect(places.length).toBeGreaterThan(0);
+  expect(places.length).toBeLessThanOrEqual(100);
+});
+
 // ----- what the map must not claim -----
 
 const quietOnes = (map: MapSnapshot, at = -1) => {

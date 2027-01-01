@@ -235,7 +235,11 @@ function sameProps(previous: Props, next: Props): boolean {
 const NO_PLACES: ReadonlyMap<object, Place> = new Map();
 
 function sizeOf(commit: MapCommit): number {
-  return commit.renders.length + commit.same.length + commit.unknown.length;
+  let size = commit.renders.length + commit.same.length + commit.unknown.length;
+  for (const order of commit.orders) {
+    size += 1 + order.children.length;
+  }
+  return size;
 }
 
 export type RenderMap = ReturnType<typeof createRenderMap>;

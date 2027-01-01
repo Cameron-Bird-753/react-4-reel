@@ -686,6 +686,13 @@
   font-size: 0.9rem;
 }
 
+/* Below 60rem a lesson has a fixed Back to top button at the bottom right. */
+@media (max-width: 59.99rem) {
+  body:has(.section-rail-back-small) .map-story {
+    padding-right: 8rem;
+  }
+}
+
 .map-story p {
   margin: 0;
   overflow-wrap: anywhere;

@@ -160,7 +160,7 @@ it('says who wrote a part, and never more than was seen', () => {
   };
   expect(story(1)).toContain('Why: not known.');
   // Without memo and without evidence: no claim.
-  expect(story(2)).toContain('The map does not know why React did not call this one');
+  expect(story(2)).toContain('The map does not know why it has no render in this commit');
   expect(story(3)).toContain('App is not the box around it');
   expect(story(4)).toContain('the map did not see which component wrote them');
   expect(story(4)).toContain('Different props: onPick (a new function). So memo did not skip it.');

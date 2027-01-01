@@ -133,8 +133,8 @@ export function boxSentences(map: MapSnapshot, view: MapView, box: MapBox, newes
           ? `${parent} around it rendered, but showed the same element as before, so React did not need to call this one.`
           : node.memo && !unknown.includes(node.id)
             ? `${parent} around it rendered and wrote it again. memo compared the props and found them the same, so React skipped it.`
-            : `${parent} around it rendered. The map does not know why React did not call this one: memo, the same element ` +
-              'as before, or a part that React hid or postponed.',
+            : `${parent} around it rendered. The map does not know why it has no render in this commit: memo, the same ` +
+              'element as before, or a part that waits or that React hid.',
       );
     }
   } else {
