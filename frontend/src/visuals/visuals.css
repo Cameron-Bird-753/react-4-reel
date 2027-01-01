@@ -277,8 +277,17 @@
 }
 
 @media (max-width: 40rem) {
+  /* Out to the edges of the window (the page padding of .app is 1.5rem), so the
+     text in a drawing stays readable on a phone. */
   .scene-player {
-    padding: 0.5rem;
+    margin-inline: -1.5rem;
+    padding: 0.5rem 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .scene-player > :not(.scene-picture) {
+    margin-inline: 1rem;
   }
 }
 
