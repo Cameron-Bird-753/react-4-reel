@@ -68,7 +68,7 @@ it('pauses, steps with buttons and arrow keys, and keeps the commit over a tab c
   expect(button('Pause map').getAttribute('aria-pressed')).toBe('true');
   fireEvent.keyDown(button('Back'), { key: 'ArrowLeft' });
   expect(commitLine()).toMatch(/^Commit 1 of 3/);
-  expect((button('Back') as HTMLButtonElement).disabled).toBe(true);
+  expect(button('Back').getAttribute('aria-disabled')).toBe('true');
   fireEvent.keyDown(button('Next'), { key: 'ArrowRight' });
   expect(commitLine()).toMatch(/^Commit 2 of 3/);
 
@@ -83,19 +83,73 @@ it('pauses, steps with buttons and arrow keys, and keeps the commit over a tab c
 
   fireEvent.click(button('Newest'));
   expect(commitLine()).toMatch(/^Commit 4 of 4/);
-  expect(screen.queryByRole('button', { name: 'Newest' })).toBeNull();
+  expect(button('Newest').getAttribute('aria-disabled')).toBe('true');
 });
 
-it('reads the line out only after a step by hand', async () => {
+const spoken = () => document.querySelector('.render-map [role="status"]')?.textContent;
+
+it('reads out the answer to a step or a press, and nothing by itself', async () => {
   await openMap(FilteredGrid);
   type('e');
   await waitFor(() => expect(commitLine()).toMatch(/^Commit 2 of 2/));
-  const line = document.querySelector('.map-commit');
-  expect(line?.getAttribute('aria-live')).toBe('off');
+  expect(document.querySelector('.map-commit')?.getAttribute('aria-live')).toBeNull();
+  expect(spoken()).toBe('');
   fireEvent.click(button('Back'));
-  expect(line?.getAttribute('aria-live')).toBe('polite');
+  expect(spoken()).toMatch(/^Commit 1 of 2/);
+  // The demo goes on: the line on the screen changes, the spoken text does not.
+  type('en');
+  await waitFor(() => expect(commitLine()).toMatch(/^Commit 1 of 3/));
+  expect(spoken()).toMatch(/^Commit 1 of 2/);
+  fireEvent.click(button(/^FilteredGrid/));
+  expect(spoken()).toBe(document.querySelector('.map-story')?.textContent);
+  expect(spoken()).toContain('FilteredGrid: It is the top of the tree.');
   fireEvent.click(button('Play slowly'));
-  expect(line?.getAttribute('aria-live')).toBe('off');
+  expect(spoken()).toBe('');
+});
+
+it('keeps the focus on the button that was pressed, at both ends and on Newest', async () => {
+  await openMap(FilteredGrid);
+  type('e');
+  await waitFor(() => expect(commitLine()).toMatch(/^Commit 2 of 2/));
+  const press = (name: string) => {
+    button(name).focus();
+    fireEvent.click(button(name));
+    return document.activeElement?.textContent;
+  };
+  expect(press('Back')).toBe('Back');
+  expect((button('Back') as HTMLButtonElement).disabled).toBe(false);
+  expect(press('Back')).toBe('Back');
+  expect(commitLine()).toMatch(/^Commit 1 of 2/);
+  expect(press('Next')).toBe('Next');
+  expect(press('Newest')).toBe('Newest');
+  expect(button('Pause map').getAttribute('aria-pressed')).toBe('false');
+  // Nothing to do any more: it must not pause the map.
+  press('Newest');
+  expect(button('Pause map').getAttribute('aria-pressed')).toBe('false');
+});
+
+it('takes the focus when a step leaves no box under it', async () => {
+  const panel = await openMap(FilteredGrid);
+  type('zzz');
+  await waitFor(() => expect(commitLine()).toMatch(/^Commit 2 of 2/));
+  fireEvent.click(button('Back'));
+  const row = button(/^GridRow \(2\)/);
+  row.focus();
+  fireEvent.keyDown(row, { key: 'ArrowRight' });
+  expect(commitLine()).toMatch(/^Commit 2 of 2/);
+  expect(document.activeElement).toBe(panel);
+});
+
+it('says where a chosen box is when it has no box of its own', async () => {
+  const panel = await openMap(MemoRows);
+  const group = button(/^Row: /);
+  fireEvent.click(group);
+  fireEvent.click(button(/^Row memo/));
+  expect(panel.querySelector('.map-story')?.textContent).toMatch(/^Row: It is inside/);
+  fireEvent.click(group);
+  expect(panel.querySelector('.map-story')?.textContent).toBe(
+    'Row is in the tree in commit 1, but inside a closed group or not drawn.',
+  );
 });
 
 it('plays from the first commit and stops at the last', async () => {
