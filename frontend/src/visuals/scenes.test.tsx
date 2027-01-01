@@ -7,7 +7,7 @@ import { lessons } from '../lessons';
 import { clips } from './clips';
 import { ScenePage, ScenesPage } from './ScenesPage';
 import { STEP_MS, ScenePlayer } from './ScenePlayer';
-import { findScene, sceneForLesson, scenes } from './scenes';
+import { findScene, scenes, scenesForLesson } from './scenes';
 
 const sources = import.meta.glob<string>('./{draw,scenes/**/*}.tsx', {
   query: '?raw',
@@ -49,10 +49,12 @@ describe('the registry', () => {
     }
   });
 
-  it('gives a lesson the scene it is the main lesson of', () => {
-    expect(sceneForLesson('a02')?.id).toBe('rerender-wave');
-    expect(sceneForLesson('b17')?.id).toBe('effect-cleanup');
-    expect(sceneForLesson('r01')).toBeUndefined();
+  it('gives a lesson the scenes it is the main lesson of, else one that names it', () => {
+    const ids = (lesson: string) => scenesForLesson(lesson).map((scene) => scene.id);
+    expect(ids('a02')).toEqual(['rerender-wave']);
+    expect(ids('a10')).toEqual(['one-id-each', 'ref-handle']);
+    expect(ids('i08')).toEqual(['effect-cleanup']);
+    expect(ids('r01')).toEqual([]);
   });
 });
 
@@ -136,7 +138,7 @@ describe('the player', () => {
 
 describe('the pages', () => {
   it('lists every scene with a link', () => {
-    render(<ScenesPage />);
+    render(<ScenesPage lessons={lessons} />);
     for (const scene of scenes) {
       expect(screen.getByRole('link', { name: scene.title }).getAttribute('href')).toBe(`#/visuals/${scene.id}`);
     }

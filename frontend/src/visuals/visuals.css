@@ -254,7 +254,7 @@
   background: var(--surface);
 }
 
-.scene-cards h2 {
+.scene-cards h3 {
   margin: 0.5rem 0 0;
   font-size: 1.1rem;
 }

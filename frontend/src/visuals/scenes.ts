@@ -45,11 +45,9 @@ export function findScene(id: string): Scene | undefined {
   return scenes.find((scene) => scene.id === id);
 }
 
-// The scene a lesson page shows: the one it is the main lesson of, else the
+// The scenes a lesson page shows: all that it is the main lesson of, else the
 // first scene that names it.
-export function sceneForLesson(lessonId: string): Scene | undefined {
-  return (
-    scenes.find((scene) => scene.lessons[0] === lessonId) ??
-    scenes.find((scene) => scene.lessons.includes(lessonId))
-  );
+export function scenesForLesson(lessonId: string): readonly Scene[] {
+  const own = scenes.filter((scene) => scene.lessons[0] === lessonId);
+  return own.length > 0 ? own : scenes.filter((scene) => scene.lessons.includes(lessonId)).slice(0, 1);
 }

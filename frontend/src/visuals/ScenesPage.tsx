@@ -1,6 +1,7 @@
 // The Visuals pages (docs/architecture/visuals-spec.md section 1):
 // `#/visuals` lists every scene, `#/visuals/<id>` plays one.
-import type { Lesson } from '../engine/types';
+import { TRACKS } from '../engine/types';
+import type { Lesson, TrackId } from '../engine/types';
 import { clips } from './clips';
 import { ScenePlayer } from './ScenePlayer';
 import { findScene, scenes } from './scenes';
@@ -50,7 +51,11 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   );
 }
 
-export function ScenesPage() {
+const TRACK_ENTRIES = Object.entries(TRACKS) as [TrackId, string][];
+
+export function ScenesPage({ lessons }: { lessons: Lesson[] }) {
+  // A scene belongs to the track of its main lesson.
+  const trackOf = (scene: Scene) => lessons.find((lesson) => lesson.id === scene.lessons[0])?.track;
   return (
     <section>
       <h1>Visuals</h1>
@@ -58,18 +63,29 @@ export function ScenesPage() {
         Short animations, one idea each. Play them, or go through the steps one by one. Each picture is a simple model; the
         lessons have the details.
       </p>
-      <ul className="scene-cards">
-        {scenes.map((scene) => (
-          <li key={scene.id}>
-            <scene.Picture step={scene.steps.length - 1} />
-            <h2>
-              <a href={`#/visuals/${scene.id}`}>{scene.title}</a>
-            </h2>
-            <p>{scene.question}</p>
-            {scene.clip && <p>With a 3D clip</p>}
-          </li>
-        ))}
-      </ul>
+      {TRACK_ENTRIES.map(([track, name]) => {
+        const group = scenes.filter((scene) => trackOf(scene) === track);
+        if (group.length === 0) {
+          return null;
+        }
+        return (
+          <section key={track} aria-labelledby={`visuals-${track}`}>
+            <h2 id={`visuals-${track}`}>{name}</h2>
+            <ul className="scene-cards">
+              {group.map((scene) => (
+                <li key={scene.id}>
+                  <scene.Picture step={scene.steps.length - 1} />
+                  <h3>
+                    <a href={`#/visuals/${scene.id}`}>{scene.title}</a>
+                  </h3>
+                  <p>{scene.question}</p>
+                  {scene.clip && <p>With a 3D clip</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </section>
   );
 }

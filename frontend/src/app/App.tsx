@@ -78,7 +78,7 @@ function renderRoute(route: Route, lessons: Lesson[], progress: Progress) {
     case 'sandbox':
       return <SandboxPage starterId={route.starter} />;
     case 'visuals':
-      return <ScenesPage />;
+      return <ScenesPage lessons={lessons} />;
     case 'visual':
       return <ScenePage key={route.id} id={route.id} lessons={lessons} />;
     case 'optimise':

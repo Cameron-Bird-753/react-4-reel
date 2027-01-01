@@ -4,9 +4,9 @@ import { ScenePlayer } from './ScenePlayer';
 import type { Scene } from './types';
 import './visuals.css';
 
-export function LessonScene({ scene, lessonId }: { scene: Scene; lessonId: string }) {
+export function LessonScene({ scene, id, open }: { scene: Scene; id?: string; open: boolean }) {
   return (
-    <details id="section-watch" className="lesson-scene" open={scene.lessons[0] === lessonId}>
+    <details id={id} className="lesson-scene" open={open}>
       <summary>Watch it: {scene.question}</summary>
       <ScenePlayer scene={scene} />
       <p>
