@@ -51,7 +51,8 @@ describe('the registry', () => {
 
   it('gives a lesson the scene it is the main lesson of', () => {
     expect(sceneForLesson('a02')?.id).toBe('rerender-wave');
-    expect(sceneForLesson('b17')?.id).toBe('effect-cleanup');
+    expect(sceneForLesson('b17')?.id).toBe('effect-when');
+    expect(sceneForLesson('i08')?.id).toBe('effect-cleanup');
     expect(sceneForLesson('r01')).toBeUndefined();
   });
 });

@@ -60,7 +60,7 @@ it('o03 "stuck at one" stays at 1 (wrong result)', async () => {
 
 it('opens a closed animation from the jump list', () => {
   render(<App />);
-  goTo('#/lesson/b17');
+  goTo('#/lesson/i08');
 
   const watch = document.querySelector<HTMLDetailsElement>('#section-watch');
   expect(watch?.open).toBe(false);
