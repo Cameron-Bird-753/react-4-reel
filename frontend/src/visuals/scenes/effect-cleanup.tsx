@@ -58,6 +58,7 @@ export const effectCleanupScene: Scene = {
   title: 'Timers that pile up',
   question: 'Why does the clock run faster each time?',
   lessons: ['b18', 'b17', 'i08'],
+  clip: 'cleanup',
   Picture,
   steps: [
     { title: 'First run', caption: 'The effect starts a timer. It adds 1 each second. All is well.' },
