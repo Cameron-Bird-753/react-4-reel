@@ -5,6 +5,11 @@
 // and live values to the lab bus/values store and otherwise behave exactly
 // like React's hooks. Every other export is React's own runtime export.
 //
+// `memo` is React's own memo plus a note for the render map
+// (docs/architecture/render-map-spec.md section 1); the eight hooks tell the
+// map their values too. The map also follows components in `memo`, which the
+// bus and the values store do not.
+//
 // Outside a wrapped component (`lab/jsx-runtime.ts` sets the instance only
 // while it calls the demo function) the traced hooks do one thing: call
 // React's hook and return its result; they emit nothing.
@@ -14,7 +19,7 @@
 // so TypeScript rejects `export *` (TS2498). Vite/ESM handles it at runtime.
 // The named list gives the type checker the same names; react.test.tsx
 // compares both namespaces, so a name missing from the list fails the suite.
-// The eight traced hooks are declared below, so they take precedence over the
+// The eight traced hooks and `memo` are declared below, so they take precedence over the
 // star re-export.
 import type {
   ActionDispatch,
@@ -31,6 +36,7 @@ import type { Who } from './bus';
 import { labBus } from './bus';
 import { getCurrentInstance } from './jsx-runtime';
 import { runWithOwner } from './owner';
+import { labRenderMap } from './renderMap';
 import { labValues } from './values';
 
 // @ts-expect-error TS2498: @types/react uses `export =`, not named exports.
@@ -58,7 +64,6 @@ export {
   forwardRef,
   isValidElement,
   lazy,
-  memo,
   startTransition,
   use,
   useActionState,
@@ -77,6 +82,12 @@ export {
 export default React;
 
 type AnyFn = (...args: never[]) => unknown;
+
+export const memo = ((Component: unknown, compare?: unknown) => {
+  const memoType = (React.memo as (...args: unknown[]) => object)(Component, compare);
+  labRenderMap.rememberMemo(memoType, Component, compare);
+  return memoType;
+}) as unknown as typeof React.memo;
 
 // The value a useState hook returned in the instance's last render: `from` of
 // a `set-state` event ("value of the last render", engine-spec section 6).
@@ -119,6 +130,7 @@ export function useState<S>(
     S,
     Dispatch<SetStateAction<S>>,
   ];
+  labRenderMap.hook('state', real[0]);
   const who = getCurrentInstance();
   if (!who) {
     return real;
@@ -174,6 +186,7 @@ export function useReducer<S, I, A extends AnyActionArg>(
     ) => [S, ActionDispatch<A>]
   )(reducer, initialArg, (init as unknown as (arg: S | I) => S) ?? identity);
 
+  labRenderMap.hook('reducer', real[0]);
   const who = getCurrentInstance();
   if (!who) {
     return real;
@@ -207,6 +220,7 @@ export function useRef<T>(initialValue: T | null): RefObject<T | null>;
 export function useRef<T>(initialValue: T | undefined): RefObject<T | undefined>;
 export function useRef<T>(initialValue: T | null | undefined): RefObject<T | null | undefined> {
   const ref = React.useRef(initialValue);
+  labRenderMap.hook('other');
   const who = getCurrentInstance();
   if (who) {
     // The store shows the live value, the way StatePanel previews a hook.
@@ -218,6 +232,7 @@ export function useRef<T>(initialValue: T | null | undefined): RefObject<T | nul
 export function useMemo<T>(factory: () => T, deps: DependencyList): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged
   const value = React.useMemo(factory, deps);
+  labRenderMap.hook('other');
   const who = getCurrentInstance();
   if (who) {
     labValues.setHook(who, labValues.nextHook(who), 'memo', value);
@@ -228,6 +243,7 @@ export function useMemo<T>(factory: () => T, deps: DependencyList): T {
 export function useCallback<T extends AnyFn>(callback: T, deps: DependencyList): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged
   const value = React.useCallback(callback, deps);
+  labRenderMap.hook('other');
   const who = getCurrentInstance();
   if (who) {
     labValues.setHook(who, labValues.nextHook(who), 'callback', value);
@@ -237,6 +253,7 @@ export function useCallback<T extends AnyFn>(callback: T, deps: DependencyList):
 
 export function useContext<T>(context: Context<T>): T {
   const value = React.useContext(context);
+  labRenderMap.hook('context', value, context.displayName ?? null);
   const who = getCurrentInstance();
   if (who) {
     labValues.setHook(who, labValues.nextHook(who), 'context', value);
@@ -347,6 +364,7 @@ function tracedEffectRunner(
 }
 
 export function useEffect(effect: EffectCallback, deps?: DependencyList): void {
+  labRenderMap.hook('other');
   const who = getCurrentInstance();
   const run = who ? tracedEffectRunner(who, effect, deps, false) : effect;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged
@@ -354,6 +372,7 @@ export function useEffect(effect: EffectCallback, deps?: DependencyList): void {
 }
 
 export function useLayoutEffect(effect: EffectCallback, deps?: DependencyList): void {
+  labRenderMap.hook('other');
   const who = getCurrentInstance();
   const run = who ? tracedEffectRunner(who, effect, deps, true) : effect;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- forwards the caller's deps unchanged

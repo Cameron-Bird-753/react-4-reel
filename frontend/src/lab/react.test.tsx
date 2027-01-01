@@ -143,7 +143,9 @@ it('re-exports every React runtime export', () => {
   expect(runtimeKeys(Lab)).toEqual(runtimeKeys(React));
 });
 
+// `memo` is React's memo plus a note for the render map (renderMap.test.tsx).
 const tracedHooks = [
+  'memo',
   'useCallback',
   'useContext',
   'useEffect',
@@ -154,7 +156,7 @@ const tracedHooks = [
   'useState',
 ];
 
-it('traces the eight hooks and leaves every other export React’s own', () => {
+it('traces the eight hooks and memo, and leaves every other export React’s own', () => {
   const lab = Lab as unknown as Record<string, unknown>;
   const react = React as unknown as Record<string, unknown>;
 

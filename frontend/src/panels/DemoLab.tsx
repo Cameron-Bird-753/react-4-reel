@@ -27,6 +27,7 @@ import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import type { Control } from '../engine/types';
 import { labBus } from '../lab/bus';
 import { traceComponent } from '../lab/jsx-runtime';
+import { labRenderMap } from '../lab/renderMap';
 import { labResources, startTracking, stopLeftovers } from '../lab/resources';
 import { labSettings } from '../lab/settings';
 import { labValues } from '../lab/values';
@@ -101,6 +102,7 @@ function startSession(
   labBus.clear();
   labValues.clear();
   labResources.clear();
+  labRenderMap.clear();
   labValues.setDemoMounted(true);
 
   const child = document.createElement('div');
