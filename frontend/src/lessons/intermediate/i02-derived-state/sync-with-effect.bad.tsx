@@ -43,7 +43,7 @@ export function SyncWithEffect() {
   const [total, setTotal] = useState(() => subtotalOf(INITIAL_CART));
 
   // bad: an effect writes the calculation back into its own copy. The commit
-  // that changes the cart already reached the screen with the previous total.
+  // that changes the cart still has the previous total.
   useEffect(() => {
     setTotal(subtotalOf(cart));
   }, [cart]);
@@ -74,7 +74,7 @@ export function SyncWithEffect() {
       <p>Items (calculated): {itemCountOf(cart)}</p>
       <p>Total (state copy): ${total}</p>
       <p>Free shipping: {freeShipping ? 'yes' : 'no'}</p>
-      <p>Old total was on screen: {staleTotals} times</p>
+      <p>Commits with the old total: {staleTotals}</p>
       <section aria-label="Cart">
         <h4>Cart</h4>
         <ul>

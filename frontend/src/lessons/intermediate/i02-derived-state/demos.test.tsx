@@ -36,7 +36,7 @@ function realRenders(comp: string): number {
 }
 
 function staleCounter(): number {
-  const text = screen.getByText(/^Old total was on screen: \d+ times$/).textContent ?? '';
+  const text = screen.getByText(/^Commits with the old total: \d+$/).textContent ?? '';
   return Number(text.match(/\d+/)?.[0] ?? '0');
 }
 

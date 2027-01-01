@@ -110,6 +110,10 @@ it('wraps the long source links of a lesson', () => {
   expect(blockFor(engineCss, '.version-sources')).toMatch(/overflow-wrap:\s*anywhere/);
 });
 
+it('wraps long code in a how-to-spot-it step', () => {
+  expect(blockFor(engineCss, '.spot-it')).toMatch(/overflow-wrap:\s*anywhere/);
+});
+
 it('puts the highlight note on its own row under its line', () => {
   expect(blockFor(engineCss, '.code-line')).toMatch(/flex-wrap:\s*wrap/);
 

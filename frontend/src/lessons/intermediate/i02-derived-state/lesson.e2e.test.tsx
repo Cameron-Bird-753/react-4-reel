@@ -88,14 +88,14 @@ it('the sync-with-effect variant shows the stale-total counter above 0 (E2E wron
   });
   const root = demoRoot();
   expect(await within(root).findByText('Total (state copy): $12')).toBeDefined();
-  expect(within(root).getByText('Old total was on screen: 0 times')).toBeDefined();
+  expect(within(root).getByText('Commits with the old total: 0')).toBeDefined();
 
   fireEvent.click(within(root).getByRole('button', { name: 'Add teapot' }));
 
   // The effect copies the new total in a second render; the first commit was
-  // counted as an old total that reached the screen.
+  // counted as a commit with the old total.
   expect(await within(root).findByText('Total (state copy): $40')).toBeDefined();
-  const counter = within(root).getByText(/^Old total was on screen: \d+ times$/).textContent ?? '';
+  const counter = within(root).getByText(/^Commits with the old total: \d+$/).textContent ?? '';
   expect(Number(counter.match(/\d+/)?.[0] ?? '0')).toBeGreaterThan(0);
 });
 

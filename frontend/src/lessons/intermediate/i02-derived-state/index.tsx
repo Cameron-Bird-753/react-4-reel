@@ -48,8 +48,10 @@ function Technical() {
       <p>
         The usual reconciliation is an effect that writes the calculation into state. That
         costs a commit with the old value: the render that changes the cart still reads the
-        old state copy, the commit puts that old total on screen, then the effect runs,
-        calls the setter, and a second render with the new total follows. The Timeline
+        old state copy, the commit writes that old total into the page, then the effect
+        runs, calls the setter, and a second render with the new total follows. After a
+        click the browser may paint between the two commits or not, so the user sees the
+        old total for a moment on some clicks and not on others. The Timeline
         shows the order as render, commit, effect run, setState, render, commit. More
         effects can turn one action into an <Term id="effect-chain">effect chain</Term>:
         each effect sets a value that another effect depends on, so a single click sets off
@@ -73,17 +75,18 @@ function WhatBreaks() {
       <h3>Bad: total synced by an effect</h3>
       <p>
         Select &quot;Bad: total synced by an effect&quot; and click &quot;Add teapot&quot;.
-        The cart list grows straight away, but for one commit the screen still says
+        The cart list grows straight away, but for one commit the page still says
         &quot;Total (state copy): $12&quot; and &quot;Free shipping: no&quot;, while the
         cart already holds mug and teapot. Then the effect copies the new subtotal and the
-        screen says $40 and &quot;Free shipping: yes&quot;. The &quot;Old total was on
-        screen&quot; counter goes up.
+        page says $40 and &quot;Free shipping: yes&quot;. The &quot;Commits with the old
+        total&quot; counter goes up by one. The two commits are so close that you may not
+        see the first one; on a slow page it flickers.
       </p>
       <p>
-        The subtotal is state, not a calculation: <code>useState(0)</code> holds it and{' '}
+        The subtotal is state, not a calculation: a second <code>useState</code> holds it and{' '}
         <code>useEffect(..., [cart])</code> writes it after the commit. The render that
         changes <code>cart</code> reads the total from before that effect, so the first
-        commit is already on screen with the old value. The second render exists only to
+        commit still has the old value. The second render exists only to
         copy the calculation. The Timeline shows render, commit, effect run, a setState
         line for the total, then render and commit again; React DevTools shows two commits
         for one click.
@@ -213,7 +216,7 @@ useEffect(() => {
   // The section names the order, hypothesis and prevent steps.
   troubleshooting: {
     order:
-      'Order: click Add teapot once and read the Timeline. In the sync-with-effect variant the order is render SyncWithEffect, commit, effect run #1 (deps changed: 0), setState for the total, render, commit. The first commit is the one the user saw with the old total; the second render exists only because the effect wrote the calculation into state.',
+      'Order: click Add teapot once and read the Timeline. In the sync-with-effect variant the order is render SyncWithEffect, commit, effect run #1 (deps changed: 0), setState for the total, render, commit. The first commit is the one with the old total, and the user may see it for a moment; the second render exists only because the effect wrote the calculation into state.',
     hypothesis:
       'Hypothesis: the total is a state copy, not a calculation. Change one thing: delete the useState for the total and the effect that fills it, and calculate the subtotal in the render body. If the number stays correct and the extra render disappears, the second owner was the cause; if the value is still wrong, the calculation itself reads the wrong data.',
     prevent:

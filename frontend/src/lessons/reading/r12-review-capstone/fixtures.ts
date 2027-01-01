@@ -839,11 +839,11 @@ export const REVIEW_FINDINGS: readonly ReviewFinding[] = [
     category: 'async',
     entryId: 'old-results-appear',
     symptom:
-      'Type "ink" then "quill": the results sometimes jump back to the ink matches after the quill query has already been sent.',
+      'Type "ink" then "quill": the results sometimes jump back to the ink matches after the quill query has already been sent. When the older request fails late, it even empties the list, and no message says why.',
     cause:
-      'Each keystroke starts a request with no ignore flag. Responses arrive in whatever order the network gives them, so an older response can write its results last.',
+      'Each keystroke starts a request with no ignore flag. Responses arrive in whatever order the network gives them, so an older response can write its results, or its empty list, last.',
     fix:
-      'In the effect, set an ignore flag before the request, check it before setResults, and set it in the cleanup so only the newest query may write.',
+      'In the effect, set an ignore flag before the request, check it before setResults (after an answer and after a failure), and set it in the cleanup so only the newest query may write.',
   },
   {
     id: 'index-keys',

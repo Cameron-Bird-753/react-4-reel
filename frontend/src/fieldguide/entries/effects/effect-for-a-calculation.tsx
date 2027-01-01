@@ -18,7 +18,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'The effect copies a calculation into state: const [total, setTotal] = useState(0); useEffect(() => setTotal(items.reduce(...)), [items]). The effect runs after the commit, so the commit that changed items already reached the screen with the old total, and the setState schedules a second render only to store a value the render could have calculated. A chain of such effects adds one render per link.',
+        'The effect copies a calculation into state: const [total, setTotal] = useState(0); useEffect(() => setTotal(items.reduce(...)), [items]). The effect runs after the commit, so the commit that changed items still has the old total (the browser may paint it), and the setState schedules a second render only to store a value the render could have calculated. A chain of such effects adds one render per link.',
       howToConfirm: [
         {
           tool: "the i02 demo's Timeline",
