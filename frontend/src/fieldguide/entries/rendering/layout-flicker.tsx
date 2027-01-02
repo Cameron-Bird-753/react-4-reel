@@ -58,6 +58,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodTooltipVariant, bad: measureInEffectVariant },
   concepts: ['effects-sync'],
   lessons: ['i11'],
+  scene: 'before-paint',
   learnMore: `I am learning React (intermediate level). Explain why something jumps or flickers right after it appears, and how useLayoutEffect prevents it. I understand components, props, state, rendering, effects and the dependency array.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a placement measured in useEffect, and a heavy loop inside useLayoutEffect), and what goes wrong in each (what the user would see, and why).

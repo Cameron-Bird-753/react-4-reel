@@ -2,6 +2,7 @@
 // listed sorted by their display term; the entries prop is the test hook for
 // fixtures while the registry is empty.
 
+import { findScene } from '../visuals/scenes';
 import type { GlossaryRow } from './glossary';
 import { glossaryEntries } from './glossary';
 import './fieldguide.css';
@@ -9,6 +10,15 @@ import './fieldguide.css';
 export type GlossaryPageProps = {
   entries?: GlossaryRow[];
 };
+
+function WatchLink({ id }: { id: string }) {
+  const scene = findScene(id);
+  return scene ? (
+    <p>
+      <a href={`#/visuals/${scene.id}`}>Watch it: {scene.question}</a>
+    </p>
+  ) : null;
+}
 
 export function GlossaryPage({ entries = glossaryEntries() }: GlossaryPageProps) {
   const sorted = [...entries].sort((a, b) => a.entry.term.localeCompare(b.entry.term));
@@ -26,6 +36,7 @@ export function GlossaryPage({ entries = glossaryEntries() }: GlossaryPageProps)
               <dd>
                 <p>{entry.plain}</p>
                 <p className="glossary-technical">{entry.technical}</p>
+                {entry.scene && <WatchLink id={entry.scene} />}
               </dd>
             </div>
           ))}

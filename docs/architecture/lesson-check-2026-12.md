@@ -128,3 +128,11 @@ What was run: the full test suite, and headless Chrome for the 390px and 1440px 
 ## Findings of the review after the merge (2026-12-31)
 
 Fixed: r12's search kept an old "failed" message for a word that later worked (both code bases); the i09 "subscribe in render" sockets kept running after a change of variant or page (test); an old timeout could stop the record of a new resource with the same number (test); b20's text gave the delays without the slider time.
+
+## Review of the open items batch (2026-12-31)
+
+Each claim of the batch was run again: in headless Chrome with real counts of intervals and listeners (b18: Unmount, Mount, Reset, another variant, another page), answer times with the slider at 0 and 2000 ms (b20), painted frames (i02), the Console of the development build (i08), all 62 lesson pages at 390px and 1440px, and the two r12 search boxes compiled from their text and run in a test.
+
+Fixed: i02's counter said "Old total was on screen", but it counts commits. After a click the browser painted the old total in about half of the tries, so the counter is now "Commits with the old total" and the text says that the user may see it (also two Field Guide entries); the text also showed `useState(0)`, which the demo does not use. r12's finding 3 did not say that a late failure of an older request empties the newer list without a message. b05 scrolled sideways by 6px at 390px (a long line in a how-to-spot-it step). Also r09, found while drawing its scene: the Plain text said that the lines below your own line are the library that called you, and that the lines above show how the code was reached; the Technical text had it right. The Field Guide entry stack-trace-reading had the same mistake. Everything else was right.
+
+Not checked: React DevTools, React 18 and a screen reader, as before.

@@ -73,6 +73,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodCheckoutVariant, bad: booleanSoupVariant },
   concepts: ['ownership'],
   lessons: ['r03', 'i05'],
+  scene: 'reducer-machine',
   learnMore: `I am learning React (intermediate level). Explain how state can reach an impossible combination, and how a status union instead of several booleans prevents it. I understand function components, props, state, useReducer and basic TypeScript union types.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

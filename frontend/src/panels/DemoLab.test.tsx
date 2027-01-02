@@ -266,6 +266,7 @@ it('uses an aria tablist and moves between tabs with the arrow keys', async () =
   expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
     'DOM',
     'Timeline',
+    'Render map',
     'State & leaks',
   ]);
 

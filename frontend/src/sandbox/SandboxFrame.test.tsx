@@ -136,3 +136,20 @@ it('removes its listener and timer on unmount', () => {
   send({ source: TAG, runId: 'run-1', type: 'ran' });
   expect(onEvent).not.toHaveBeenCalled();
 });
+
+it('asks for the render map only while the page shows it', () => {
+  const { send, post, onEvent, view } = setup();
+  const show = (watchMap: boolean) =>
+    view.rerender(<SandboxFrame runId="run-1" script="go()" watchMap={watchMap} onEvent={onEvent} />);
+  show(true);
+  // Not before the frame has its script.
+  expect(post).not.toHaveBeenCalled();
+  send({ source: TAG, runId: null, type: 'ready' });
+  expect(post.mock.calls.map(([message]) => (message as { type: string }).type)).toEqual(['run', 'watch']);
+  show(false);
+  expect(post).toHaveBeenLastCalledWith({ source: TAG, type: 'watch', on: false }, '*');
+
+  // A map that is not in order comes out as null, never as it was sent.
+  send({ source: TAG, runId: 'run-1', type: 'map', map: { nodes: 'x' } });
+  expect(onEvent).toHaveBeenLastCalledWith({ type: 'map', map: null });
+});

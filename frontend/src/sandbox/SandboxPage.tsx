@@ -8,6 +8,11 @@ import { getUiPrefs, setUiPrefs, subscribeUiPrefs } from '../app/uiPrefs';
 import { compile } from './compile';
 import type { CompileError } from './compile';
 import { clearDraft, getDraft, setDraft } from './drafts';
+import { EMPTY_MAP } from '../lab/renderMapCore';
+import type { MapSnapshot } from '../lab/renderMapCore';
+import { RenderMapPanel } from '../panels/RenderMapPanel';
+import type { ChosenCommit } from '../panels/RenderMapPanel';
+import { loadMapSources } from './mapSources';
 import { loadReactSources } from './reactSources';
 import { buildRunScript } from './runScript';
 import { SandboxConsole } from './SandboxConsole';
@@ -40,7 +45,8 @@ function readStrictMode(): boolean {
   return getUiPrefs().strictMode;
 }
 
-type Frame = { id: string; script: string };
+// `hasMap`: the code of this run was started with the render map's recorder.
+type Frame = { id: string; script: string; hasMap: boolean };
 
 export function SandboxPage({ starterId }: { starterId?: string }) {
   const starter = findStarter(starterId);
@@ -49,8 +55,8 @@ export function SandboxPage({ starterId }: { starterId?: string }) {
       <h1>Sandbox</h1>
       <p>
         Write a small React component and run it. Your code runs in a locked frame on this computer: no
-        network, no storage, no pop-ups (use console.log). The live panels of the lessons do not watch
-        the sandbox.
+        network, no storage, no pop-ups (use console.log). Of the live panels of the lessons, only the
+        render map works here.
       </p>
       <div className="sandbox-starter">
         <label htmlFor="sandbox-starter-select">Starter</label>
@@ -85,12 +91,17 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
   const [errors, setErrors] = useState<CompileError[]>([]);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [lines, setLines] = useState<ConsoleLine[]>([]);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [map, setMap] = useState<MapSnapshot | null>(EMPTY_MAP);
+  const [chosen, setChosen] = useState<ChosenCommit>(null);
   const [needsReset, setNeedsReset] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
   // A newer Run makes an older, still compiling one stop.
   const token = useRef(0);
   const hasRun = useRef(false);
+  // Read at the moment the script is built, so it may change while compiling.
+  const mapWanted = useRef(false);
 
   async function run(strict: boolean) {
     hasRun.current = true;
@@ -109,18 +120,25 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
       return;
     }
     const { sources } = await loadReactSources();
+    // Only on demand: the recorder puts a wrapper around each component, and the
+    // code can notice that (render-map-spec section 5).
+    const hasMap = mapWanted.current;
+    const mapSources = hasMap ? await loadMapSources() : null;
     if (mine !== token.current) {
       return;
     }
-    const script = buildRunScript({ sources, code: result.code, strict });
+    const script = buildRunScript({ sources, code: result.code, strict, map: mapSources });
     setLines([]);
+    setMap(EMPTY_MAP);
     setStatus('Running...');
-    setFrame({ id: newRunId(), script });
+    setFrame({ id: newRunId(), script, hasMap });
   }
 
   const handleEvent = useCallback((event: SandboxEvent) => {
     if (event.type === 'console') {
       setLines((previous) => [...previous, { level: event.level, text: event.text }]);
+    } else if (event.type === 'map') {
+      setMap(event.map);
     } else if (event.type === 'ran') {
       setStatus('Ran without errors');
     } else if (event.type === 'error') {
@@ -158,6 +176,16 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
     setUiPrefs({ strictMode: next });
     if (hasRun.current) {
       void run(next);
+    }
+  }
+
+  function toggleMap() {
+    const open = !mapOpen;
+    setMapOpen(open);
+    mapWanted.current = open;
+    // A frame that hangs or was stopped is not started again from here.
+    if (open && frame && !frame.hasMap && !needsReset) {
+      void run(strictMode);
     }
   }
 
@@ -251,7 +279,32 @@ function SandboxWorkshop({ starter }: { starter: Starter }) {
             Reset frame
           </button>
         )}
-        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} onEvent={handleEvent} />}
+        {frame && <SandboxFrame key={frame.id} runId={frame.id} script={frame.script} watchMap={mapOpen && frame.hasMap} onEvent={handleEvent} />}
+        <div className="sandbox-map">
+          <button
+            type="button"
+            aria-expanded={mapOpen}
+            aria-describedby={mapOpen ? undefined : 'sandbox-map-help'}
+            onClick={toggleMap}
+          >
+            Render map: see what renders
+          </button>
+          {!mapOpen && (
+            <p id="sandbox-map-help" className="map-note">
+              {frame?.hasMap
+                ? 'This run still has the map. Press Run to run the code without it.'
+                : 'Opening the map runs your code again, with a small recorder around each component.'}
+            </p>
+          )}
+          {mapOpen &&
+            (map ? (
+              <RenderMapPanel getMap={() => map} chosen={chosen} onChoose={setChosen} />
+            ) : (
+              <p className="map-note">
+                The map cannot be drawn: there are too many components, or the code changed the data.
+              </p>
+            ))}
+        </div>
         <SandboxConsole lines={lines} onClear={() => setLines([])} />
       </div>
     </div>

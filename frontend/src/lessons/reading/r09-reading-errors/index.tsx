@@ -24,8 +24,9 @@ function Plain() {
         An error message works the same way. The first line is the message: what failed,
         in one sentence. The lines under it are the stack trace: the calls that led to the
         failure, newest first. Each line names a function and a place in a file. The first
-        line that names a file you wrote is usually the line to open. The lines above it
-        are how the code was reached; the lines below it are the library that called you.
+        line that names a file you wrote is usually the line to open. Lines above it, if
+        there are any, are library or browser code that your line called; the lines below it are the
+        callers, so they show how your line was reached.
       </p>
       <p>
         React adds one more clue for errors that happen while it draws the screen: the

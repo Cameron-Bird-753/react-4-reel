@@ -41,7 +41,7 @@ These rules apply to every order that points at this file; the order's own secti
 ## i02 Derived state
 - Folder `intermediate/i02-derived-state`, after `i01`; lab `shop`; controls `mount`, `strict`, `step`.
 - Good `CartTotals.good.tsx`: total, item count and "free shipping" computed during render from `cart`; an optional `useMemo` only for a deliberately heavy sort, with a note.
-- Bad `sync-with-effect.bad.tsx`: `total` kept in state and synced by `useEffect` on `cart`; each change renders twice and the old total flashes for one commit (the Timeline shows render, commit, effect, setState, render, commit; the demo shows an "old total was on screen" counter). Bad `effect-chain.bad.tsx`: three effects that each set the next value; one click causes four renders.
+- Bad `sync-with-effect.bad.tsx`: `total` kept in state and synced by `useEffect` on `cart`; each change renders twice and one commit has the old total (the browser may paint it; the Timeline shows render, commit, effect, setState, render, commit; the demo shows a "Commits with the old total" counter). Bad `effect-chain.bad.tsx`: three effects that each set the next value; one click causes four renders.
 - Tests: Good one render per change (count `render` events on the bus); `sync-with-effect` two renders per change and the stale-total counter increases.
 - Terms: derived-state, effect-chain, use-memo.
 - spotIt: Timeline (extra render and commit), React DevTools Profiler (two commits per click), "Highlight updates".

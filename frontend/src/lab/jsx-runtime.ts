@@ -9,6 +9,10 @@
 // Limits: components inside `memo`, `forwardRef` or a class are not traced
 // (their hooks behave normally). Demo files do not hot-update (Fast Refresh);
 // reload the page after editing one.
+//
+// The render map (docs/architecture/render-map-spec.md) listens here too, and
+// it does show `memo` components of `@lab/react`: `memo` there puts a
+// wrapper inside that reports to the map only, so the Timeline stays as described above.
 
 import type { ElementType, Key, ReactElement, ReactNode } from 'react';
 import * as React from 'react';
@@ -17,6 +21,8 @@ import type { JSXSource } from 'react/jsx-dev-runtime';
 import { jsxDEV as reactJsxDEV } from 'react/jsx-dev-runtime';
 import { labBus } from './bus';
 import type { Who } from './bus';
+import { labRenderMap } from './renderMap';
+import { componentName, isPlainFunctionComponent } from './renderMapCore';
 import { labValues } from './values';
 
 export { Fragment };
@@ -64,25 +70,6 @@ export function getCurrentInstance(): Who | null {
   return currentInstance;
 }
 
-function isPlainFunctionComponent(type: unknown): type is FunctionLike {
-  if (typeof type !== 'function') {
-    return false;
-  }
-  // `memo`, `lazy`, `forwardRef`, context objects and host strings never get
-  // here; this check keeps class components untouched.
-  const prototype = (type as { prototype?: { isReactComponent?: unknown } }).prototype;
-  return prototype?.isReactComponent === undefined;
-}
-
-function componentName(type: FunctionLike): string {
-  const raw =
-    (type as { displayName?: string; name?: string }).displayName ||
-    (type as { name?: string }).name ||
-    '';
-  const withoutSuffix = raw.replace(/\$\d+$/, '');
-  return withoutSuffix || 'Anonymous';
-}
-
 function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<string, unknown>> {
   const cached = wrappers.get(Component);
   if (cached) {
@@ -99,6 +86,7 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
       recordRef.current = labValues.registerInstance(name);
     }
     const who = recordRef.current;
+    const mapCall = labRenderMap.useRender(name, false, false, props, who.instance);
 
     // React 19's StrictMode calls this function twice per render pass before
     // it commits. The first call leaves the flag set; the second one is the
@@ -157,19 +145,23 @@ function getWrapper(Component: FunctionLike): React.FunctionComponent<Record<str
 
     const previous = currentInstance;
     currentInstance = who;
+    const previousMapCall = labRenderMap.enter(mapCall);
     let content: ReactNode;
     try {
       content = (Component as unknown as ComponentFunction)(props);
     } finally {
       currentInstance = previous;
+      labRenderMap.leave(previousMapCall);
     }
 
+    labRenderMap.output(mapCall, content);
     return content;
   };
 
   Wrapped.displayName = name;
   wrappers.set(Component, Wrapped);
   tracedTypes.add(Wrapped);
+  labRenderMap.draws(Wrapped, name, false);
   return Wrapped;
 }
 
@@ -180,6 +172,14 @@ function wrapType(type: ElementType): ElementType {
   return type;
 }
 
+// Tells the render map which component wrote this element.
+function noted(element: ReactElement): ReactElement {
+  if (typeof element.type !== 'string') {
+    labRenderMap.written(element.props);
+  }
+  return element;
+}
+
 // DemoLab and tests wrap a component explicitly; the JSX runtime uses the same
 // cache, so the wrapper identity stays stable across renders.
 export function traceComponent<T extends ElementType>(Component: T): T {
@@ -188,12 +188,12 @@ export function traceComponent<T extends ElementType>(Component: T): T {
 
 export function jsx(type: ElementType, props: unknown, key?: Key): ReactElement {
   jsxCallCount += 1;
-  return reactJsx(wrapType(type), props, key);
+  return noted(reactJsx(wrapType(type), props, key));
 }
 
 export function jsxs(type: ElementType, props: unknown, key?: Key): ReactElement {
   jsxCallCount += 1;
-  return reactJsxs(wrapType(type), props, key);
+  return noted(reactJsxs(wrapType(type), props, key));
 }
 
 export function jsxDEV(
@@ -205,5 +205,5 @@ export function jsxDEV(
   self?: unknown,
 ): ReactElement {
   jsxCallCount += 1;
-  return reactJsxDEV(wrapType(type), props, key, isStatic, source, self);
+  return noted(reactJsxDEV(wrapType(type), props, key, isStatic, source, self));
 }

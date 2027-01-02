@@ -88,6 +88,31 @@ Second set (2026-12-31, in `scenes/beginner/`, `scenes/intermediate/`, `scenes/a
 | `ref-handle` | What should a parent get when it holds a ref to my component? | a10 |  |
 | `strict-drill` | Why does my effect run twice in development? | a11 |  |
 
+Third set (2026-12-31, in `scenes/reading/` and `scenes/beginner/`), for lessons that had no picture:
+
+| Id | Question it answers | Main lesson | Also in |
+|---|---|---|---|
+| `what-runs-when` | In what order does the code in this file run? | b01 |  |
+| `list-pipeline` | Do filter, map and spread change my list? | b03 |  |
+| `seven-steps` | How do I find a bug without guessing? | b06 | b20, i12, a12 |
+| `page-moves` | Who draws the frames when something glides over the page? | b16 | b10 |
+| `which-file` | Which file draws the thing that I see? | r01 |  |
+| `read-top-down` | Where do I start in a long component? | r02 | r05, r12 |
+| `label-and-box` | Why does my app crash when the type check finds no error? | r03 |  |
+| `text-or-markup` | How can a message from a user run code on my page? | r04 |  |
+| `what-a-test-proves` | Why are my tests green when the button does not work? | r07 |  |
+| `read-a-diff` | What do the plus and minus lines tell me? | r08 |  |
+| `error-stack` | Where do I look in a long red error? | r09 |  |
+
+Without a scene on purpose: r06 (a good question is a text; a picture would repeat it) and r10 (a map of names). r11 reads a profile: its chart
+is already the picture, and the scenes of a02 and o01 show what the bars mean.
+
+`page-moves` was checked in Chrome: one render and many frames for a class change on the same element, no frame between for a new key, and frames
+for a new element with @keyframes or @starting-style.
+
+**Links from the Field Guide:** an entry or a glossary term can name one scene (`scene`, an id); its page then shows "Watch it" with the question. A test
+checks that the id exists. Name a scene only when it shows that cause or that term.
+
 A lesson page shows every scene that it is the main lesson of, else the first one that names it. `#/visuals` groups the cards by the track of
 the main lesson.
 

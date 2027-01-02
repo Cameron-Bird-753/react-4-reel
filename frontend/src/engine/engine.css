@@ -653,6 +653,11 @@
   max-width: 80ch;
 }
 
+/* A step can hold a long line of code (b05: querySelector and a property). */
+.spot-it {
+  overflow-wrap: anywhere;
+}
+
 .spot-it + .spot-it {
   margin-top: 1rem;
 }

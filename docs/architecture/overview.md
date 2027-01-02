@@ -7,7 +7,7 @@ A local teaching app that makes React understandable, not just usable. Learners 
 
 ## Principles
 1. **Good vs Bad, side by side.** Every lesson runs a working version and at least one broken version of the same code. The learner flips a switch and watches the difference live.
-2. **Show what happens behind the scenes.** Three live panels next to every demo: the real DOM changing, a lifecycle timeline (render, commit, effect, cleanup, unmount), and live hook state plus leaked resources (timers, listeners, subscriptions).
+2. **Show what happens behind the scenes.** Four live panels next to every demo: the real DOM changing, a lifecycle timeline (render, commit, effect, cleanup, unmount), a render map of the component tree (`render-map-spec.md`), and live hook state plus leaked resources (timers, listeners, subscriptions).
 3. **Explain why, twice.** Each concept has a *Plain* explanation (friendly, no jargon) and a *Technical* one (correct terms the learner will meet in docs, reviews and AI output).
 4. **Find it yourself.** Every bad example ends with "How to spot it": which tool shows the bug (browser DevTools, React DevTools, StrictMode, lint, console, Profiler) and what to look for. Debugging tools are taught from the beginner track on.
 5. **Incremental.** Four example apps ("labs") grow lesson by lesson; later lessons break things deeper in a growing component tree, so one mistake visibly spreads.

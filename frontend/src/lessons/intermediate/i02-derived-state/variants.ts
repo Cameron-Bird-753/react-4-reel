@@ -35,7 +35,7 @@ export const syncWithEffectVariant: Variant = {
   label: 'total synced by an effect',
   kind: 'bad',
   summary:
-    'The subtotal is stored in state and copied from the cart by an effect, so each change commits once with the old total and then again with the new one; the "old total was on screen" counter grows.',
+    'The subtotal is stored in state and copied from the cart by an effect, so each change commits once with the old total and then again with the new one; the "Commits with the old total" counter grows.',
   Demo: SyncWithEffect,
   source: syncSource,
   highlights: [

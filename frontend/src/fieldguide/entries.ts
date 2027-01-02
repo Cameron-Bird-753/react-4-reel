@@ -61,6 +61,8 @@ export type FieldGuideEntry = {
   demo?: FieldGuideDemo;
   concepts: string[];
   lessons: string[];
+  // The animation that shows this cause (an id of visuals/scenes.ts).
+  scene?: string;
   versions?: FieldGuideVersions;
   learnMore: string;
 };

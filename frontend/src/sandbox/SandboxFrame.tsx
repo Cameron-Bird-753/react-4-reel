@@ -1,17 +1,23 @@
 import { useLayoutEffect, useRef } from 'react';
 import { frameDocument } from './frame';
-import { acceptFrameMessage, runMessage } from './protocol';
+import type { MapSnapshot } from '../lab/renderMapCore';
+import { acceptFrameMessage, runMessage, watchMessage } from './protocol';
+import { readMapSnapshot } from './readMap';
 
 export type SandboxEvent =
   | { type: 'ran' }
   | { type: 'error'; message: string; componentStack?: string }
   | { type: 'console'; level: 'log' | 'warn' | 'error'; text: string }
+  // Null: the frame sent a map that this page does not accept.
+  | { type: 'map'; map: MapSnapshot | null }
   | { type: 'timeout' }
   | { type: 'left' };
 
 type Props = {
   runId: string;
   script: string;
+  // Whether the page shows the render map: only then the frame sends it.
+  watchMap?: boolean;
   onEvent: (event: SandboxEvent) => void;
 };
 
@@ -19,10 +25,11 @@ const ANSWER_MS = 5000;
 
 // The locked frame (docs/architecture/sandbox-spec.md section 5). The parent
 // renders it with key={runId}: every run gets a fresh frame with clean globals.
-export function SandboxFrame({ runId, script, onEvent }: Props) {
+export function SandboxFrame({ runId, script, watchMap = false, onEvent }: Props) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const onEventRef = useRef(onEvent);
   const scriptRef = useRef(script);
+  const watchRef = useRef(watchMap);
   const posted = useRef(false);
   const left = useRef(false);
   const loads = useRef(0);
@@ -32,6 +39,13 @@ export function SandboxFrame({ runId, script, onEvent }: Props) {
     onEventRef.current = onEvent;
     scriptRef.current = script;
   });
+
+  useLayoutEffect(() => {
+    watchRef.current = watchMap;
+    if (posted.current) {
+      frameRef.current?.contentWindow?.postMessage(watchMessage(watchMap), '*');
+    }
+  }, [watchMap]);
 
   // Added in a layout effect so the listener exists before the frame can
   // answer. The refs keep "posted once" and "left" true across StrictMode's
@@ -56,6 +70,9 @@ export function SandboxFrame({ runId, script, onEvent }: Props) {
         posted.current = true;
         // '*' because the frame has an opaque origin; nothing secret is sent.
         frameWindow.postMessage(runMessage(runId, scriptRef.current), '*');
+        if (watchRef.current) {
+          frameWindow.postMessage(watchMessage(true), '*');
+        }
         stopTimer();
         timer.current = setTimeout(() => {
           timer.current = null;
@@ -71,6 +88,8 @@ export function SandboxFrame({ runId, script, onEvent }: Props) {
           message: message.message ?? 'Error',
           componentStack: message.componentStack,
         });
+      } else if (message.type === 'map') {
+        onEventRef.current({ type: 'map', map: readMapSnapshot(message.map, runId) });
       } else {
         onEventRef.current({ type: 'console', level: message.level ?? 'log', text: message.text ?? '' });
       }

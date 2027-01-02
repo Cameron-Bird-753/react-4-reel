@@ -33,6 +33,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodVariant, bad: emptyDepsVariant },
   concepts: ['snapshot'],
   lessons: ['o03', 'b17'],
+  scene: 'stale-closure',
   learnMore: `I am learning React (optimisation track). Explain why a useCallback function can see old state. I understand components, props, state, rendering and referential equality.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (an empty dependency list, and one missing value), and what goes wrong in each (what the user would see, and why).

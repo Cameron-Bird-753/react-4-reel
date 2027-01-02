@@ -18,6 +18,7 @@ import { windowingScene } from './scenes/windowing';
 import { advancedScenes } from './scenes/advanced';
 import { beginnerScenes } from './scenes/beginner';
 import { intermediateScenes } from './scenes/intermediate';
+import { readingScenes } from './scenes/reading';
 import type { Scene } from './types';
 
 export const scenes: readonly Scene[] = [
@@ -39,6 +40,7 @@ export const scenes: readonly Scene[] = [
   ...beginnerScenes,
   ...intermediateScenes,
   ...advancedScenes,
+  ...readingScenes,
 ];
 
 export function findScene(id: string): Scene | undefined {

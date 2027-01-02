@@ -8,17 +8,25 @@ import { controlledInputScene } from './controlled-input';
 import { effectWhenScene } from './effect-when';
 import { eventLoopScene } from './event-loop';
 import { hideOrRemoveScene } from './hide-or-remove';
+import { listPipelineScene } from './list-pipeline';
 import { oneValueScene } from './one-value';
+import { pageMovesScene } from './page-moves';
 import { propsDownEventsUpScene } from './props-down-events-up';
+import { sevenStepsScene } from './seven-steps';
+import { whatRunsWhenScene } from './what-runs-when';
 
 export const beginnerScenes: readonly Scene[] = [
+  whatRunsWhenScene,
+  listPipelineScene,
   eventLoopScene,
   clickBubblesScene,
+  sevenStepsScene,
   propsDownEventsUpScene,
   oneValueScene,
   behindReactsBackScene,
   controlledInputScene,
   buttonOrDivScene,
   hideOrRemoveScene,
+  pageMovesScene,
   effectWhenScene,
 ];

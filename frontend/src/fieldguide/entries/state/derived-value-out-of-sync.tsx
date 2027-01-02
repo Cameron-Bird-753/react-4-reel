@@ -41,7 +41,7 @@ const entry: FieldGuideEntry = {
           tool: "the i02 demo's Timeline and stale-total counter",
           steps: [
             'Select "Bad: total synced by an effect" and click Add teapot once: the cart grows, while the total and the free-shipping flag still show the old values for one commit.',
-            'Read the Timeline for that click: render, commit, effect run, a setState line for the total, then a second render and commit. The demo counts the first commit as an old total that reached the screen.',
+            'Read the Timeline for that click: render, commit, effect run, a setState line for the total, then a second render and commit. The demo counts the first one under "Commits with the old total".',
             'Switch to the Good variant and repeat: one render and one commit, with the totals calculated from the cart.',
           ],
         },
@@ -52,6 +52,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodCartTotalsVariant, bad: syncWithEffectVariant },
   concepts: ['pure-render', 'effects-sync'],
   lessons: ['r02', 'i02', 'i12', 'r12'],
+  scene: 'derived-value',
   learnMore: `I am learning React (reading level). Explain why a derived value such as a total goes out of sync, and how to calculate it correctly. I understand props, state, rendering and effects.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

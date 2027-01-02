@@ -54,7 +54,9 @@ describe('the registry', () => {
     expect(ids('a02')).toEqual(['rerender-wave']);
     expect(ids('a10')).toEqual(['one-id-each', 'ref-handle']);
     expect(ids('i08')).toEqual(['effect-cleanup']);
-    expect(ids('r01')).toEqual([]);
+    expect(ids('b16')).toEqual(['hide-or-remove', 'page-moves']);
+    expect(ids('i12')).toEqual(['seven-steps']);
+    expect(ids('r06')).toEqual([]);
   });
 });
 

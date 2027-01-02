@@ -17,7 +17,7 @@ const entry: FieldGuideEntry = {
   causes: [
     {
       cause:
-        'The error was thrown further down the call stack, in your own file: the frames above it only show how the code was reached, so the line to fix is the first frame that names your code.',
+        'The stack mixes your code with library code. If a library function threw, its frames stand above your first line: your line called it. If your own line threw, as in this demo, it is the first frame. The frames below it are its callers. So the line to open is the first frame that names your code.',
       howToConfirm: [
         {
           tool: "Console and stack trace (this entry's demo)",
@@ -42,6 +42,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodOrderTotalVariant, bad: typoCrashesAddVariant },
   concepts: [],
   lessons: ['b06', 'r09'],
+  scene: 'error-stack',
   learnMore: `I am learning React (beginner level). Explain how to read a stack trace and find the line in my own code that caused an error. I understand functions, the DOM, and the idea that a call can happen deep inside other calls.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions, and what goes wrong in each (what the user would see, and why).

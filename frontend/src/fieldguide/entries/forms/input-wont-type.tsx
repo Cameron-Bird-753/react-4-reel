@@ -43,6 +43,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodCheckoutVariant, bad: valueWithoutOnChangeVariant },
   concepts: ['data-flow'],
   lessons: ['b13'],
+  scene: 'controlled-input',
   learnMore: `I am learning React (beginner level). Explain why an input will not let me type. I understand components, state, event handlers and JSX.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (a value without onChange, and a readOnly or disabled field), and what goes wrong in each (what the user would see, and why).

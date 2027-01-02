@@ -25,7 +25,7 @@ export function DemoTour() {
   return (
     <section className="demo-tour" aria-labelledby={titleId}>
       <h2 id={titleId}>How to read this demo</h2>
-      <p>The demo on the right is the code on the left, running for real. Use it, then read the three tabs:</p>
+      <p>The demo on the right is the code on the left, running for real. Use it, then read the four tabs:</p>
       <ul className="demo-tour-tabs">
         <li>
           <strong>DOM:</strong> the real page elements. Each line says added, changed or removed,
@@ -34,6 +34,10 @@ export function DemoTour() {
         <li>
           <strong>Timeline:</strong> every step React takes, in order. The strip on top shows where
           each line sits: Trigger, Render, Commit, Paint, Effects.
+        </li>
+        <li>
+          <strong>Render map:</strong> the demo&apos;s components as boxes. After each click it shows
+          which of them rendered, and why. Step back to see earlier moments again.
         </li>
         <li>
           <strong>State &amp; leaks:</strong> hook values now, plus timers, listeners and requests

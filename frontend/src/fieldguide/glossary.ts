@@ -18,6 +18,8 @@ export type GlossaryEntry = {
   plain: string;
   // One technical sentence for the glossary page.
   technical: string;
+  // The animation that shows the term (an id of visuals/scenes.ts).
+  scene?: string;
 };
 
 export const GLOSSARY: Record<string, GlossaryEntry> = {
@@ -86,6 +88,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The moment React writes the rendered result to the screen.',
     technical:
       'The commit phase applies a finished render to the DOM, then runs layout effects and passive effects.',
+    scene: 'render-commit',
   },
   render: {
     term: 'Render',
@@ -260,6 +263,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The values a render sees, frozen for that render: a later change does not alter the photo the current code is reading.',
     technical:
       'The state values of one render; a setter called during that render does not change them, so the render, its handlers and its effects keep reading the same snapshot.',
+    scene: 'snapshot',
   },
   'updater-function': {
     term: 'Updater function',
@@ -284,6 +288,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'React collecting several updates from one action and rendering once with all of them.',
     technical:
       'React grouping state updates made in the same tick into a single render; event-handler updates are batched in 18 and 19 alike, and automatic batching outside event handlers has applied since React 18.',
+    scene: 'batching',
   },
   'automatic-batching': {
     term: 'Automatic batching',
@@ -302,6 +307,13 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'An update React is allowed to do after the urgent work, such as the typing that started it.',
     technical:
       'An update scheduled inside startTransition or a useTransition startTransition callback; React renders it in the background, may interrupt or discard that render, and keeps the previous UI until it commits.',
+  },
+  'css-transition': {
+    term: 'CSS transition',
+    plain: 'A rule that makes the browser draw the steps between the old look and the new look of an element.',
+    technical:
+      'When a style with a transition changes on an element that was already drawn, the browser animates between the two values; React renders once and does not draw the frames. An element that is new, for example after a key change, or that was display: none has no old value to start from, so it does not animate without @starting-style.',
+    scene: 'page-moves',
   },
   'deferred-value': {
     term: 'Deferred value',
@@ -386,6 +398,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'Telling the checker to treat a value as a type it has not proved.',
     technical:
       'The as T syntax, which removes a type error by declaring a conversion the runtime does not perform; it is erased with the other annotations.',
+    scene: 'label-and-box',
   },
   'non-null-assertion': {
     term: 'Non-null assertion',
@@ -404,6 +417,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: "A check that proves at runtime what a value's type is, so the checker can narrow it.",
     technical:
       "A function whose return type is a type predicate, such as value is Order, or a built-in check like typeof value === 'string', after which TypeScript narrows the value in that branch.",
+    scene: 'label-and-box',
   },
   hook: {
     term: 'Hook',
@@ -428,6 +442,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The list of function calls that led to an error, newest first.',
     technical:
       'The call stack printed with an error: each frame names a function and a file:line, and the throwing frame comes first.',
+    scene: 'error-stack',
   },
   'component-stack': {
     term: 'Component stack',
@@ -458,6 +473,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The three-dot syntax that writes a new outer object or array from an existing one.',
     technical:
       'Object spread ({ ...value }) and array spread ([...value]) create a new top-level object or array; nested values are still shared references.',
+    scene: 'list-pipeline',
   },
   'shallow-copy': {
     term: 'Shallow copy',
@@ -512,6 +528,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A function whose backpack still holds an old value.',
     technical:
       'A closure that captured a binding or value from an earlier scope or render, so it keeps reading the captured snapshot instead of the current value.',
+    scene: 'stale-closure',
   },
   promise: {
     term: 'Promise',
@@ -536,12 +553,14 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The queue that runs waiting callbacks when the current code is finished.',
     technical:
       'The host loop that takes one task at a time and runs every waiting microtask before the next task; promise continuations are microtasks, so they run before the next timer.',
+    scene: 'event-loop',
   },
   'race-condition': {
     term: 'Race condition',
     plain: 'A bug where the result depends on which of two events happens first.',
     technical:
       'A timing-dependent bug in which concurrent operations read or write shared state in an order the code did not control.',
+    scene: 'race',
   },
   'stale-response': {
     term: 'Stale response',
@@ -596,6 +615,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'An event travels from the element that was clicked up through its parents.',
     technical:
       'The bubble phase of event dispatch calls listeners on the target and then on each ancestor; event.target stays the clicked node while event.currentTarget is the node whose listener is running.',
+    scene: 'click-bubbles',
   },
   portal: {
     term: 'Portal',
@@ -662,6 +682,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The name tag React uses to match each row of a list from one render to the next.',
     technical:
       'The key prop on an element in an array: a stable, sibling-unique identifier that reconciliation uses to match the previous row to the new one; React reads it and does not pass it to the component.',
+    scene: 'keys',
   },
   'list-rendering': {
     term: 'List rendering',
@@ -722,6 +743,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'A fixed order of steps for finding a bug instead of guessing.',
     technical:
       'The seven steps of the curriculum: describe, locate, find the owner, inspect, check the order, test one hypothesis with one change, then prevent.',
+    scene: 'seven-steps',
   },
   'react-devtools': {
     term: 'React DevTools',
@@ -902,6 +924,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'The file the browser loads first, which starts the app.',
     technical:
       'The module referenced by the HTML script tag, usually src/main.tsx, which creates the React root and renders the top component.',
+    scene: 'which-file',
   },
   dependency: {
     term: 'Dependency',
@@ -938,6 +961,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'An escape hatch that puts a string into the page as HTML instead of text.',
     technical:
       'A React prop whose __html value is assigned to the DOM innerHTML, so the browser parses it as markup; React performs no escaping or sanitising of that string.',
+    scene: 'text-or-markup',
   },
   'javascript-url': {
     term: 'javascript: URL',
@@ -1304,6 +1328,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'Two parts of one screen showing different values of the same live data at the same moment.',
     technical:
       'A commit in which two components show different versions of one external store; useSyncExternalStore prevents it by re-reading the snapshot before committing and re-rendering if the store moved.',
+    scene: 'tearing',
   },
   'use-id': {
     term: 'useId',
@@ -1382,12 +1407,14 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: 'Deliberately breaking the code to see whether a test notices.',
     technical:
       'Introducing a small change that should break a behaviour and running the suite: a test that still passes does not execute or assert that behaviour.',
+    scene: 'what-a-test-proves',
   },
   diff: {
     term: 'Diff',
     plain: 'A line-by-line list of what changed between two versions of the code.',
     technical:
       'A unified diff with file headers and @@ hunks: a line starting with - was removed, a line starting with + was added and a leading space is unchanged context, so one hunk shows the change with the lines around it.',
+    scene: 'read-a-diff',
   },
   'pull-request': {
     term: 'Pull request',

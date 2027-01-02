@@ -103,9 +103,10 @@ b05 commit, paint; b06 render, commit; b07 render, commit; b08 render; b09 trigg
 - Lesson pages only: `LessonPage` renders it full width between the section jump list and the variant view (not in the sticky demo column, which is already crowded). The Field Guide and the guide page do not show it. Shown until dismissed.
 - Content (as written):
   - Title "How to read this demo".
-  - "The demo on the right is the code on the left, running for real. Use it, then read the three tabs:"
+  - "The demo on the right is the code on the left, running for real. Use it, then read the four tabs:"
   - "DOM: the real page elements. Each line says added, changed or removed, and the changed elements flash."
   - "Timeline: every step React takes, in order. The strip on top shows where each line sits: Trigger, Render, Commit, Paint, Effects."
+  - "Render map: the demo's components as boxes. After each click it shows which of them rendered, and why. Step back to see earlier moments again." (`render-map-spec.md`)
   - "State & leaks: hook values now, plus timers, listeners and requests still running. Anything left here after Unmount is a leak."
   - "Three steps: 1. Read 'What you are looking at'. 2. Press Pause timeline, do one thing in the demo, then press Next event line by line. 3. Switch to a Bad variant and repeat the same steps."
   - A link "How React updates" to `#/react-cycle`.

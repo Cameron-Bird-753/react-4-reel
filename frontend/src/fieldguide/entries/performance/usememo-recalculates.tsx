@@ -46,6 +46,7 @@ const entry: FieldGuideEntry = {
   demo: { good: goodVariant, bad: objectDepVariant },
   concepts: ['identity'],
   lessons: ['o04', 'a02'],
+  scene: 'memo-slot',
   learnMore: `I am learning React (optimisation track). Explain why useMemo may calculate on every render. I understand components, props, state, rendering and referential equality.
 1. Explain it in plain language first, then technically.
 2. Show a correct example and 2 common wrong versions (an object made in render as a dependency, and a dependency that changes on each key), and what goes wrong in each (what the user would see, and why).

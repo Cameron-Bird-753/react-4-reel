@@ -19,6 +19,14 @@ function loadTypeScript(): Promise<typeof TS> {
   return tsPromise;
 }
 
+// One of the app's own files for the frame (mapSources.ts): no checks.
+export async function compileOwn(source: string): Promise<string> {
+  const ts = await loadTypeScript();
+  return ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText;
+}
+
 export async function compile(source: string): Promise<CompileResult> {
   if (source.length > MAX_SOURCE_LENGTH) {
     return {
